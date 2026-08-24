@@ -1,4 +1,4 @@
-# 프로젝트 이름 Backend Wiki
+# 선잘알 Backend Wiki
 
 ### [서비스 바로가기](여기에_서비스_URL_삽입)
 [Backend Repository](여기에_백엔드_레포_URL_삽입)
@@ -118,11 +118,12 @@ deploy |
 <br />
 
 ## ERD
-> ERD 이미지 또는 링크 삽입
+> 미정 (ERD 이미지 또는 링크 삽입)
 
 <br />
 
 ## API
+- [API 명세서 (Google Sheet)](https://docs.google.com/spreadsheets/d/1XOZnXAud8XNKR1QaoxsG7l7bxTVFgEqa4VTBkC3sKCs/edit?usp=sharing)
 1. [API 인증 흐름](API 인증 흐름 링크)
 2. [API 응답 규격](응답 규격 링크)
 3. [에러 메세지 목록](에러 목록 링크)

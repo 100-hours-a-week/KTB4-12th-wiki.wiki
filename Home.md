@@ -89,7 +89,7 @@
 <br>
 
 ## 하위 위키 보기
-- [Frontend Wiki 바로가기](#)
-- [Backend Wiki 바로가기](#)
-- [AI Wiki 바로가기](#)
-- [Cloud Wiki 바로가기](#)
+- [[Frontend Wiki|Frontend-Wiki]]
+- [[Backend Wiki|Backend-Wiki]]
+- [[AI Wiki|AI-Wiki]]
+- [[Cloud Wiki|Cloud-Wiki]]

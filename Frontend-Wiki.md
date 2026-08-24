@@ -1,4 +1,4 @@
-# 프로젝트 이름 Frontend Wiki
+# 선잘알 Frontend Wiki
 
 ### [서비스 바로가기](여기에_서비스_URL_삽입)
 [Frontend Repository](여기에_프론트엔드_레포_URL_삽입)
@@ -118,6 +118,7 @@
 <br />
 
 ## 디자인 시스템
+- [Figma](https://www.figma.com/design/Pf6DvdFK01a90F6Gw5FglO/KTB4-Team12?node-id=7223-21707&p=f&t=yaH5LfWU0QRTDVjH-0)
 - [1. 컬러 시스템](링크)
 - [2. 폰트 시스템](링크)
 - [3. 컴포넌트 구조](링크)
