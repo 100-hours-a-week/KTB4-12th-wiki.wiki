@@ -1,6 +1,7 @@
 # 선잘알 AI Wiki
 
 ### [서비스 바로가기](#)
+[AI Repository](https://github.com/100-hours-a-week/KTB4-12th-AI)
 
 <br />
 
