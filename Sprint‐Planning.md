@@ -12,11 +12,11 @@
 # 1번 퀘스트 — 스프린트 작업일수
 
 <table>
-<tr><th style="white-space:nowrap;">이름</th><th style="white-space:nowrap;">날짜</th><th style="white-space:nowrap;">작업일수</th><th style="white-space:nowrap;">비고</th></tr>
-<tr><td style="white-space:nowrap;">스프린트 1 플래닝</td><td style="white-space:nowrap;">2026.08.24</td><td style="white-space:nowrap;">1</td><td style="white-space:nowrap;">아이데이션·기획</td></tr>
-<tr><td style="white-space:nowrap;">스프린트 1</td><td style="white-space:nowrap;">2026.08.24 ~ 2026.09.03</td><td style="white-space:nowrap;">8</td><td style="white-space:nowrap;">기획·설계 산출물 작성과 기술 검토</td></tr>
-<tr><td style="white-space:nowrap;">스프린트 1 리뷰&회고</td><td style="white-space:nowrap;">2026.09.04</td><td style="white-space:nowrap;">1</td><td style="white-space:nowrap;">산출물 확인, 미결정 사항과 다음 행동 정리</td></tr>
-<tr><td style="white-space:nowrap;">합계</td><td style="white-space:nowrap;">2026.08.24 ~ 2026.09.04</td><td style="white-space:nowrap;">10</td><td style="white-space:nowrap;"></td></tr>
+<tr><th>이⁠름</th><th>날⁠짜</th><th>작⁠업⁠일⁠수</th><th>비⁠고</th></tr>
+<tr><td>스⁠프⁠린⁠트⁠ ⁠1⁠ ⁠플⁠래⁠닝</td><td>2⁠0⁠2⁠6⁠.⁠0⁠8⁠.⁠2⁠4</td><td>1</td><td>아⁠이⁠데⁠이⁠션⁠·⁠기⁠획</td></tr>
+<tr><td>스⁠프⁠린⁠트⁠ ⁠1</td><td>2⁠0⁠2⁠6⁠.⁠0⁠8⁠.⁠2⁠4⁠ ⁠~⁠ ⁠2⁠0⁠2⁠6⁠.⁠0⁠9⁠.⁠0⁠3</td><td>8</td><td>기⁠획⁠·⁠설⁠계⁠ ⁠산⁠출⁠물⁠ ⁠작⁠성⁠과⁠ ⁠기⁠술⁠ ⁠검⁠토</td></tr>
+<tr><td>스⁠프⁠린⁠트⁠ ⁠1⁠ ⁠리⁠뷰⁠&⁠회⁠고</td><td>2⁠0⁠2⁠6⁠.⁠0⁠9⁠.⁠0⁠4</td><td>1</td><td>산⁠출⁠물⁠ ⁠확⁠인⁠,⁠ ⁠미⁠결⁠정⁠ ⁠사⁠항⁠과⁠ ⁠다⁠음⁠ ⁠행⁠동⁠ ⁠정⁠리</td></tr>
+<tr><td>합⁠계</td><td>2⁠0⁠2⁠6⁠.⁠0⁠8⁠.⁠2⁠4⁠ ⁠~⁠ ⁠2⁠0⁠2⁠6⁠.⁠0⁠9⁠.⁠0⁠4</td><td>1⁠0</td><td></td></tr>
 </table>
 
 ---
@@ -24,16 +24,16 @@
 # 2번 퀘스트 — 스프린트 플래닝 포커
 
 <table>
-<tr><th style="white-space:nowrap;">스프린트</th><th style="white-space:nowrap;">우선순위</th><th style="white-space:nowrap;">업무명</th><th style="white-space:nowrap;">플래닝 포인트</th><th style="white-space:nowrap;">사람</th><th style="white-space:nowrap;">이유</th></tr>
-<tr><td style="white-space:nowrap;">Sprint 1</td><td style="white-space:nowrap;">1</td><td style="white-space:nowrap;">비전·핵심 사용자·문제 정의</td><td style="white-space:nowrap;">미정</td><td style="white-space:nowrap;">전원</td><td style="white-space:nowrap;">이후 기획과 설계의 기준이 되기 때문</td></tr>
-<tr><td style="white-space:nowrap;">Sprint 1</td><td style="white-space:nowrap;">2</td><td style="white-space:nowrap;">v1 MVP 잠정 범위</td><td style="white-space:nowrap;">미정</td><td style="white-space:nowrap;">전원</td><td style="white-space:nowrap;">구현 범위를 줄이고 포함·제외 기준을 정하기 위해</td></tr>
-<tr><td style="white-space:nowrap;">Sprint 1</td><td style="white-space:nowrap;">3</td><td style="white-space:nowrap;">기능정의서·핵심 사용자 흐름</td><td style="white-space:nowrap;">미정</td><td style="white-space:nowrap;">전원</td><td style="white-space:nowrap;">정상 흐름과 예외 상황을 설계하기 위해</td></tr>
-<tr><td style="white-space:nowrap;">Sprint 1</td><td style="white-space:nowrap;">4</td><td style="white-space:nowrap;">흑백 화면설계서</td><td style="white-space:nowrap;">미정</td><td style="white-space:nowrap;">Full Stack</td><td style="white-space:nowrap;">핵심 사용자 흐름을 화면 단위로 확인하기 위해</td></tr>
-<tr><td style="white-space:nowrap;">Sprint 1</td><td style="white-space:nowrap;">5</td><td style="white-space:nowrap;">상품 데이터·외부 API 가용성 검토</td><td style="white-space:nowrap;">미정</td><td style="white-space:nowrap;">AI / Full Stack</td><td style="white-space:nowrap;">실제 선물 추천 기능 구현 가능성을 확인하기 위해</td></tr>
-<tr><td style="white-space:nowrap;">Sprint 1</td><td style="white-space:nowrap;">6</td><td style="white-space:nowrap;">AI 입력·출력 및 평가 기준 초안</td><td style="white-space:nowrap;">미정</td><td style="white-space:nowrap;">AI</td><td style="white-space:nowrap;">AI 추천 기능의 입력·출력 형식과 검증 기준을 정하기 위해</td></tr>
-<tr><td style="white-space:nowrap;">Sprint 1</td><td style="white-space:nowrap;">7</td><td style="white-space:nowrap;">API·ERD 초안</td><td style="white-space:nowrap;">미정</td><td style="white-space:nowrap;">AI / Full Stack</td><td style="white-space:nowrap;">핵심 기능의 인터페이스와 데이터 구조를 정리하기 위해</td></tr>
-<tr><td style="white-space:nowrap;">Sprint 1</td><td style="white-space:nowrap;">8</td><td style="white-space:nowrap;">인프라 구성 초안</td><td style="white-space:nowrap;">미정</td><td style="white-space:nowrap;">Cloud</td><td style="white-space:nowrap;">개발·배포 환경의 기준을 마련하기 위해</td></tr>
-<tr><td style="white-space:nowrap;">Sprint 1</td><td style="white-space:nowrap;">9</td><td style="white-space:nowrap;">GitHub 운영 템플릿</td><td style="white-space:nowrap;">미정</td><td style="white-space:nowrap;">전원</td><td style="white-space:nowrap;">스크럼·회의·이슈·PR 기록 방식을 통일하기 위해</td></tr>
+<tr><th>스⁠프⁠린⁠트</th><th>우⁠선⁠순⁠위</th><th>업⁠무⁠명</th><th>플⁠래⁠닝⁠ ⁠포⁠인⁠트</th><th>사⁠람</th><th>이⁠유</th></tr>
+<tr><td>S⁠p⁠r⁠i⁠n⁠t⁠ ⁠1</td><td>1</td><td>비⁠전⁠·⁠핵⁠심⁠ ⁠사⁠용⁠자⁠·⁠문⁠제⁠ ⁠정⁠의</td><td>미⁠정</td><td>전⁠원</td><td>이⁠후⁠ ⁠기⁠획⁠과⁠ ⁠설⁠계⁠의⁠ ⁠기⁠준⁠이⁠ ⁠되⁠기⁠ ⁠때⁠문</td></tr>
+<tr><td>S⁠p⁠r⁠i⁠n⁠t⁠ ⁠1</td><td>2</td><td>v⁠1⁠ ⁠M⁠V⁠P⁠ ⁠잠⁠정⁠ ⁠범⁠위</td><td>미⁠정</td><td>전⁠원</td><td>구⁠현⁠ ⁠범⁠위⁠를⁠ ⁠줄⁠이⁠고⁠ ⁠포⁠함⁠·⁠제⁠외⁠ ⁠기⁠준⁠을⁠ ⁠정⁠하⁠기⁠ ⁠위⁠해</td></tr>
+<tr><td>S⁠p⁠r⁠i⁠n⁠t⁠ ⁠1</td><td>3</td><td>기⁠능⁠정⁠의⁠서⁠·⁠핵⁠심⁠ ⁠사⁠용⁠자⁠ ⁠흐⁠름</td><td>미⁠정</td><td>전⁠원</td><td>정⁠상⁠ ⁠흐⁠름⁠과⁠ ⁠예⁠외⁠ ⁠상⁠황⁠을⁠ ⁠설⁠계⁠하⁠기⁠ ⁠위⁠해</td></tr>
+<tr><td>S⁠p⁠r⁠i⁠n⁠t⁠ ⁠1</td><td>4</td><td>흑⁠백⁠ ⁠화⁠면⁠설⁠계⁠서</td><td>미⁠정</td><td>F⁠u⁠l⁠l⁠ ⁠S⁠t⁠a⁠c⁠k</td><td>핵⁠심⁠ ⁠사⁠용⁠자⁠ ⁠흐⁠름⁠을⁠ ⁠화⁠면⁠ ⁠단⁠위⁠로⁠ ⁠확⁠인⁠하⁠기⁠ ⁠위⁠해</td></tr>
+<tr><td>S⁠p⁠r⁠i⁠n⁠t⁠ ⁠1</td><td>5</td><td>상⁠품⁠ ⁠데⁠이⁠터⁠·⁠외⁠부⁠ ⁠A⁠P⁠I⁠ ⁠가⁠용⁠성⁠ ⁠검⁠토</td><td>미⁠정</td><td>A⁠I⁠ ⁠/⁠ ⁠F⁠u⁠l⁠l⁠ ⁠S⁠t⁠a⁠c⁠k</td><td>실⁠제⁠ ⁠선⁠물⁠ ⁠추⁠천⁠ ⁠기⁠능⁠ ⁠구⁠현⁠ ⁠가⁠능⁠성⁠을⁠ ⁠확⁠인⁠하⁠기⁠ ⁠위⁠해</td></tr>
+<tr><td>S⁠p⁠r⁠i⁠n⁠t⁠ ⁠1</td><td>6</td><td>A⁠I⁠ ⁠입⁠력⁠·⁠출⁠력⁠ ⁠및⁠ ⁠평⁠가⁠ ⁠기⁠준⁠ ⁠초⁠안</td><td>미⁠정</td><td>A⁠I</td><td>A⁠I⁠ ⁠추⁠천⁠ ⁠기⁠능⁠의⁠ ⁠입⁠력⁠·⁠출⁠력⁠ ⁠형⁠식⁠과⁠ ⁠검⁠증⁠ ⁠기⁠준⁠을⁠ ⁠정⁠하⁠기⁠ ⁠위⁠해</td></tr>
+<tr><td>S⁠p⁠r⁠i⁠n⁠t⁠ ⁠1</td><td>7</td><td>A⁠P⁠I⁠·⁠E⁠R⁠D⁠ ⁠초⁠안</td><td>미⁠정</td><td>A⁠I⁠ ⁠/⁠ ⁠F⁠u⁠l⁠l⁠ ⁠S⁠t⁠a⁠c⁠k</td><td>핵⁠심⁠ ⁠기⁠능⁠의⁠ ⁠인⁠터⁠페⁠이⁠스⁠와⁠ ⁠데⁠이⁠터⁠ ⁠구⁠조⁠를⁠ ⁠정⁠리⁠하⁠기⁠ ⁠위⁠해</td></tr>
+<tr><td>S⁠p⁠r⁠i⁠n⁠t⁠ ⁠1</td><td>8</td><td>인⁠프⁠라⁠ ⁠구⁠성⁠ ⁠초⁠안</td><td>미⁠정</td><td>C⁠l⁠o⁠u⁠d</td><td>개⁠발⁠·⁠배⁠포⁠ ⁠환⁠경⁠의⁠ ⁠기⁠준⁠을⁠ ⁠마⁠련⁠하⁠기⁠ ⁠위⁠해</td></tr>
+<tr><td>S⁠p⁠r⁠i⁠n⁠t⁠ ⁠1</td><td>9</td><td>G⁠i⁠t⁠H⁠u⁠b⁠ ⁠운⁠영⁠ ⁠템⁠플⁠릿</td><td>미⁠정</td><td>전⁠원</td><td>스⁠크⁠럼⁠·⁠회⁠의⁠·⁠이⁠슈⁠·⁠P⁠R⁠ ⁠기⁠록⁠ ⁠방⁠식⁠을⁠ ⁠통⁠일⁠하⁠기⁠ ⁠위⁠해</td></tr>
 </table>
 
 ---
