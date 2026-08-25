@@ -9,7 +9,7 @@
 
 ---
 
-# 1번 퀘스트 — 스프린트 작업일수
+## 스프린트 작업일수
 
 <table>
 <tr><th>이⁠름</th><th>날⁠짜</th><th>작⁠업⁠일⁠수</th><th>비⁠고</th></tr>
@@ -21,7 +21,7 @@
 
 ---
 
-# 2번 퀘스트 — 스프린트 플래닝 포커
+## 스프린트 플래닝 포커
 
 <table>
 <tr><th>스⁠프⁠린⁠트</th><th>우⁠선⁠순⁠위</th><th>업⁠무⁠명</th><th>플⁠래⁠닝⁠ ⁠포⁠인⁠트</th><th>사⁠람</th><th>이⁠유</th></tr>
@@ -38,15 +38,26 @@
 
 ---
 
-# 합의 사항
+## 합의 사항
 
 - 완료 기준: 비전, v1 MVP 잠정 범위, 기능정의서·화면설계서, 데이터·API 검토, API·ERD·인프라 초안 또는 미결정 사유가 기록되어 있다.
 - 확인 방법: 각 산출물을 Sprint Review에서 직접 열어 확인하고, 다음 스프린트 작업으로 분해할 수 있는지 검토한다.
 - 플래닝 포인트: 팀원 간 포커 결과에 따라 확정한다.
 - 담당자: 현재는 역할 기준으로 작성했으며, 역할별 실제 담당자 이름은 팀 합의 후 반영한다.
 
-# 공유 링크
+## 공유 링크
 
-- [[FigJam](https://www.figma.com/board/L4LUWjw9IG4fwzt1yDGjTZ/KTB4-Team12-%EA%B8%B0%ED%9A%8D-idea-draft-?node-id=0-1&p=f&t=hVJiX9gNxQFQ9R81-0)](https://www.figma.com/board/L4LUWjw9IG4fwzt1yDGjTZ/KTB4-Team12-%EA%B8%B0%ED%9A%8D-idea-draft-?node-id=0-1&p=f&t=hVJiX9gNxQFQ9R81-0)
-- [[Figma](https://www.figma.com/design/Pf6DvdFK01a90F6Gw5FglO/KTB4-Team12?node-id=7223-21707&p=f&t=yaH5LfWU0QRTDVjH-0)](https://www.figma.com/design/Pf6DvdFK01a90F6Gw5FglO/KTB4-Team12?node-id=7223-21707&p=f&t=yaH5LfWU0QRTDVjH-0)
-- [[Wiki](https://github.com/100-hours-a-week/KTB4-12th-wiki/wiki)](https://github.com/100-hours-a-week/KTB4-12th-wiki/wiki)
+- [FigJam](https://www.figma.com/board/L4LUWjw9IG4fwzt1yDGjTZ/KTB4-Team12-%EA%B8%B0%ED%9A%8D-idea-draft-?node-id=0-1&p=f&t=hVJiX9gNxQFQ9R81-0)
+- [Figma](https://www.figma.com/design/Pf6DvdFK01a90F6Gw5FglO/KTB4-Team12?node-id=7223-21707&p=f&t=yaH5LfWU0QRTDVjH-0)
+- [Wiki](https://github.com/100-hours-a-week/KTB4-12th-wiki/wiki)
+
+---
+
+## 변경 이력
+
+<table>
+<tr><th>변⁠경⁠일</th><th>변⁠경⁠ ⁠내⁠용</th><th>변⁠경⁠ ⁠이⁠유</th><th>작⁠성⁠자</th></tr>
+<tr><td>2⁠0⁠2⁠6⁠.⁠0⁠8⁠.⁠2⁠4</td><td>스⁠프⁠린⁠트⁠ ⁠1⁠ ⁠플⁠래⁠닝⁠ ⁠초⁠안⁠ ⁠작⁠성</td><td>스⁠프⁠린⁠트⁠ ⁠착⁠수</td><td>E⁠m⁠e⁠t</td></tr>
+<tr><td>2⁠0⁠2⁠6⁠.⁠0⁠8⁠.⁠2⁠5</td><td>프⁠로⁠덕⁠트⁠ ⁠백⁠로⁠그⁠ ⁠우⁠선⁠순⁠위⁠ ⁠재⁠결⁠정⁠(⁠P⁠B⁠-⁠1⁠·⁠P⁠B⁠-⁠2⁠ ⁠최⁠우⁠선⁠)⁠ ⁠반⁠영</td><td>백⁠로⁠그⁠ ⁠우⁠선⁠순⁠위⁠ ⁠변⁠경</td><td>E⁠m⁠e⁠t</td></tr>
+<tr><td>2⁠0⁠2⁠6⁠.⁠0⁠8⁠.⁠2⁠5</td><td>릴⁠리⁠즈⁠ ⁠플⁠랜⁠의⁠ ⁠병⁠렬⁠ ⁠개⁠발⁠ ⁠전⁠환⁠ ⁠및⁠ ⁠v⁠3⁠ ⁠범⁠위⁠ ⁠확⁠정⁠ ⁠내⁠용⁠과⁠ ⁠정⁠합⁠성⁠ ⁠확⁠인</td><td>릴⁠리⁠즈⁠ ⁠플⁠래⁠닝⁠ ⁠변⁠경⁠ ⁠반⁠영</td><td>E⁠m⁠e⁠t</td></tr>
+</table>
