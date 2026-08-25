@@ -19,7 +19,7 @@
 
 </details>
 <details>
-<summary>애자일</summary>
-- [[문서|Docs]]
+<summary>문서</summary>
+- [[발표자료|Presentations]]
 
 </details>
