@@ -5,7 +5,6 @@
 - [[백엔드 위키|Backend-Wiki]]
 - [[AI 위키|AI-Wiki]]
 - [[클라우드 위키|Cloud-Wiki]]
-- [[카카오 API 가용성 조사|카카오-API-가용성-조사]]
 
 <details>
 <summary>애자일</summary>
