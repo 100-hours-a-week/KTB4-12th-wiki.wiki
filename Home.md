@@ -21,9 +21,6 @@
 - **이름**: 선잘알 — 선물 좀 아는 AI
 - **한 줄 소개**: 상대의 상황·예산·이력을 반영해 중복은 줄이고, 더 잘 맞는 선물을 추천하는 맞춤형 선물 서비스
 - **목표**: 상대의 취향·상황·예산과 선물 이력을 고려해, 중복은 줄이고 더 잘 맞는 선물을 추천해주는 맞춤형 선물 서비스 구현
-- **기획 보드**: [FigJam](https://www.figma.com/board/L4LUWjw9IG4fwzt1yDGjTZ/KTB4-Team12-%EA%B8%B0%ED%9A%8D-idea-draft-?node-id=0-1&p=f&t=hVJiX9gNxQFQ9R81-0)
-- **디자인**: [Figma](https://www.figma.com/design/Pf6DvdFK01a90F6Gw5FglO/KTB4-Team12?node-id=7223-21707&p=f&t=yaH5LfWU0QRTDVjH-0)
-
 <br>
 
 ## 주요 기능
