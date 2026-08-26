@@ -12,11 +12,20 @@
 ## 스프린트 작업일수
 
 <table>
-<tr><th>이⁠름</th><th>날⁠짜</th><th>작⁠업⁠일⁠수</th><th>비⁠고</th></tr>
-<tr><td>스⁠프⁠린⁠트⁠ ⁠1⁠ ⁠플⁠래⁠닝</td><td>2⁠0⁠2⁠6⁠.⁠0⁠8⁠.⁠2⁠4</td><td>1</td><td>아⁠이⁠데⁠이⁠션⁠·⁠기⁠획</td></tr>
-<tr><td>스⁠프⁠린⁠트⁠ ⁠1</td><td>2⁠0⁠2⁠6⁠.⁠0⁠8⁠.⁠2⁠4⁠ ⁠~⁠ ⁠2⁠0⁠2⁠6⁠.⁠0⁠9⁠.⁠0⁠3</td><td>8</td><td>기⁠획⁠·⁠설⁠계⁠ ⁠산⁠출⁠물⁠ ⁠작⁠성⁠과⁠ ⁠기⁠술⁠ ⁠검⁠토</td></tr>
-<tr><td>스⁠프⁠린⁠트⁠ ⁠1⁠ ⁠리⁠뷰⁠&⁠회⁠고</td><td>2⁠0⁠2⁠6⁠.⁠0⁠9⁠.⁠0⁠4</td><td>1</td><td>산⁠출⁠물⁠ ⁠확⁠인⁠,⁠ ⁠미⁠결⁠정⁠ ⁠사⁠항⁠과⁠ ⁠다⁠음⁠ ⁠행⁠동⁠ ⁠정⁠리</td></tr>
-<tr><td>합⁠계</td><td>2⁠0⁠2⁠6⁠.⁠0⁠8⁠.⁠2⁠4⁠ ⁠~⁠ ⁠2⁠0⁠2⁠6⁠.⁠0⁠9⁠.⁠0⁠4</td><td>1⁠0</td><td></td></tr>
+<thead>
+<tr>
+<th width="24%">이름</th>
+<th width="28%" nowrap>날짜</th>
+<th width="12%" nowrap>작업일수</th>
+<th width="36%">비고</th>
+</tr>
+</thead>
+<tbody>
+<tr><td>스프린트 1 플래닝</td><td nowrap>2026.08.24</td><td nowrap>1</td><td>아이데이션·기획</td></tr>
+<tr><td>스프린트 1</td><td nowrap>2026.08.24 ~ 2026.09.03</td><td nowrap>8</td><td>기획·설계 산출물 작성과 기술 검토</td></tr>
+<tr><td>스프린트 1 리뷰&회고</td><td nowrap>2026.09.04</td><td nowrap>1</td><td>산출물 확인, 미결정 사항과 다음 행동 정리</td></tr>
+<tr><td>합계</td><td nowrap>2026.08.24 ~ 2026.09.04</td><td nowrap>10</td><td></td></tr>
+</tbody>
 </table>
 
 ---
@@ -24,16 +33,29 @@
 ## 스프린트 플래닝 포커
 
 <table>
-<tr><th>스⁠프⁠린⁠트</th><th>우⁠선⁠순⁠위</th><th>업⁠무⁠명</th><th>플⁠래⁠닝⁠ ⁠포⁠인⁠트</th><th>사⁠람</th><th>이⁠유</th></tr>
-<tr><td>S⁠p⁠r⁠i⁠n⁠t⁠ ⁠1</td><td>1</td><td>비⁠전⁠·⁠핵⁠심⁠ ⁠사⁠용⁠자⁠·⁠문⁠제⁠ ⁠정⁠의</td><td>미⁠정</td><td>전⁠원</td><td>이⁠후⁠ ⁠기⁠획⁠과⁠ ⁠설⁠계⁠의⁠ ⁠기⁠준⁠이⁠ ⁠되⁠기⁠ ⁠때⁠문</td></tr>
-<tr><td>S⁠p⁠r⁠i⁠n⁠t⁠ ⁠1</td><td>2</td><td>v⁠1⁠ ⁠M⁠V⁠P⁠ ⁠잠⁠정⁠ ⁠범⁠위</td><td>미⁠정</td><td>전⁠원</td><td>구⁠현⁠ ⁠범⁠위⁠를⁠ ⁠줄⁠이⁠고⁠ ⁠포⁠함⁠·⁠제⁠외⁠ ⁠기⁠준⁠을⁠ ⁠정⁠하⁠기⁠ ⁠위⁠해</td></tr>
-<tr><td>S⁠p⁠r⁠i⁠n⁠t⁠ ⁠1</td><td>3</td><td>기⁠능⁠정⁠의⁠서⁠·⁠핵⁠심⁠ ⁠사⁠용⁠자⁠ ⁠흐⁠름</td><td>미⁠정</td><td>전⁠원</td><td>정⁠상⁠ ⁠흐⁠름⁠과⁠ ⁠예⁠외⁠ ⁠상⁠황⁠을⁠ ⁠설⁠계⁠하⁠기⁠ ⁠위⁠해</td></tr>
-<tr><td>S⁠p⁠r⁠i⁠n⁠t⁠ ⁠1</td><td>4</td><td>흑⁠백⁠ ⁠화⁠면⁠설⁠계⁠서</td><td>미⁠정</td><td>F⁠u⁠l⁠l⁠ ⁠S⁠t⁠a⁠c⁠k</td><td>핵⁠심⁠ ⁠사⁠용⁠자⁠ ⁠흐⁠름⁠을⁠ ⁠화⁠면⁠ ⁠단⁠위⁠로⁠ ⁠확⁠인⁠하⁠기⁠ ⁠위⁠해</td></tr>
-<tr><td>S⁠p⁠r⁠i⁠n⁠t⁠ ⁠1</td><td>5</td><td>상⁠품⁠ ⁠데⁠이⁠터⁠·⁠외⁠부⁠ ⁠A⁠P⁠I⁠ ⁠가⁠용⁠성⁠ ⁠검⁠토</td><td>미⁠정</td><td>A⁠I⁠ ⁠/⁠ ⁠F⁠u⁠l⁠l⁠ ⁠S⁠t⁠a⁠c⁠k</td><td>실⁠제⁠ ⁠선⁠물⁠ ⁠추⁠천⁠ ⁠기⁠능⁠ ⁠구⁠현⁠ ⁠가⁠능⁠성⁠을⁠ ⁠확⁠인⁠하⁠기⁠ ⁠위⁠해</td></tr>
-<tr><td>S⁠p⁠r⁠i⁠n⁠t⁠ ⁠1</td><td>6</td><td>A⁠I⁠ ⁠입⁠력⁠·⁠출⁠력⁠ ⁠및⁠ ⁠평⁠가⁠ ⁠기⁠준⁠ ⁠초⁠안</td><td>미⁠정</td><td>A⁠I</td><td>A⁠I⁠ ⁠추⁠천⁠ ⁠기⁠능⁠의⁠ ⁠입⁠력⁠·⁠출⁠력⁠ ⁠형⁠식⁠과⁠ ⁠검⁠증⁠ ⁠기⁠준⁠을⁠ ⁠정⁠하⁠기⁠ ⁠위⁠해</td></tr>
-<tr><td>S⁠p⁠r⁠i⁠n⁠t⁠ ⁠1</td><td>7</td><td>A⁠P⁠I⁠·⁠E⁠R⁠D⁠ ⁠초⁠안</td><td>미⁠정</td><td>A⁠I⁠ ⁠/⁠ ⁠F⁠u⁠l⁠l⁠ ⁠S⁠t⁠a⁠c⁠k</td><td>핵⁠심⁠ ⁠기⁠능⁠의⁠ ⁠인⁠터⁠페⁠이⁠스⁠와⁠ ⁠데⁠이⁠터⁠ ⁠구⁠조⁠를⁠ ⁠정⁠리⁠하⁠기⁠ ⁠위⁠해</td></tr>
-<tr><td>S⁠p⁠r⁠i⁠n⁠t⁠ ⁠1</td><td>8</td><td>인⁠프⁠라⁠ ⁠구⁠성⁠ ⁠초⁠안</td><td>미⁠정</td><td>C⁠l⁠o⁠u⁠d</td><td>개⁠발⁠·⁠배⁠포⁠ ⁠환⁠경⁠의⁠ ⁠기⁠준⁠을⁠ ⁠마⁠련⁠하⁠기⁠ ⁠위⁠해</td></tr>
-<tr><td>S⁠p⁠r⁠i⁠n⁠t⁠ ⁠1</td><td>9</td><td>G⁠i⁠t⁠H⁠u⁠b⁠ ⁠운⁠영⁠ ⁠템⁠플⁠릿</td><td>미⁠정</td><td>전⁠원</td><td>스⁠크⁠럼⁠·⁠회⁠의⁠·⁠이⁠슈⁠·⁠P⁠R⁠ ⁠기⁠록⁠ ⁠방⁠식⁠을⁠ ⁠통⁠일⁠하⁠기⁠ ⁠위⁠해</td></tr>
+<thead>
+<tr>
+<th width="10%" nowrap>스프린트</th>
+<th width="8%" nowrap>우선순위</th>
+<th width="26%">업무명</th>
+<th width="10%" nowrap>플래닝 포인트</th>
+<th width="14%" nowrap>사람</th>
+<th width="32%">이유</th>
+</tr>
+</thead>
+<tbody>
+<tr><td nowrap>Sprint 1</td><td nowrap>1</td><td>비전·핵심 사용자·문제 정의</td><td nowrap>미정</td><td nowrap>전원</td><td>이후 기획과 설계의 기준이 되기 때문</td></tr>
+<tr><td nowrap>Sprint 1</td><td nowrap>2</td><td>v1 MVP 잠정 범위</td><td nowrap>미정</td><td nowrap>전원</td><td>구현 범위를 줄이고 포함·제외 기준을 정하기 위해</td></tr>
+<tr><td nowrap>Sprint 1</td><td nowrap>3</td><td>기능정의서·핵심 사용자 흐름</td><td nowrap>미정</td><td nowrap>전원</td><td>정상 흐름과 예외 상황을 설계하기 위해</td></tr>
+<tr><td nowrap>Sprint 1</td><td nowrap>4</td><td>흑백 화면설계서</td><td nowrap>미정</td><td nowrap>Full Stack</td><td>핵심 사용자 흐름을 화면 단위로 확인하기 위해</td></tr>
+<tr><td nowrap>Sprint 1</td><td nowrap>5</td><td>상품 데이터 가용성 검토</td><td nowrap>미정</td><td nowrap>Emet</td><td>실제 선물 추천 기능 구현 가능성을 확인하기 위해</td></tr>
+<tr><td nowrap>Sprint 1</td><td nowrap>6</td><td>외부 API 가용성 검토 (1차: 후보 선정·사용 가능 여부 판단)</td><td nowrap>미정</td><td nowrap>AI / Full Stack</td><td>사용 가능한 외부 API 후보를 좁히기 위해</td></tr>
+<tr><td nowrap>Sprint 1</td><td nowrap>7</td><td>외부 API 가용성 검토 (2차: 상세 스펙·연동 조건 검증)</td><td nowrap>미정</td><td nowrap>AI / Full Stack</td><td>선정한 API의 연동 조건과 제약을 설계에 반영하기 위해</td></tr>
+<tr><td nowrap>Sprint 1</td><td nowrap>8</td><td>AI 입력·출력 및 평가 기준 초안</td><td nowrap>미정</td><td nowrap>AI</td><td>AI 추천 기능의 입력·출력 형식과 검증 기준을 정하기 위해</td></tr>
+<tr><td nowrap>Sprint 1</td><td nowrap>9</td><td>API·ERD 초안</td><td nowrap>미정</td><td nowrap>AI / Full Stack</td><td>핵심 기능의 인터페이스와 데이터 구조를 정리하기 위해</td></tr>
+<tr><td nowrap>Sprint 1</td><td nowrap>10</td><td>인프라 구성 초안</td><td nowrap>미정</td><td nowrap>Cloud</td><td>개발·배포 환경의 기준을 마련하기 위해</td></tr>
+<tr><td nowrap>Sprint 1</td><td nowrap>11</td><td>GitHub 운영 템플릿</td><td nowrap>미정</td><td nowrap>전원</td><td>스크럼·회의·이슈·PR 기록 방식을 통일하기 위해</td></tr>
+</tbody>
 </table>
 
 ---
@@ -44,6 +66,7 @@
 - 확인 방법: 각 산출물을 Sprint Review에서 직접 열어 확인하고, 다음 스프린트 작업으로 분해할 수 있는지 검토한다.
 - 플래닝 포인트: 팀원 간 포커 결과에 따라 확정한다.
 - 담당자: 현재는 역할 기준으로 작성했으며, 역할별 실제 담당자 이름은 팀 합의 후 반영한다.
+- v1 범위: PB-1 비선호 카테고리, PB-2 선호 카테고리, PB-3 받은 선물 리뷰로 확정한다.
 
 ## 공유 링크
 
@@ -56,8 +79,18 @@
 ## 변경 이력
 
 <table>
-<tr><th>변⁠경⁠일</th><th>변⁠경⁠ ⁠내⁠용</th><th>변⁠경⁠ ⁠이⁠유</th><th>작⁠성⁠자</th></tr>
-<tr><td>2⁠0⁠2⁠6⁠.⁠0⁠8⁠.⁠2⁠4</td><td>스⁠프⁠린⁠트⁠ ⁠1⁠ ⁠플⁠래⁠닝⁠ ⁠초⁠안⁠ ⁠작⁠성</td><td>스⁠프⁠린⁠트⁠ ⁠착⁠수</td><td>E⁠m⁠e⁠t</td></tr>
-<tr><td>2⁠0⁠2⁠6⁠.⁠0⁠8⁠.⁠2⁠5</td><td>프⁠로⁠덕⁠트⁠ ⁠백⁠로⁠그⁠ ⁠우⁠선⁠순⁠위⁠ ⁠재⁠결⁠정⁠(⁠P⁠B⁠-⁠1⁠·⁠P⁠B⁠-⁠2⁠ ⁠최⁠우⁠선⁠)⁠ ⁠반⁠영</td><td>백⁠로⁠그⁠ ⁠우⁠선⁠순⁠위⁠ ⁠변⁠경</td><td>E⁠m⁠e⁠t</td></tr>
-<tr><td>2⁠0⁠2⁠6⁠.⁠0⁠8⁠.⁠2⁠5</td><td>릴⁠리⁠즈⁠ ⁠플⁠랜⁠의⁠ ⁠병⁠렬⁠ ⁠개⁠발⁠ ⁠전⁠환⁠ ⁠및⁠ ⁠v⁠3⁠ ⁠범⁠위⁠ ⁠확⁠정⁠ ⁠내⁠용⁠과⁠ ⁠정⁠합⁠성⁠ ⁠확⁠인</td><td>릴⁠리⁠즈⁠ ⁠플⁠래⁠닝⁠ ⁠변⁠경⁠ ⁠반⁠영</td><td>E⁠m⁠e⁠t</td></tr>
+<thead>
+<tr>
+<th width="12%" nowrap>변경일</th>
+<th width="33%">변경 내용</th>
+<th width="43%">변경 이유</th>
+<th width="12%" nowrap>작성자</th>
+</tr>
+</thead>
+<tbody>
+<tr><td nowrap>2026.08.24</td><td>스프린트 1 플래닝 초안 작성</td><td>스프린트 착수</td><td nowrap>Emet</td></tr>
+<tr><td nowrap>2026.08.25</td><td>프로덕트 백로그 우선순위 재결정(PB-1·PB-2 최우선) 반영</td><td>백로그 우선순위 변경</td><td nowrap>Emet</td></tr>
+<tr><td nowrap>2026.08.25</td><td>릴리즈 플랜의 병렬 개발 전환 및 v3 범위 확정 내용과 정합성 확인</td><td>릴리즈 플래닝 변경 반영</td><td nowrap>Emet</td></tr>
+<tr><td nowrap>2026.08.26</td><td>상품 데이터·외부 API 가용성 검토를 상품 데이터 검토, 외부 API 검토 1차·2차로 분리하고 우선순위를 재부여. 합의 사항에 v1 범위(PB-1 비선호·PB-2 선호·PB-3 받은 선물 리뷰)를 명시</td><td>스프린트 백로그의 작업 분할과 프로덕트 백로그의 v1 범위 변경을 플래닝에 반영하기 위해</td><td nowrap>Emet</td></tr>
+</tbody>
 </table>
