@@ -15,24 +15,24 @@
 <table>
   <thead>
     <tr>
-      <th style="width: 10%; white-space: nowrap;">연차</th>
-      <th style="width: 25%;">목표</th>
-      <th style="width: 65%;">주요 기능</th>
+      <th width="10%" nowrap>연차</th>
+      <th width="25%">목표</th>
+      <th width="65%">주요 기능</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td style="white-space: nowrap;">1년차</td>
+      <td nowrap>1년차</td>
       <td>핵심 가치 검증 및 초기 시장 진입</td>
       <td>비선호·선호 카테고리, 받은 선물 리뷰, 중복 방지, AI 선물 추천, 선물 조합, 단체 선물, 단체 선물 후보 추천</td>
     </tr>
     <tr>
-      <td style="white-space: nowrap;">2년차</td>
+      <td nowrap>2년차</td>
       <td>경험 확장 및 맞춤형 생태계 구축</td>
       <td>경험형 O2O 선물, 캘린더 기반 사전 추천, 수령자 옵션 변경</td>
     </tr>
     <tr>
-      <td style="white-space: nowrap;">3년차</td>
+      <td nowrap>3년차</td>
       <td>B2B 확장 및 선물 플랫폼화</td>
       <td>기업용 단체 선물 대시보드, 맞춤형 패키징, 선물 구독, 브랜드 연계</td>
     </tr>
@@ -44,36 +44,36 @@
 <table>
   <thead>
     <tr>
-      <th style="width: 12%; white-space: nowrap;">변경일</th>
-      <th style="width: 33%;">변경 내용</th>
-      <th style="width: 43%;">변경 이유</th>
-      <th style="width: 12%; white-space: nowrap;">작성자</th>
+      <th width="12%" nowrap>변경일</th>
+      <th width="33%">변경 내용</th>
+      <th width="43%">변경 이유</th>
+      <th width="12%" nowrap>작성자</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td>2026.08.26</td>
+      <td nowrap>2026.08.26</td>
       <td>Anti-Wishlist 명칭을 비선호 카테고리로 변경</td>
       <td>프로덕트 백로그의 변경된 기능 명칭을 반영하기 위해</td>
-      <td>Theo</td>
+      <td nowrap>Theo</td>
     </tr>
     <tr>
-      <td>2026.08.26</td>
+      <td nowrap>2026.08.26</td>
       <td>선호 카테고리를 핵심 기능과 1년차 범위에 추가</td>
       <td>새로 추가된 PB3의 기능 범위를 비전에 반영하기 위해</td>
-      <td>Theo</td>
+      <td nowrap>Theo</td>
     </tr>
     <tr>
-      <td>2026.08.26</td>
+      <td nowrap>2026.08.26</td>
       <td>메시지 카드 기능을 삭제하고 단체 선물 후보 추천을 명시</td>
       <td>삭제 및 재정렬된 프로덕트 백로그와 기능 범위를 일치시키기 위해</td>
-      <td>Theo</td>
+      <td nowrap>Theo</td>
     </tr>
     <tr>
-      <td>2026.08.26</td>
+      <td nowrap>2026.08.26</td>
       <td>수령 이력 기반 개인화 추천을 핵심 기능과 1년차 범위에서 삭제하고, 받은 선물 리뷰(별점·후기)를 추가</td>
       <td>수령 이력 기반 개인화 추천이 비선호·선호 카테고리와 내용이 겹쳐 프로덕트 백로그에서 삭제됨. 신규 추가된 받은 선물 리뷰 기능을 비전에 반영하기 위해</td>
-      <td>Emet</td>
+      <td nowrap>Emet</td>
     </tr>
   </tbody>
 </table>
