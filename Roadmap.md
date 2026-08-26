@@ -39,7 +39,7 @@
 <tr><td nowrap>08/24</td><td>아이데이션</td><td>서비스명·핵심 기능 합의</td><td>선잘알 기능 정의, FigJam·Figma 링크 정리</td><td nowrap>전원</td></tr>
 <tr><td nowrap>08/24~08/28</td><td>서비스 기획 및 기존 서비스/API 조사</td><td>해결할 사용자 문제와 핵심 기능 합의</td><td>서비스명·핵심 기능 정의, 경쟁 서비스 조사, FigJam·Wiki 정리</td><td nowrap>전원</td></tr>
 <tr><td nowrap>08/31~09/04</td><td>요구사항 및 시스템 설계</td><td>핵심 사용자 흐름 확정</td><td>유저스토리, 프로덕트 백로그, ERD·API 초안 작성</td><td nowrap>전원</td></tr>
-<tr><td nowrap>09/07~09/11</td><td>화면·AI·인프라 상세 설계 및 개발 환경 구축</td><td>실제 사용 가능한 UX 흐름 검증</td><td>Figma 주요 화면, API·ERD·아키텍처 설계 확정, Git·서버 세팅, 전체 API 스웨거 작성 (09/11 토크콘서트·2차 행사로 작업일 축소)</td><td nowrap>AI / Full Stack / Cloud</td></tr>
+<tr><td nowrap>09/07~09/11</td><td>화면·AI·인프라 상세 설계 및 개발 환경 구축</td><td>실제 사용 가능한 UX 흐름 검증 및 개발 착수 준비 완료</td><td>API·ERD·서버 아키텍처 설계 확정, FE/BE Git·GitHub 세팅(프로젝트·레포지토리 생성), 서버 세팅, 전체 API 스웨거 작성(BE), FE 프로젝트 ESLint·Prettier·Semantic Release 적용, BE 프로젝트 IntelliJ 기반·Semantic Release 적용, 디스콰이엇 홍보 내용 작성(FE) (09/11 토크콘서트·2차 행사로 작업일 축소)</td><td nowrap>AI / Full Stack / Cloud</td></tr>
 <tr><td nowrap>09/14~09/25</td><td>MVP 개발 — PB-1·PB-2·PB-3 병렬</td><td>비선호·선호를 반영한 개인화 추천을 받고, 받은 선물에 리뷰를 남길 수 있음</td><td>비선호·선호·리뷰 API 동작, 우선순위 정렬이 반영된 추천 결과 화면 확인, 별점·리뷰 작성 및 조회 동작 (09/18 연동 체크포인트, 추석 연휴 09/24~26 휴무로 실작업 09/23까지)</td><td nowrap>AI / Full Stack</td></tr>
 <tr><td nowrap>09/28~10/02</td><td>MVP 통합 및 1차 배포</td><td>핵심 흐름을 처음부터 끝까지 사용 가능</td><td>통합 테스트 통과, 09/30 배포, 시연·부하테스트 녹화, 10/02 출시 홍보·회고</td><td nowrap>전원</td></tr>
 <tr><td nowrap>10/05~10/16</td><td>v2 개발 — PB-4·PB-5 병렬</td><td>자연어 입력으로 추천받고 중복 선물을 피할 수 있음</td><td>중복 판정·대체 후보 안내 및 자연어 입력 처리·추천 동작 (10/13 연동 체크포인트, 공휴일 10/05·10/09 휴무로 7주차 작업일 축소)</td><td nowrap>AI / Full Stack</td></tr>
@@ -103,6 +103,12 @@
         최종 배포를 11/06(11주차)로 앞당겨 v3 개발 구간에 통합하고, 12주차(11/09~11/13)를 문서 총 정리로 변경
       </td>
       <td>공식 주차 일정과 로드맵의 구간·내용이 어긋나 있어 실제 업무 기간에 맞추기 위해</td>
+      <td nowrap>Emet</td>
+    </tr>
+    <tr>
+      <td nowrap>2026.08.26</td>
+      <td>3주차(09/07~09/11) 완료 기준을 실제 산출물 기준으로 구체화 — 설계 확정, FE/BE Git·GitHub·서버 세팅, 전체 API 스웨거, 린터·Semantic Release 적용, 디스콰이엇 홍보 내용 작성</td>
+      <td>3주차 산출물이 확정되어 완료 기준을 실제 결과물과 일치시키기 위해</td>
       <td nowrap>Emet</td>
     </tr>
   </tbody>
