@@ -26,9 +26,9 @@
 <tr><td>핵심 사용자 흐름 - 기획 (기능정의서 작성)</td><td nowrap>2026년 8월 25일 → 2026년 8월 27일</td><td nowrap>Full Stack</td></tr>
 <tr><td>핵심 사용자 흐름 - 화면설계 (흑백 와이어프레임)</td><td nowrap>2026년 8월 25일 → 2026년 8월 26일</td><td nowrap>Full Stack</td></tr>
 <tr><td>외부 API - 기술 검토 (2차: 상세 스펙·연동 조건 검증)</td><td nowrap>2026년 8월 31일 → 2026년 9월 1일</td><td nowrap>AI / Full Stack</td></tr>
-<tr><td>AI 추천 - 설계 (입력·출력·평가 기준 초안)</td><td nowrap>2026년 8월 31일 → 2026년 9월 4일</td><td nowrap>AI</td></tr>
-<tr><td>핵심 흐름 - 설계 (API·ERD 초안 작성)</td><td nowrap>2026년 8월 31일 → 2026년 9월 4일</td><td nowrap>Full Stack</td></tr>
-<tr><td>개발·배포 인프라 - 세팅 (구성 초안)</td><td nowrap>2026년 8월 31일 → 2026년 9월 4일</td><td nowrap>Cloud</td></tr>
+<tr><td>AI 추천 - 설계 (입력·출력·평가 기준 초안)</td><td nowrap>2026년 8월 31일 → 2026년 9월 3일</td><td nowrap>AI</td></tr>
+<tr><td>핵심 흐름 - 설계 (API·ERD 초안 작성)</td><td nowrap>2026년 8월 31일 → 2026년 9월 3일</td><td nowrap>Full Stack</td></tr>
+<tr><td>개발·배포 인프라 - 세팅 (구성 초안)</td><td nowrap>2026년 8월 31일 → 2026년 9월 3일</td><td nowrap>Cloud</td></tr>
 <tr><td>스프린트 리뷰·회고 작성</td><td nowrap>2026년 9월 4일 → 2026년 9월 4일</td><td nowrap>전원</td></tr>
 </tbody>
 </table>
