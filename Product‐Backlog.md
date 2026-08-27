@@ -6,9 +6,6 @@
 - 완료 조건은 확인할 수 있게 적습니다.
 - 우선순위가 바뀌면 근거도 함께 남깁니다.
 
-<img width="763" height="458" alt="image" src="https://github.com/user-attachments/assets/f25d89b6-74c1-422a-b9cf-2fdd3205a8fc" />
-
-
 ## 용어
 
 - 발신자: 선물을 보내는 사람
