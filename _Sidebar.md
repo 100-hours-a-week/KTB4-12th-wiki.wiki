@@ -3,6 +3,7 @@
 - [[홈|Home]]
 - [[프론트엔드 위키|Frontend-Wiki]]
 - [[백엔드 위키|Backend-Wiki]]
+- [[백엔드 프로젝트 요구사항|백엔드 프로젝트 요구사항]]
 - [[AI 위키|AI-Wiki]]
 - [[클라우드 위키|Cloud-Wiki]]
 
@@ -21,6 +22,5 @@
 <details>
 <summary>문서</summary>
 - [[발표자료|Presentations]]
-- [[백엔드 프로젝트 요구사항|백엔드 프로젝트 요구사항]]
 
 </details>
