@@ -45,7 +45,7 @@
 
 원래는 `가입자의 30% = 75명`을 기준 DAU로 두었으나, 다시 검토해보니 **“가입자의 30%가 매일 사용한다”는 수치 자체에는 우리 서비스의 실제 운영 데이터가 없으므로 확정적인 근거가 없다.**
 
-그래서 외부 Benchmark를 참고할 수는 있다. Mixpanel의 2024 Benchmark에서는 Ecommerce의 평균 DAU/MAU Stickiness가 약 29%였고, 2026 자료에서도 Ecommerce Stickiness가 지역별로 20%대 수준으로 제시된다. 다만 이 수치를 그대로 `가입자 250명 × 30% = DAU 75명`에 대입하면 안 된다.
+그래서 외부 Benchmark를 참고했다. Mixpanel의 2024 Benchmark에서는 Ecommerce의 평균 DAU/MAU Stickiness가 약 29%였고, 2026 자료에서도 Ecommerce Stickiness가 지역별로 20%대 수준으로 제시된다. 다만 이 수치를 그대로 `가입자 250명 × 30% = DAU 75명`에 대입하면 안 된다.
 
 ```text
 외부 Benchmark: DAU / MAU
