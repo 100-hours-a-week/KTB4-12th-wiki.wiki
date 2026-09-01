@@ -77,39 +77,24 @@ sequenceDiagram
 
 ## 3. 엔드포인트
 
-| 기능 | FE -> BE | BE -> AI Backend | 성공 |
-|---|---|---|---|
-| Conversation 생성 | `POST /api/v1/recommendations/conversations` | `POST /v1/chat/conversations` | `201` 또는 `200` |
-| Conversation 조회 | `GET /api/v1/recommendations/conversations/{conversation_id}` | `GET /v1/chat/conversations/{conversation_id}` | `200` |
-| Turn 생성 | `POST /api/v1/recommendations/conversations/{conversation_id}/turns` | `POST /v1/chat/conversations/{conversation_id}/turns` | `202` 또는 `200` |
-| Turn 이벤트 구독 | `GET /api/v1/recommendations/conversations/{conversation_id}/turns/{turn_id}/events` | `GET /v1/chat/conversations/{conversation_id}/turns/{turn_id}/events` | `200 text/event-stream` |
-| Turn 취소 | `POST /api/v1/recommendations/conversations/{conversation_id}/turns/{turn_id}/cancel` | `POST /v1/chat/conversations/{conversation_id}/turns/{turn_id}/cancel` | `200` |
-| 추천 프로파일 조회 | 사용하지 않음 | `GET /v1/recipients/{recipient_id}/recommendation-profile` | `200` 또는 `404` |
-
-호스트와 기본 경로는 다음으로 고정한다.
-
-| 구간 | Base URL | 예시 |
+| 기능 | BE -> AI Backend | 성공 |
 |---|---|---|
-| FE -> BE | `https://api.example.com/api/v1` | `POST /api/v1/recommendations/conversations` |
-| BE -> AI Backend | `https://gift-ai.internal/v1` | `POST /v1/chat/conversations` |
+| Conversation 생성 | `POST /v1/chat/conversations` | `201` 또는 `200` |
+| Conversation 조회 | `GET /v1/chat/conversations/{conversation_id}` | `200` |
+| Turn 생성 | `POST /v1/chat/conversations/{conversation_id}/turns` | `202` 또는 `200` |
+| Turn 이벤트 구독 | `GET /v1/chat/conversations/{conversation_id}/turns/{turn_id}/events` | `200 text/event-stream` |
+| Turn 취소 | `POST /v1/chat/conversations/{conversation_id}/turns/{turn_id}/cancel` | `200` |
+| 추천 프로파일 조회 | `GET /v1/recipients/{recipient_id}/recommendation-profile` | `200` 또는 `404` |
 
-AI Backend는 내부 호스트와 서비스 토큰으로 접근 범위가 구분되므로 경로에 `/internal`을 반복하지 않는다. BE는 공개 `/api/v1/recommendations` 경로를 AI Backend의 `/v1/chat` 경로로 매핑한다. Turn 관련 body와 응답 형식은 동일하다. Conversation 생성 내부 요청에만 BE가 로그인 토큰에서 확인한 `sender_id`를 추가한다.
+AI Backend의 Base URL은 `https://gift-ai.internal`이며 API 버전은 경로의 `/v1`로 표현한다. 내부 호스트와 서비스 토큰으로 접근 범위가 구분되므로 경로에 `/internal`을 반복하지 않는다. FE → BE 공개 경로는 이 문서에서 정의하지 않는다.
 
 BE는 AI 주소를 코드에 직접 쓰지 않고 `AI_BASE_URL` 환경 변수로 받는다. 운영값은 `https://gift-ai.internal`, 로컬값은 예를 들어 `http://127.0.0.1:8780`으로 둔다.
 
 ## 4. 공통 규칙
 
-### 인증
+### 서비스 인증
 
-FE 요청:
-
-```http
-Authorization: Bearer <loginAccessToken>
-```
-
-FE는 발신자 ID를 보내지 않는다. BE가 로그인 토큰의 사용자 식별 클레임으로 `sender_id`를 결정한다.
-
-BE는 로그인 토큰과 수신자 접근 권한을 확인한 뒤 AI Backend에 서비스 토큰을 보낸다.
+BE는 로그인과 수신자 접근 권한을 먼저 확인한 뒤 AI Backend에 서비스 토큰을 보낸다. 로그인 토큰은 AI Backend에 전달하지 않는다.
 
 ```http
 Authorization: Bearer <serviceToken>
@@ -374,17 +359,17 @@ data: {"turn_id":"053c6b82-78e8-4b9c-9879-f1a7d193ef47","status":"COMPLETED","me
 }
 ```
 
-| 상태 | 의미 | 처리 |
+| 상태 | 의미 | BE 처리 |
 |---|---|---|
-| `400` | 형식 또는 입력값 오류 | 입력 확인 안내 |
-| `401` | 공개 API 로그인 실패 | 재로그인 |
-| `404` | 없거나 접근할 수 없는 리소스 | 세션 종료 후 새 Conversation 생성 |
-| `409` | ID 충돌 또는 다른 Turn 처리 중 | 현재 Conversation 재조회 |
-| `429` | 요청 과다 | `Retry-After` 이후 재시도 |
-| `500` | 내부 오류 | 오류 안내와 재시도 제공 |
-| `503` | 일시적 장애 | `Retry-After` 이후 재시도 |
+| `400` | 형식 또는 입력값 오류 | 공개 요청에 맞는 입력 오류로 전달 |
+| `401` | 서비스 인증 실패 | 공개 API의 `503`으로 변환 |
+| `404` | 리소스 없음 또는 만료 | 공개 API에서도 `404`로 처리 |
+| `409` | ID 충돌, 활성 Turn 또는 잘못된 이벤트 위치 | Conversation 재조회 유도 |
+| `429` | 요청 과다 | `Retry-After` 전달 |
+| `500` | AI 내부 오류 | 오류 안내와 재시도 제공 |
+| `503` | AI의 일시적 장애 | `Retry-After` 전달 |
 
-AI 내부 API의 `401`은 서비스 인증 문제다. BE는 이를 공개 API의 `503`으로 처리한다. 그대로 `401`을 전달해 사용자를 로그아웃시키지 않는다.
+내부 API의 `401`은 사용자 로그인 문제가 아니라 서비스 인증 설정 문제다. BE가 이를 공개 API의 `401`로 전달하면 사용자가 잘못 로그아웃될 수 있으므로 `503 Service Unavailable`로 변환한다.
 
 ## 10. 처리와 데이터 원칙
 
