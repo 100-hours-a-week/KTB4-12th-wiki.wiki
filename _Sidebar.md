@@ -4,6 +4,8 @@
 - [[프론트엔드 위키|Frontend-Wiki]]
 - [[백엔드 위키|Backend-Wiki]]
   - [[백엔드 프로젝트 요구사항|Backend Requirements]]
+  - [[ERDCloud|ERDCloud]]
+  - [[테이블정의서|Table Specification]]
 - [[AI 위키|AI-Wiki]]
 - [[클라우드 위키|Cloud-Wiki]]
 
