@@ -1,10 +1,95 @@
 # 1. ERD 다이어그램
 
-<img width="2330" height="1362" alt="image" src="https://github.com/user-attachments/assets/2a2e641a-86b5-4ccc-afe3-9b3364f30300" />
+<img width="auto" height="auto" alt="image" src="https://github.com/user-attachments/assets/2a2e641a-86b5-4ccc-afe3-9b3364f30300" />
 
 ###
+<h1>2. 테이블 정의서</h1>
+<h2>1. users</h2>
+<ul>
+<li>사용자 계정 및 개인정보, 공개 설정을 관리하는 테이블</li>
+</ul>
 
-# 2. 테이블 정의서
+한국어 필드명 | 영문 필드명 | 데이터 타입 | Null 가능 여부 | 기본값 | 키
+-- | -- | -- | -- | -- | --
+사용자 ID | user_id | BIGINT | N | Auto Increment | PK
+이메일 | email | VARCHAR(255) | N | 없음 | UNIQUE
+비밀번호 | password | VARCHAR(255) | N | 없음 |  
+이름 | name | VARCHAR(100) | N | 없음 |  
+생년월일 | birth | DATE | N | 없음 |  
+사용자 상태 | status | VARCHAR(255) | N | ‘ACTIVE’ |  
+생성 일시 | created_at | TIMESTAMP | N | now() |  
+수정 일시 | updated_at | TIMESTAMP | N | now() |  
+리프레시 토큰 | refresh_token | CHAR(64) | Y | NULL |  
+생일 공개 여부 | is_birthday_public | BOOLEAN | N | false |  
+이름 공개 여부 | is_name_public | BOOLEAN | N | false |  
+최초 로그인 여부 | is_first_login | BOOLEAN | N | true |  
+
+
+<hr>
+<h1>3. 확장</h1>
+<h2>users</h2>
+<ul>
+<li>B2B 계약을 맺어 상품을 제공하는 회사에 상품 등록·수정 권한을 부여할 수 있어, <code>role</code>(또는 별도 <code>roles</code> 테이블)을 두어 관리자·입점사·일반회원을 구분해 관리할 수 있다.</li>
+<li>서비스 이용 개선을 위해 회원 탈퇴 기능을 추가할 수 있고, <code>status</code>는 이미 있으니 <code>deleted_at</code> 필드를 추가해 탈퇴 시점을 남기는 방식으로 개선할 수 있다.</li>
+<li>소셜 로그인을 지원하게 되면, <code>users</code> 테이블에 컬럼을 계속 추가하는 대신 <code>social_accounts</code> 테이블을 별도로 두어 한 사용자가 여러 로그인 수단을 연결하도록 확장할 수 있다.</li>
+<li>여러 기기에서 동시 로그인을 지원하게 되면, 지금처럼 <code>refresh_token</code>을 사용자당 1개만 저장하는 구조 대신 <code>user_sessions</code> 테이블을 분리해 기기별 로그인 이력을 관리할 수 있다.</li>
+<li>프로필 사진 등록 기능이 생기면, <code>product_images</code>와 같은 방식으로 <code>profile_image_key</code> 필드를 추가해 관리할 수 있다.</li>
+</ul>
+<h2>friends</h2>
+<ul>
+<li>현재 친구 관계는 단방향으로 되어 있지만, 친구 요청에 대한 승인 절차가 추가되면 <code>status</code>(PENDING/ACCEPTED) 필드를 두어 승인 기반의 양방향 관계로 확장할 수 있다.</li>
+<li>친구를 그룹으로 나눠 관리하는 기능이 추가되면, <code>friend_groups</code> 테이블을 별도로 두어 친구를 그룹 단위로 분류·관리할 수 있다.</li>
+<li>특정 사용자와의 관계를 차단하는 기능이 추가되면, <code>friends</code> 테이블과 독립적으로 <code>blocked_users</code> 테이블을 두어 친구 여부와 무관하게 차단을 관리할 수 있다.</li>
+<li>친구마다 다르게 부를 수 있는 별칭 기능이 추가되면, <code>friends</code> 테이블에 <code>nickname</code> 필드를 추가해 관리할 수 있다.</li>
+</ul>
+<h2>terms / term_consents</h2>
+<ul>
+<li>약관 시행일을 기준으로 현재 유효한 약관만 조회해야 하는 요구사항이 생기면, <code>terms</code> 테이블에 <code>effective_at</code> 필드를 추가해 관리할 수 있다.</li>
+</ul>
+<h2>categories</h2>
+<ul>
+<li>상품 카테고리를 대분류·중분류·소분류로 세분화해야 하면, <code>categories</code> 테이블에 자기 자신을 참조하는 <code>parent_category_id</code> 필드를 추가해 계층 구조로 관리할 수 있다.</li>
+<li>관리자 화면에서 카테고리 노출 순서를 조정해야 하면, <code>display_order</code> 필드를 추가해 관리할 수 있다.</li>
+</ul>
+<h2>products</h2>
+<ul>
+<li>할인·프로모션 판매를 지원하게 되면, <code>discount_price</code>, <code>discount_start_at</code>, <code>discount_end_at</code> 필드를 추가해 관리할 수 있다.</li>
+<li>재고 소진이나 판매 중지 같은 상품 상태를 구분해야 하면, <code>status</code>(ON_SALE/SOLD_OUT/DISCONTINUED) 필드를 추가해 관리할 수 있다.</li>
+<li>여러 입점 업체가 각자의 상품을 등록하는 마켓플레이스 형태로 확장되면, <code>seller_id</code> FK를 추가해 상품별 판매 주체를 구분할 수 있다.</li>
+<li>상품별 최소·최대 구매 수량 제한 정책이 생기면, <code>min_order_quantity</code>, <code>max_order_quantity</code> 필드를 추가해 관리할 수 있다.</li>
+<li>사이즈·색상 같은 옵션이 있는 상품을 취급하게 되면, <code>product_options</code> 테이블을 별도로 두어 하나의 상품이 여러 옵션을 갖도록 확장할 수 있다.</li>
+<li>인기순 정렬 로직을 정교화(기간별·사용자별 중복 집계 방지 등)하게 되면, 현재 <code>views</code> 누적 값 대신 <code>product_view_events</code> 테이블을 별도로 두어 조회 이벤트를 개별 기록하고 집계할 수 있다.</li>
+</ul>
+<h2>gift_histories</h2>
+<ul>
+<li>실제 PG사 결제가 연동되면, <code>payments</code> 테이블을 별도로 두어 <code>gift_histories</code>와 연결하고 결제 수단·거래번호·상태를 관리할 수 있다.</li>
+<li>선물에 메시지(손편지)를 남기는 기능이 추가되면, <code>message</code> 필드를 추가해 관리할 수 있다.</li>
+<li>동일 요청의 중복 처리를 방지해야 하면, <code>idempotency_key</code> 필드를 추가해 관리할 수 있다.</li>
+<li>선물 취소·환불 기능이 추가되면, <code>status</code>에 CANCELLED/REFUNDED 값을 확장하고 <code>cancelled_at</code> 필드를 추가해 관리할 수 있다.</li>
+<li>선물 포장지나 카드 디자인을 선택하는 기능이 추가되면, <code>wrap_template_id</code> FK를 추가해 관리할 수 있다.</li>
+</ul>
+<h2>reviews</h2>
+<ul>
+<li>리뷰에 사진을 첨부하는 기능이 추가되면, <code>product_images</code>와 같은 방식으로 <code>review_images</code> 테이블을 별도로 두어 관리할 수 있다.</li>
+<li>판매자나 운영자가 리뷰에 답글을 남기는 기능이 추가되면, <code>reply_content</code>, <code>replied_at</code> 필드를 추가해 관리할 수 있다.</li>
+<li>부적절한 리뷰를 신고하는 기능이 추가되면, <code>review_reports</code> 테이블을 별도로 두어 관리할 수 있다.</li>
+</ul>
+<h2>notifications</h2>
+<ul>
+<li>선물 수신 외에 이벤트, 공지 등 다양한 알림 유형이 추가되면, <code>notification_type</code> 필드를 추가해 유형별로 구분할 수 있다.</li>
+<li>알림 화면에 제목·본문을 직접 노출해야 하면, <code>title</code>, <code>content</code> 필드를 추가해 관리할 수 있다.</li>
+<li>사용자별로 알림 수신 여부(마케팅 알림 등)를 설정하는 기능이 추가되면, <code>notification_settings</code> 테이블을 별도로 두어 관리할 수 있다.</li>
+<li>앱 푸시 알림을 지원하게 되면, <code>push_tokens</code> 테이블을 별도로 두어 기기별 토큰을 관리할 수 있다.</li>
+</ul>
+<h2>user_preferences</h2>
+<ul>
+<li>자유 텍스트 취향 외에 AI가 취향을 태그 형태로 구조화해 저장하게 되면, <code>preference_tags</code> 테이블을 별도로 두어 다대다 관계로 관리할 수 있다.</li>
+</ul>
+<h2>전체 구조</h2>
+<ul>
+<li>운영자의 조치(상품 삭제, 계정 정지 등) 이력을 추적해야 하면, <code>audit_logs</code> 테이블을 별도로 두어 관리할 수 있다.</li>
+</ul>
+<!-- notionvc: 7d323317-1417-49dc-bf6f-54eead3001f2 --># 2. 테이블 정의서
 
 ## 1. users
 
@@ -13,10 +98,11 @@
 | 한국어 필드명 | 영문 필드명 | 데이터 타입 | Null 가능 여부 | 기본값 | 키 |
 | --- | --- | --- | --- | --- | --- |
 | 사용자 ID | `user_id` | BIGINT | N | Auto Increment | PK |
-| 이메일 | `email` | VARCHAR(320) | N | 없음 | UNIQUE |
+| 이메일 | `email` | VARCHAR(255) | N | 없음 | UNIQUE |
 | 비밀번호 | `password` | VARCHAR(255) | N | 없음 |  |
 | 이름 | `name` | VARCHAR(100) | N | 없음 |  |
 | 생년월일 | `birth` | DATE | N | 없음 |  |
+| 사용자 상태 | `status` | VARCHAR(255) | N | ‘ACTIVE’ |  |
 | 생성 일시 | `created_at` | TIMESTAMP | N | `now()` |  |
 | 수정 일시 | `updated_at` | TIMESTAMP | N | `now()` |  |
 | 리프레시 토큰 | `refresh_token` | CHAR(64) | Y | NULL |  |
@@ -32,7 +118,7 @@
     - 저장 시에는 단방향 해시를 적용하여 암호화하여 저장
 - `name` : 회원가입 시, 사용자가 입력하는 이름으로 친구 목록, 알림, 선물 화면 등에 표시
 - `birth` : 친구 생일 표시 기능에 사용
-- `status` : 사용자 계정의 활성 상태를 표시하는데 사용
+- `status` : 사용자 계정의 활성 상태를 표시하는데 사용 (확장 지점)
     - ACTIVE : 일반적으로 활성 상태의 사용자
     - DELETED : 탈퇴한 사용자
         - soft delete로 인해 탈퇴한 사용자의 이메일로 신규 유저가 회원가입 시도 할 때를 고려하여 탈퇴 유저의 email은 user_id를 포함한 문자열로 덮을 필요가 있을 거 같음
@@ -477,26 +563,401 @@
 
 ---
 
-## 2.1 테이블 간 관계
-
-| 부모 테이블 | 자식 테이블 | FK | 관계 | 식별 여부 | 이렇게 설정한 이유 |
-| --- | --- | --- | --- | --- | --- |
-| `users` | `user_gift_preferences` | `user_id` | 1 : 0..1 | 식별 | 사용자별 취향 정보를 하나만 두고 `user_id` 자체가 자식 PK 역할을 하도록 설계했기 때문 |
-| `users` | `terms_consents` | `user_id` | 1 : 0..N | 식별 | `user_id`가 `terms_consents`의 복합 PK 일부이기 때문 |
-| `terms` | `terms_consents` | `term_id` | 1 : 0..N | 식별 | `term_id`가 `terms_consents`의 복합 PK 일부이기 때문 |
-| `users` | `friends` | `user_id` | 1 : 0..N | 식별 | `user_id`가 `friends`의 복합 PK 일부이기 때문 |
-| `users` | `friends` | `friend_id` | 1 : 0..N | 식별 | `friend_id`도 `friends`의 복합 PK 일부이기 때문 |
-| `categories` | `products` | `category_id` | 1 : 0..N | 비식별 | `products`는 자체 PK인 `product_id`를 가지고 있고 `category_id`는 일반 FK이기 때문 |
-| `products` | `product_images` | `product_id` | 1 : 0..N | 비식별 | `product_images`는 자체 PK인 `product_image_id`를 가지고 있어 `product_id`는 일반 FK이기 때문 |
-| `users` | `gift_histories` | `sender_id` | 1 : 0..N | 비식별 | 선물이력은 자체 PK `gift_history_id`로 식별되고 `sender_id`는 일반 FK이기 때문 |
-| `users` | `gift_histories` | `recipient_id` | 1 : 0..N | 비식별 | 선물이력은 자체 PK `gift_history_id`로 식별되고 `recipient_id`는 일반 FK이기 때문 |
-| `products` | `gift_histories` | `product_id` | 1 : 0..N | 비식별 | `product_id`는 선물이력의 PK가 아니라 일반 FK이기 때문 |
-| `gift_histories` | `reviews` | `gift_id` | 1 : 0..1 | 비식별 | `reviews`는 자체 PK `review_id`를 사용하며 `gift_id`는 `UNIQUE FK`일 뿐 PK는 아니기 때문 |
-| `users` | `reviews` | `reviewer_id` | 1 : 0..N | 비식별 | `reviewer_id`는 리뷰의 PK가 아닌 일반 FK이기 때문 |
-| `users` | `notifications` | `sender_id` | 1 : 0..N | 비식별 | 알림은 자체 PK `notification_id`로 식별되고 `sender_id`는 일반 FK이기 때문 |
-| `users` | `notifications` | `recipient_id` | 1 : 0..N | 비식별 | 알림은 자체 PK `notification_id`로 식별되고 `recipient_id`는 일반 FK이기 때문 |
-| `gift_histories` | `notifications` | `gift_id` | 1 : 0..N | 비식별 | `gift_id`는 알림의 PK가 아니라 일반 FK이기 때문 |
-
+- **인덱스, 복합키, 유니크 정리**
+    
+    ## 1. 선물 내역
+    
+    보낸/받은 선물 목록이 가장 중요한 복합 인덱스 대상입니다. 커서 페이지네이션까지 고려해 `gift_id`를 마지막에 넣습니다.
+    
+    ```sql
+    CREATE INDEX idx_gifts_sender_created
+        ON gifts (sender_id, created_at DESC, gift_id DESC);
+    
+    CREATE INDEX idx_gifts_recipient_created
+        ON gifts (recipient_id, created_at DESC, gift_id DESC);
+    ```
+    
+    다음 쿼리에 사용됩니다.
+    
+    ```sql
+    WHERE sender_id = ?
+      AND (created_at, gift_id) < (?, ?)
+    ORDER BY created_at DESC, gift_id DESC
+    LIMIT 20;
+    ```
+    
+    ## 2. 상품 탐색
+    
+    카테고리 필터와 인기순·구매순 정렬을 함께 지원하려면 정렬 기준별 인덱스가 필요합니다.
+    
+    ```sql
+    CREATE INDEX idx_products_category_views
+        ON products (
+            category_id,
+            status,
+            deleted_at,
+            views DESC,
+            product_id DESC
+        );
+    
+    CREATE INDEX idx_products_category_sales
+        ON products (
+            category_id,
+            status,
+            deleted_at,
+            sales DESC,
+            product_id DESC
+        );
+    ```
+    
+    카테고리를 선택하지 않은 전체 상품 목록도 자주 조회한다면 별도 인덱스가 필요합니다. 복합 인덱스의 첫 컬럼인 `category_id`를 건너뛸 수 없기 때문입니다.
+    
+    ```sql
+    CREATE INDEX idx_products_active_views
+        ON products (
+            status,
+            deleted_at,
+            views DESC,
+            product_id DESC
+        );
+    
+    CREATE INDEX idx_products_active_sales
+        ON products (
+            status,
+            deleted_at,
+            sales DESC,
+            product_id DESC
+        );
+    ```
+    
+    ~~현재 요구사항이 인기순·구매순뿐이라면 가격순 인덱스는 아직 만들지 않아도 됩니다.~~
+    
+    ~~상품명·브랜드 검색은 일반 B-tree 복합 인덱스보다 전문 검색 방식이 적합합니다.~~
+    
+    ```
+    ~~CREATE FULLTEXT INDEX ft_products_name_brand
+        ON products (name, brand);~~
+    ```
+    
+    ~~한글 검색 품질은 MySQL 설정과 형태소 처리 방식에 따라 제한될 수 있으므로 실제 검색 방식이 확정된 뒤 적용하는 편이 좋습니다.~~
+    
+    ## 3. 알림
+    
+    ```sql
+    CREATE INDEX idx_notifications_recipient_created
+        ON notifications (
+            recipient_id,
+            created_at DESC,
+            notification_id DESC
+        );
+    ```
+    
+    ## ~~4. 친구~~
+    
+    ~~친구 목록 조회 시, 친구 이름 순으로 조회를 빠르게 하기 위해 복합 인덱스 사용~~
+    
+    ```sql
+    ~~CREATE INDEX idx_users_name
+    ON users (name, user_id);~~
+    ```
+    
+    ~~조회 쿼리:~~
+    
+    ```sql
+    ~~SELECT
+        u.user_id,
+        u.name,
+        u.birth_month,
+        u.birth_day,
+        u.is_name_public,
+        u.is_birthday_public,
+        f.created_at
+    FROM friends f
+    JOIN users u
+        ON u.user_id = f.friend_user_id
+    WHERE f.user_id = ?
+    ORDER BY
+        u.name ASC,
+        u.user_id ASC;~~
+    ```
+    
+    - 인덱스 사용안하는 이유
+        
+        현재 선잘알 같은 일반 사용자 친구 기능이라면 **“사용자당 친구 수가 수백 명 수준일 것으로 예상되므로 별도 이름 인덱스 없이 정렬하고, 수천~수만 건 단위로 증가할 경우 성능 측정 후 최적화한다”** 정도로 설계 근거를 잡으면 충분합니다.
+        
+    
+    ## 7. 리뷰
+    
+    선물 하나당 리뷰 하나이므로 가장 중요한 것은 다음 UNIQUE 인덱스입니다.
+    
+    ```sql
+    CREATE UNIQUE INDEX uk_reviews_gift
+        ON reviews (gift_id);
+    ```
+    
+    ## 8. 약관과 동의
+    
+    약관 코드는 버전과 함께 유일해야 합니다.
+    
+    ```sql
+    CREATE UNIQUE INDEX uk_terms_code_version
+        ON terms (term_code, version);
+    ```
+    
+    사용자 동의는 복합 PK로 충분
+    
+    ```sql
+    ALTER TABLE user_term_agreements
+        ADD PRIMARY KEY (user_id, term_id);
+    ```
+    
+    ~~특정 약관에 동의한 사용자들을 배치로 조회해야 한다면: (한 번 더 고민)~~
+    
+    ```sql
+    ~~CREATE INDEX idx_agreements_term_agreed_user
+        ON user_term_agreements (
+            term_id,
+            agreed,
+            user_id
+        );~~
+    ```
+    
+    ~~AI 개선용 데이터 추출 작업이 없다면 이 역방향 인덱스는 나중에 추가해도 됩니다.~~
+    
+    ## ~~9. 로그인 세션~~
+    
+    ```sql
+    ~~CREATE UNIQUE INDEX uk_sessions_refresh
+        ON user_sessions (refresh_token);
+    
+    CREATE INDEX idx_sessions_user_active
+        ON user_sessions (
+            user_id,
+            revoked_at,
+            expires_at
+        );~~
+    ```
+    
+    ~~사용자 로그아웃, 전체 기기 로그아웃, 만료 세션 정리에 사용됩니다.~~
+    
+    ## 초기 적용 추천 세트
+    
+    현재 화면 구현에 우선 필요한 것은 아래 정도입니다.
+    
+    ```sql
+    -- 사용자
+    CREATE UNIQUE INDEX uk_users_email
+        ON users (email);
+    
+    -- 친구
+    ALTER TABLE friends
+        ADD PRIMARY KEY (user_id, friend_user_id);
+    
+    -- 보낸/받은 선물
+    CREATE INDEX idx_gifts_sender_created
+        ON gifts (sender_id, created_at DESC, gift_id DESC);
+    
+    CREATE INDEX idx_gifts_recipient_created
+        ON gifts (recipient_id, created_at DESC, gift_id DESC);
+        
+    CREATE INDEX idx_products_active_views
+        ON products (
+            status,
+            deleted_at,
+            views DESC,
+            product_id DESC
+        );
+    
+    CREATE INDEX idx_products_active_sales
+        ON products (
+            status,
+            deleted_at,
+            sales DESC,
+            product_id DESC
+        );
+    
+    -- 상품 정렬
+    CREATE INDEX idx_products_category_views
+        ON products (
+            category_id, status, deleted_at,
+            views DESC, product_id DESC
+        );
+    
+    CREATE INDEX idx_products_category_sales
+        ON products (
+            category_id, status, deleted_at,
+            sales DESC, product_id DESC
+        );
+        
+    
+    -- 알림
+    CREATE INDEX idx_notifications_recipient_created
+        ON notifications (
+            recipient_id, created_at DESC, notification_id DESC
+        );
+        
+    
+    -- 리뷰
+    CREATE UNIQUE INDEX uk_reviews_gift
+        ON reviews (gift_id);
+    
+    -- 약관
+    CREATE UNIQUE INDEX uk_terms_code_version
+        ON terms (term_code, version);
+    
+    ALTER TABLE user_term_agreements
+        ADD PRIMARY KEY (user_id, term_id);
+    
+    ```
+    
+    | 우선순위 | 테이블 | 인덱스 | 사용 목적 | 적용 조건 |
+    | --- | --- | --- | --- | --- |
+    | 필수 | `users` | `UNIQUE (email)` | 로그인, 이메일 중복 확인 | 항상 |
+    | 필수 | `friends` | `PRIMARY KEY (user_id, friend_user_id)` | 친구 중복 등록 방지, 내 친구 목록 | 항상 |
+    | ~~필수~~ | `~~friends~~` | `~~(friend_user_id, user_id)~~` | ~~나를 친구로 등록한 사용자 역조회~~ | ~~항상~~ |
+    | 필수 | `gifts` | `(sender_id, created_at DESC, gift_id DESC)` | 보낸 선물 목록, 커서 페이지네이션 | 항상 |
+    | 필수 | `gifts` | `(recipient_id, created_at DESC, gift_id DESC)` | 받은 선물 목록, 커서 페이지네이션 | 항상 |
+    | 필수 | `products` | `(category_id, status, deleted_at, views DESC, product_id DESC)` | 카테고리 필터＋인기순 | 항상 |
+    | 필수 | `products` | `(category_id, status, deleted_at, sales DESC, product_id DESC)` | 카테고리 필터＋구매순 | 항상 |
+    | 필수 | `product_images` | `(product_id, deleted_at, sort_order, image_id)` | 상품 이미지 순서대로 조회 | 항상 |
+    | 필수 | `notifications` | `(recipient_id, created_at DESC, notification_id DESC)` | 사용자 알림 목록 | 항상 |
+    | 필수 | `notifications` | `(recipient_id, is_read)` | 안 읽은 알림 개수 | 항상 |
+    | 필수 | `reviews` | `UNIQUE (gift_id)` | 선물당 리뷰 1개 제한 | 항상 |
+    | 필수 | `terms` | `UNIQUE (term_code, version)` | 동일 약관 버전 중복 방지 | 항상 |
+    | 필수 | `user_term_agreements` | `PRIMARY KEY (user_id, term_id)` | 사용자별 약관 동의 이력 | 항상 |
+    | 필수 | `user_disliked_categories` | `PRIMARY KEY (user_id, category_id)` | 비선호 카테고리 중복 방지 | 테이블 추가 시 |
+    | 권장 | `user_preferred_categories` | `PRIMARY KEY (user_id, category_id)` | 선호 카테고리 중복 방지 | 선호 설정 제공 시 |
+    | 권장 | `products` | `(status, deleted_at, views DESC, product_id DESC)` | 전체 카테고리 인기순 | 전체 상품 조회 시 |
+    | 권장 | `products` | `(status, deleted_at, sales DESC, product_id DESC)` | 전체 카테고리 구매순 | 전체 상품 조회 시 |
+    | 권장 | `gifts` | `(product_id, status, completed_at)` | 상품 판매량 집계 | `sales` 집계 시 |
+    | 권장 | `terms` | `(term_code, effective_at DESC, term_id DESC)` | 현재 적용 약관 조회 | 약관 시행일 관리 시 |
+    | 권장 | `user_sessions` | `UNIQUE (refresh_token_hash)` | 리프레시 토큰 중복 방지 | 세션 테이블 추가 시 |
+    | 권장 | `user_sessions` | `(user_id, revoked_at, expires_at)` | 로그아웃·활성 세션 조회 | 다중 기기 지원 시 |
+    | 선택 | `gifts` | `(sender_id, status, created_at DESC, gift_id DESC)` | 상태별 보낸 선물 목록 | 상태 필터가 있을 때 |
+    | 선택 | `gifts` | `(recipient_id, status, created_at DESC, gift_id DESC)` | 상태별 받은 선물 목록 | 상태 필터가 있을 때 |
+    | 선택 | `notifications` | `(recipient_id, notification_type, created_at DESC, notification_id DESC)` | 유형별 알림 목록 | 알림 유형 필터 제공 시 |
+    | 선택 | `users` | `(is_birthday_public, birth_month, birth_day, user_id)` | 공개 생일 대상 배치 조회 | 생일 알림 배치 구현 시 |
+    | 선택 | `reviews` | `(reviewer_id, deleted_at, created_at DESC, review_id DESC)` | 사용자 작성 리뷰 목록 | 리뷰 목록 화면 추가 시 |
+    | 선택 | `products` | `(category_id, status, deleted_at, price, product_id)` | 카테고리별 가격순 | 가격순 정렬 추가 시 |
+- **기능정의서상 제약**
+    
+    ### 1. 문서에 명확하게 명시된 제약
+    
+    | 영역 | 필드/관계 | 제약 사항 | ERD 반영 |
+    | --- | --- | --- | --- |
+    | 사용자 | 이메일 | 최대 254자, 이메일 형식, 대소문자 구분 없이 중복 확인, 앞뒤 공백 제거 | `VARCHAR(254) NOT NULL`, 정규화 이메일에 `UNIQUE` |
+    | 사용자 | 이름 | 1~30자, 한글·영문만 허용, 숫자·특수문자 불가, 중간 공백만 허용 | `VARCHAR(30) NOT NULL`, 형식 검사는 서버에서 처리 |
+    | 사용자 | 비밀번호 | 8~64자, 영문·숫자·특수문자 각각 1자 이상, 한글·공백 불가 | 원문이 아닌 `password_hash VARCHAR(255)` 저장. 길이 규칙은 서버 검증 |
+    | 리뷰 | 별점 | 1~5점, 필수 | `SMALLINT NOT NULL CHECK (rating BETWEEN 1 AND 5)` |
+    | 리뷰 | 리뷰 내용 | 선택 입력 | `review_text`는 `NULL` 허용 |
+    | 리뷰 | 등록 횟수 | 동일 선물에 한 번만 등록, 등록 후 수정 불가 | `UNIQUE(gift_id)` |
+    | 선물 취향 | 자유 입력 | 최대 500자, 공백만 저장 불가, 다른 사용자에게 공개하지 않음 | `VARCHAR(500)` 또는 `TEXT` + 길이 검사 |
+    | 비선호 카테고리 | 선택 개수 | 사용자당 최대 5개 | 연결 테이블 사용, 최대 개수는 서비스 로직 또는 트리거로 검사 |
+    | 친구 | 관계 방향 | 단방향 등록, 상대방 승인 없음 | `(user_id, friend_user_id)` 복합 PK |
+    | 친구 | 자기 자신 등록 | 본인은 친구로 추가 불가 | `CHECK (user_id <> friend_user_id)` |
+    | 친구 | 중복 등록 | 같은 친구를 중복 등록할 수 없음 | 복합 PK로 방지 |
+    | 선물 | 수량 | 기본값 1, 최소 1, 재고 및 구매 제한 수량 초과 불가 | `quantity INTEGER NOT NULL DEFAULT 1 CHECK (quantity >= 1)` |
+    | 선물 | 총금액 | `상품 단가 × 수량` | 저장하지 않고 계산하거나 `unit_price`, `quantity`로 검증 |
+    | 선물 | 상품 정보 | 상품 가격이 바뀌거나 판매가 종료돼도 선물 당시 정보 표시 | 상품명·브랜드·단가 스냅샷 저장 |
+    | 상품 | 가격 | 천 단위 표시, 선물 직전 최신 가격 재확인 | `NUMERIC(12,0)`, 음수 방지 |
+    | 상품 | 재고 | 음수가 될 수 없고 선물 처리 시 동시성 검증 필요 | `CHECK (stock_quantity >= 0)`, 트랜잭션 잠금 |
+    | 상품 정렬 | 인기순 | 최근 30일 상세 조회 수, 동일 사용자의 동일 상품은 하루 1회만 집계 | 별도 `product_view_events` 테이블 필요 |
+    | 상품 정렬 | 구매순 | 누적 선물 완료 수 기준 | 완료 선물 집계 또는 별도 집계 테이블 |
+    | 목록 | 페이지 크기 | 상품 최초 20개, 이후 20개 단위 조회 | API 제약이며 DB 컬럼 제약은 아님 |
+    | 선물 목록 | 정렬 | 날짜·시간 최신순, 동일 초이면 Sequence 번호로 2차 정렬 | `created_at DESC, gift_id DESC` |
+    | 약관 | 동의 | 필수/선택 구분, 약관 버전별 동의 기록 필요 | `(user_id, term_id 또는 term_code, term_version)` 유일성 |
+    | 선택 약관 | 미동의 | 미동의도 기록하고 기본 서비스 이용 가능 | `agreed BOOLEAN NOT NULL`, `false` 기록 허용 |
+    
+    ### 2. 먼저 해결해야 하는 문서 모순
+    
+    리뷰 최대 길이가 서로 다르게 작성되어 있습니다.
+    
+    - 화면 문구: `최대 300자`
+    - 기능정의서: `최대 1,000자`
+    - 기존 제안 스키마: `VARCHAR(300)`
+    
+    따라서 ERD를 확정하기 전에 하나로 통일해야 합니다. 현재 화면과 기존 스키마에 맞추려면 `VARCHAR(300)`으로 정하고, 기능정의서의 1,000자를 300자로 수정하는 편이 가장 자연스럽습니다.
+    
+    생일도 버전 간 기준이 다릅니다.
+    
+    - v1~v3: 전체 생년월일, 현재 기준 120년 전부터 만 14세가 되는 날짜까지
+    - 이후 논의한 v4: 연령 확인 목적이 아니며, 친구에게 생일을 알려주기 위한 용도
+    
+    현재 결정대로라면 과거의 만 14세 제한은 제거하는 편이 맞습니다. 연도를 정말 사용하지 않는다면 다음처럼 분리하는 것이 개인정보 최소수집 측면에서 적절합니다.
+    
+    ```sql
+    birth_month SMALLINT NULL CHECK (birth_month BETWEEN 1 AND 12),
+    birth_day   SMALLINT NULL CHECK (birth_day BETWEEN 1 AND 31),
+    is_birthday_public BOOLEAN NOT NULL DEFAULT false
+    ```
+    
+    단, `2월 30일` 같은 조합은 단순 `CHECK`보다 서버 검증이나 별도 함수 제약으로 확인해야 합니다.
+    
+    ### 3. 제목·명칭 길이에 대한 권장값
+    
+    상품명이나 브랜드명은 화면에서 “한 줄 초과 시 말줄임”만 명시되어 있고, 실제 최대 글자 수는 정의되어 있지 않습니다. 말줄임은 UI 규칙이지 DB 길이 제약이 아니므로 별도로 정해야 합니다.
+    
+    | 필드 | 권장 타입 | 근거 |
+    | --- | --- | --- |
+    | 상품명 | `VARCHAR(255)` | 외부 상품명과 긴 옵션명을 수용 |
+    | 브랜드명 | `VARCHAR(100)` | 일반적인 브랜드명에 충분 |
+    | 카테고리명 | `VARCHAR(100)` | 관리자 입력 확장 고려 |
+    | 약관 제목 | `VARCHAR(200)` | 기존 스키마 유지 가능 |
+    | 약관 코드 | `VARCHAR(50)` | 시스템 식별자 |
+    | 이미지 Object Key | `VARCHAR(512)` | 경로·UUID·접두사 확장 고려 |
+    | 알림 제목 | `VARCHAR(100)` | 알림 UI 제목용 |
+    | 알림 내용 | `VARCHAR(500)` 또는 `TEXT` | 변수 치환 메시지 고려 |
+    | 상품 설명 | `TEXT` | 길이 제한이 문서에 없음 |
+    
+    ### 4. 테이블 수준에서 필요한 주요 제약
+    
+    ```sql
+    -- 사용자
+    UNIQUE (normalized_email)
+    
+    -- 친구
+    PRIMARY KEY (user_id, friend_user_id)
+    CHECK (user_id <> friend_user_id)
+    
+    -- 리뷰
+    UNIQUE (gift_id)
+    CHECK (rating BETWEEN 1 AND 5)
+    
+    -- 사용자 비선호 카테고리
+    PRIMARY KEY (user_id, category_id)
+    
+    -- 약관
+    UNIQUE (term_code, version)
+    
+    -- 사용자 약관 동의
+    UNIQUE (user_id, term_id, term_version)
+    
+    -- 상품 이미지 순서
+    UNIQUE (product_id, sort_order)
+    
+    -- 선물
+    CHECK (quantity >= 1)
+    CHECK (product_price >= 0)
+    
+    -- 상품
+    CHECK (price >= 0)
+    CHECK (quantity >= 0)
+    ```
+    
+    비선호 카테고리 “최대 5개”, 재고 차감, 같은 요청으로 선물이 두 번 생성되지 않는 문제는 단순 컬럼 제약만으로 해결하기 어렵습니다. 트랜잭션과 멱등성 키가 필요합니다.
+    
+    ```
+    gift_requests
+    - idempotency_key UNIQUE
+    - sender_id
+    - recipient_id
+    - product_id
+    - quantity
+    - status
+    ```
+    
+    또한 단체 선물은 없는 기능이라고 확정했으므로 `gift_room`, `participants`, `candidate_products`, `contributions` 같은 단체 선물용 테이블은 ERD에서 제외하면 됩니다.
+    
 
 ## 복합 인덱스 선정
 
@@ -564,6 +1025,26 @@ CREATE UNIQUE INDEX uk_terms_code_version
 ALTER TABLE user_term_agreements
     ADD PRIMARY KEY (user_id, term_id);
 ```
+
+## 2.1 테이블 간 관계
+
+| 부모 테이블 | 자식 테이블 | FK | 관계 | 식별 여부 | 이렇게 설정한 이유 |
+| --- | --- | --- | --- | --- | --- |
+| `users` | `user_gift_preferences` | `user_id` | 1 : 0..1 | 식별 | 사용자별 취향 정보를 하나만 두고 `user_id` 자체가 자식 PK 역할을 하도록 설계했기 때문 |
+| `users` | `terms_consents` | `user_id` | 1 : 0..N | 식별 | `user_id`가 `terms_consents`의 복합 PK 일부이기 때문 |
+| `terms` | `terms_consents` | `term_id` | 1 : 0..N | 식별 | `term_id`가 `terms_consents`의 복합 PK 일부이기 때문 |
+| `users` | `friends` | `user_id` | 1 : 0..N | 식별 | `user_id`가 `friends`의 복합 PK 일부이기 때문 |
+| `users` | `friends` | `friend_id` | 1 : 0..N | 식별 | `friend_id`도 `friends`의 복합 PK 일부이기 때문 |
+| `categories` | `products` | `category_id` | 1 : 0..N | 비식별 | `products`는 자체 PK인 `product_id`를 가지고 있고 `category_id`는 일반 FK이기 때문 |
+| `products` | `product_images` | `product_id` | 1 : 0..N | 비식별 | `product_images`는 자체 PK인 `product_image_id`를 가지고 있어 `product_id`는 일반 FK이기 때문 |
+| `users` | `gift_histories` | `sender_id` | 1 : 0..N | 비식별 | 선물이력은 자체 PK `gift_history_id`로 식별되고 `sender_id`는 일반 FK이기 때문 |
+| `users` | `gift_histories` | `recipient_id` | 1 : 0..N | 비식별 | 선물이력은 자체 PK `gift_history_id`로 식별되고 `recipient_id`는 일반 FK이기 때문 |
+| `products` | `gift_histories` | `product_id` | 1 : 0..N | 비식별 | `product_id`는 선물이력의 PK가 아니라 일반 FK이기 때문 |
+| `gift_histories` | `reviews` | `gift_id` | 1 : 0..1 | 비식별 | `reviews`는 자체 PK `review_id`를 사용하며 `gift_id`는 `UNIQUE FK`일 뿐 PK는 아니기 때문 |
+| `users` | `reviews` | `reviewer_id` | 1 : 0..N | 비식별 | `reviewer_id`는 리뷰의 PK가 아닌 일반 FK이기 때문 |
+| `users` | `notifications` | `sender_id` | 1 : 0..N | 비식별 | 알림은 자체 PK `notification_id`로 식별되고 `sender_id`는 일반 FK이기 때문 |
+| `users` | `notifications` | `recipient_id` | 1 : 0..N | 비식별 | 알림은 자체 PK `notification_id`로 식별되고 `recipient_id`는 일반 FK이기 때문 |
+| `gift_histories` | `notifications` | `gift_id` | 1 : 0..N | 비식별 | `gift_id`는 알림의 PK가 아니라 일반 FK이기 때문 |
 
 ---
 
