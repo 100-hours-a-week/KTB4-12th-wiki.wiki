@@ -1,4 +1,10 @@
-# 1. 테이블 정의서
+# 1. ERD 다이어그램
+
+<img width="2330" height="1362" alt="image" src="https://github.com/user-attachments/assets/2a2e641a-86b5-4ccc-afe3-9b3364f30300" />
+
+###
+
+# 2. 테이블 정의서
 
 ## 1. users
 
