@@ -122,6 +122,9 @@ deploy |
 ## ERD
 > https://www.erdcloud.com/d/GrLFXuD56AZcJ6FmC
 
+### 테이블정의서
+> https://github.com/100-hours-a-week/KTB4-12th-wiki/wiki/%ED%85%8C%EC%9D%B4%EB%B8%94-%EC%A0%95%EC%9D%98%EC%84%9C
+
 <br />
 
 ## API
