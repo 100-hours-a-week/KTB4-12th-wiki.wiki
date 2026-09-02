@@ -122,6 +122,8 @@ Cloud Provider를 비교할 때에도 단순 월 사용료만 보는 것이 아�
 
 따라서 일일 활성 사용자 수를 임의의 비율로 정하기보다, 이커머스 서비스의 User Stickiness를 참고하여 초기 DAU를 가정했습니다.
 
+<img width="784" height="396" alt="image" src="https://github.com/user-attachments/assets/b3367e65-2229-46c5-86f2-6aafdf0f4c94" />
+
 참고한 자료에서는 이커머스의 User Stickiness를 약 14%로 제시하고 있습니다.
 
 User Stickiness는 다음과 같이 계산합니다.
