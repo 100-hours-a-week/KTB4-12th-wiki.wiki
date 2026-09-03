@@ -1,6 +1,6 @@
 # 🧠 [선잘알(GiftAI)] AI 모델 API 설계서
 
-> **문서 버전**: `v2.4.0`  
+> **문서 버전**: `v2.5.0`  
 > **작성일**: 2026-09-03  
 > **작성자 역할**: AI Project Leader (PL) & Product Manager (PM)  
 > **적용 표준**: 
@@ -15,7 +15,7 @@
 1. [시스템 개요 및 AI 모델의 역할](#1-시스템-개요-및-ai-모델의-역할)
 2. [핵심 아키텍처 설계 원칙 (DR-001 ~ DR-015)](#2-핵심-아키텍처-설계-원칙-dr-001--dr-015)
 3. [AI 모델 및 파이프라인 알고리즘 설계](#3-ai-모델-및-파이프라인-알고리즘-설계)
-4. [LangGraph 대화 상태 머신(StateGraph) 설계](#4-langgraph-대화-상태-머신-설계)
+4. [AI 에이전트 대화 상태 워크플로우 및 Tool 설계](#4-ai-에이전트-대화-상태-워크플로우-및-tool-설계)
 5. [장애 방어 및 Fallback 전략](#5-장애-방어-및-fallback-전략)
 6. [인프라 및 기술 스택 구성](#6-인프라-및-기술-스택-구성)
 7. [API 엔드포인트 종합 명세 (통신 주체 및 5대 필드 명세 완비)](#7-api-엔드포인트-종합-명세)
@@ -31,7 +31,7 @@
    - 7.9 [POST] `/api/internal/v1/products/vector-search` (메인 BE pgvector 검색 위임)
    - 7.10 [POST] `/api/internal/v1/recipients/{recipient_id}/profile-cache` (30개 추천풀 콜백 저장)
 8. [팀 공유 — 핵심 설계 선택 근거 (왜 이걸 썼나요?)](#8-팀-공유--핵심-설계-선택-근거-왜-이걸-썼나요)
-   - Q1. 왜 LangGraph를 썼나요?
+   - Q1. 왜 AI 에이전트(Tool Calling) 방식을 썼나요?
    - Q2. 왜 AI가 VectorDB를 직접 안 쓰고 BE를 거치나요?
    - Q3. 왜 pgvector를 쓰나요?
    - Q4. 왜 임베딩 모델을 양쪽이 맞춰야 하나요?
@@ -46,50 +46,60 @@
 
 # 1. 시스템 개요 및 AI 모델의 역할
 
-선잘알(GiftAI) 플랫폼에서 AI 백엔드는 **마이크로서비스(MAS) 아키텍처 원칙**에 따라 메인 백엔드(Main BE)의 OLTP 트랜잭션과 격리되어 **1) 비동기 프로파일링**과 **2) 실시간 대화형 챗봇 스트리밍**을 전담합니다.
+선잘알(GiftAI) 플랫폼에서 AI 백엔드는 **마이크로서비스(MAS) 아키텍처 원칙**에 따라 메인 백엔드(Main BE)의 OLTP 트랜잭션과 격리되어 **1) 비동기 프로파일링**과 **2) 실시간 대화형 AI 에이전트 스트리밍**을 전담합니다.
 
-```
-┌─────────────────────────────────────────────────────────────────────────────────────────────┐
-│                                   Main Backend (Spring Boot)                                │
-│  ┌─────────────────────────┐   ┌────────────────────────┐   ┌────────────────────────────┐  │
-│  │ 1차 추천 서빙 (Zero-AI)  │   │  선물하기 경고 모달    │   │ EDA 이벤트 웹훅 발송       │  │
-│  └─────────────────────────┘   └────────────────────────┘   └────────────────────────────┘  │
-│               │                             │                              │ (HTTP Webhook) │
-│               ▼                             ▼                              ▼                │
-│  ┌───────────────────────────────────────────────────────────────────────────────────────┐  │
-│  │                    Main RDBMS & VectorDB (PostgreSQL with pgvector)                   │  │
-│  │  users, products, categories, product_images, user_preferences, user_no_preferneces,   │  │
-│  │  gift_histories, reviews, product_embeddings (BE 전담 관리)                            │  │
-│  └───────────────────────────────────────────────────────────────────────────────────────┘  │
-└──────────────────────────────────────────────┬──────────────────────────────────────────────┘
-                                               │ (Service Token / Internal API)
-                                               ▼
-┌─────────────────────────────────────────────────────────────────────────────────────────────┐
-│                                 AI Backend (FastAPI / Agent)                                │
-│  ┌─────────────────────────┐   ┌────────────────────────┐   ┌────────────────────────────┐  │
-│  │ AI Router (FastAPI)     │<─>│ Gatekeeper (가드레일)  │<─>│ LangGraph Stateful Agent   │  │
-│  └─────────────────────────┘   └────────────────────────┘   └────────────────────────────┘  │
-│               │                             │                              │                │
-│               ▼                             ▼                              ▼                │
-│  ┌─────────────────────────┐   ┌────────────────────────┐   ┌────────────────────────────┐  │
-│  │ Model-Agnostic LLM      │   │ Dense Embedding Engine │   │ State Memory (Redis)       │  │
-│  │ (토큰 스트리밍/사유생성)│   │ (1536d 벡터 변환)      │   │ (TTL 24h Checkpointer)     │  │
-│  └─────────────────────────┘   └────────────────────────┘   └────────────────────────────┘  │
-│                                             │                                               │
-│                                             ▼ (POST /products/vector-search, Timeout: 3.0s) │
-│                                ┌────────────────────────┐                                   │
-│                                │ BE 내부 벡터 검색 API  │ ───(BE가 pgvector 검색 실행)      │
-│                                └────────────────────────┘                                   │
-└─────────────────────────────────────────────────────────────────────────────────────────────┘
+![선잘알 시스템 아키텍처](/Users/emet/KTB4_12team/AI/assets/system_architecture_diagram.jpg)
+
+```mermaid
+flowchart TB
+    subgraph ClientLayer [클라이언트 계층 (FE)]
+        Client[웹 / 모바일 클라이언트]
+    end
+
+    subgraph BELayer [메인 백엔드 계층 (Main BE) — DB 전체 관리]
+        Gateway[API Gateway / Rate Limiter<br>1분 3회 쿼터 제한]
+        ServingEngine[1차 추천 서빙 엔진<br>Zero-AI 10ms]
+        VectorAPI[BE 벡터 검색 API<br>POST /products/vector-search]
+        BE_DB[(메인 RDBMS & VectorDB<br>users, products, categories,<br>recipient_profile_caches,<br>product_embeddings)]
+    end
+
+    subgraph AILayer [AI 백엔드 계층 (AI Backend) — DB 직접 접근 0]
+        AICtrl[AI Router<br>FastAPI]
+        AIAgent[AI Agent<br>Tool Calling ReAct]
+        Gatekeeper[Gatekeeper 가드레일<br>유해/잡담/PII 차단]
+        LLM[Model-Agnostic LLM Engine<br>사유 생성 및 스트리밍]
+        Embedding[Dense Embedding Engine<br>text-embedding-3-small]
+        AIRedis[(State Memory / Redis<br>conversations, turns,<br>turn_events<br>TTL 24h)]
+    end
+
+    Client -->|HTTP / JWT| Gateway
+    Client -->|SSE 구독| Gateway
+    Gateway --> ServingEngine
+    ServingEngine --> BE_DB
+
+    Gateway -->|내부 서비스 토큰<br>POST /turns| AICtrl
+    Gateway -->|SSE 중계<br>GET /events| AICtrl
+    Gateway -->|취소 요청<br>POST /cancel| AICtrl
+
+    AICtrl --> AIAgent
+    AIAgent --> Gatekeeper
+    AIAgent --> LLM
+    AIAgent --> Embedding
+    AIAgent --> AIRedis
+
+    AICtrl -->|벡터 검색 요청 (Timeout: 3.0s)<br>POST /products/vector-search| VectorAPI
+    VectorAPI -->|SQL 유사도 쿼리 & 필터| BE_DB
+
+    AICtrl -->|비동기 콜백<br>POST /profile-cache| Gateway
 ```
 
 ---
 
-# 2. 핵심 아키텍처 설계 원칙 (DR-001 ~ DR-014)
+# 2. 핵심 아키텍처 설계 원칙 (DR-001 ~ DR-015)
 
 | 의사결정 ID | 설계 결정 항목 | 핵심 내용 및 채택 사유 |
 |:---:|:---|:---|
-| **DR-001** | **상태 관리 방식** | **Stateful**: LangGraph StateGraph + Redis Checkpointer(TTL 24h)로 멀티턴 대화 맥락 누적 |
+| **DR-001** | **상태 관리 방식** | **Stateful**: AI 에이전트 세션 상태 + Redis Checkpointer(TTL 24h)로 멀티턴 대화 맥락 누적 |
 | **DR-002** | **프레임워크** | **Model-Agnostic 추상화**: 특정 모델 종속 없이 환경변수로 교체 가능한 유연한 인터페이스 |
 | **DR-003** | **VectorDB 접근** | **BE 경유 검색**: AI는 DB에 직접 접근하지 않고 `POST /products/vector-search` API를 호출하여 검색 위임 |
 | **DR-004** | **모델 선정** | 팀원 벤치마크 평가 진행 중으로, 코드 및 명세에서 모델명을 환경변수로 격리 |
@@ -163,31 +173,57 @@ $$\vec{V}_{\text{hybrid}} = \alpha \cdot \vec{V}_{\text{turn}} + (1 - \alpha) \c
 
 ---
 
-# 4. LangGraph 대화 상태 머신 설계
+# 4. AI 에이전트 대화 상태 워크플로우 및 Tool 설계
+
+AI 백엔드는 **Tool Calling 기반의 AI 에이전트(Agentic RAG)** 아키텍처를 채택하여, 사용자의 멀티턴 질문 맥락에 따라 필요한 도구(Tool)를 자율적으로 호출하고 실시간으로 응답을 스트리밍합니다.
+
+### 4.1 에이전트 워크플로우 흐름도
 
 ```
 [발신자 질문 인입]
        │
        ▼
 ┌─────────────────────────────────┐
-│ 1. Gatekeeper Node (가드레일)   │ ──(유해/잡담/PII 감지)──→ [안내 텍스트 출력 → turn.completed]
+│ 1. Gatekeeper 가드레일          │ ──(유해/잡담/PII 감지)──→ [안내 텍스트 출력 → turn.completed]
 └─────────────────────────────────┘
        │ (정상 선물 추천 질의)
        ▼
 ┌─────────────────────────────────┐
-│ 2. Slot-Inspection Node         │ ──(핵심 정보 결핍 & clar_cnt < 1)──→ [1회 역질문 → turn.completed]
+│ 2. AI Agent 추론 & Tool 실행    │ ──(정보 결핍 시)──→ [Tool: ask_clarification → turn.completed]
+│    (ReAct 루프: 최대 1~2회)     │ ──(검색 필요 시)──→ [Tool: search_products (BE API 위임, 3.0s)]
 └─────────────────────────────────┘
-       │ (정보 충족 / clar_cnt ≥ 1)
+       │ (후보 상품 1~3개 선정 완료)
        ▼
 ┌─────────────────────────────────┐
-│ 3. Hybrid Search Node           │ ──(BE API 호출: 3.0s Timeout)──→ [결과 0개 시 Honest Fallback]
-└─────────────────────────────────┘
-       │ (후보 상품 1~3개 선정)
-       ▼
-┌─────────────────────────────────┐
-│ 4. LLM Generation & Stream Node │ ──> [answer.delta 토큰 & cards 방출 → turn.completed]
+│ 3. LLM 스트리밍 및 카드 방출    │ ──> [answer.delta 토큰 & cards 방출 → turn.completed]
 └─────────────────────────────────┘
 ```
+
+---
+
+### 4.2 에이전트 표준 Tool 3종 정의
+
+| 도구명 (Tool) | 입력 파라미터 | 호출 대상 및 동작 방식 | 반환값 |
+|:---|:---|:---|:---|
+| **`get_recipient_profile`** | `recipient_id: int` | **Redis 세션 캐시 조회**<br>수신자의 선호/비선호 태그 및 1536d 취향 벡터를 가져옴 | `{"preferred_tags": [...], "profile_vector": [...]}` |
+| **`search_products`** | `query_vector: list`<br>`min_price: int`<br>`max_price: int`<br>`exclude_category_ids: list` | **Main BE 벡터 검색 API 위임 (DR-003)**<br>`POST /api/internal/v1/products/vector-search` 호출 (타임아웃 3.0초) | `{"products": [{"product_id": 1001, "name": ..., "similarity_score": ...}]}` |
+| **`ask_clarification`** | `missing_slot: str` | **1회 역질문 생성**<br>관계/상황/예산 중 핵심 정보가 결핍되었을 때 사용자에게 1회 질문 | `{"question": "예산은 어느 정도로 생각하고 계신가요?"}` |
+
+---
+
+### 4.3 에이전트 구현 4대 핵심 주의사항 (PL/PM 통제 가이드)
+
+> ⚠️ **팀원 구현 시 필수 준수 사항**: AI 에이전트 개발 시 아래 4대 프로덕션 안정성 규칙을 반드시 준수해야 합니다.
+
+1. 🚨 **무한 루프 및 레이턴시(응답 지연) 방지**:
+   - 에이전트가 도구를 반복 호출하여 응답 시간(TTFT)이 늘어나는 것을 방지하기 위해, **턴당 Tool 호출 횟수를 최대 1~2회(`max_iterations = 2`)로 엄격히 제한**합니다.
+   - 선물 추천 질문 인입 시 `search_products` 툴을 1회 호출한 후 즉시 추천 사유 생성으로 넘어가도록 제어합니다.
+2. 🚨 **SSE 진행 상태(`progress`) 연계 필수**:
+   - 에이전트가 Tool을 실행하는 동안 사용자 화면이 멈춰 보이는 현상을 방지하기 위해, **Tool 호출 즉시 `event: progress` (`"상품을 찾고 있어요..."`)를 먼저 방출**한 후, 토큰 생성이 시작될 때 `event: answer.delta`를 스트리밍합니다.
+3. 🚨 **VectorDB 직접 접근 금지 (DR-003 철저 준수)**:
+   - `search_products` Tool 내부에서는 **절대로 pgvector에 직접 SQL을 실행하지 않으며**, 반드시 메인 BE의 `POST /api/internal/v1/products/vector-search` API를 `httpx` 비동기 클라이언트로 호출해야 합니다 (Timeout: 3.0초).
+4. 🚨 **상품 카드 출력 규격 통제 (1~3개)**:
+   - 최종 렌더링 시 Pydantic Structured Output 스키마 검증을 적용하여 추천 상품 카드가 **최소 1개, 최대 3개(`ProductCard`)**로 엄격히 제한되도록 보장합니다.
 
 ---
 
@@ -207,7 +243,7 @@ $$\vec{V}_{\text{hybrid}} = \alpha \cdot \vec{V}_{\text{turn}} + (1 - \alpha) \c
 | 컴포넌트 | 기술 스택 | 주요 용도 및 설정 |
 |:---|:---|:---|
 | **AI 웹 프레임워크** | Python FastAPI | 비동기 엔드포인트 라우팅, W3C SSE 스트리밍 |
-| **대화 상태 엔진** | LangGraph StateGraph | 세션별 상태 머신 노드 제어, Checkpointer 롤백 |
+| **대화 상태 엔진** | Tool Calling AI Agent | 세션별 에이전트 ReAct 루프 및 툴 호출 제어 |
 | **State Memory / 캐시**| Redis | 세션 상태 및 턴 이벤트 저장 (**마지막 턴 기준 TTL 24시간**) |
 | **LLM 추론 엔진** | Model-Agnostic LLM | 환경변수(`LLM_MODEL_NAME`)로 교체 가능한 추상화 인터페이스 |
 | **임베딩 변환 엔진** | Dense Embedding Engine | 1536차원 텍스트 벡터 변환 (`EMBEDDING_MODEL_NAME`) |
@@ -324,12 +360,12 @@ $$\vec{V}_{\text{hybrid}} = \alpha \cdot \vec{V}_{\text{turn}} + (1 - \alpha) \c
 ```
 
 #### 📋 Response 필드 상세 명세표
-| 필드명 | 데이터 타입 | 쓰임새 및 동작 방식 | 값의 종류 및 제약 | 실제 예시 |
+| 필드명 | 데이터 타입 | 쓰임새 및 동작 방식 | 값의 종류(상태 타입) 및 제약 | 실제 예시 |
 |:---|:---:|:---|:---|:---|
-| `turns[].turn_id` | `String` | 단일 턴 식별자 | UUID v4 문자열 | `"053c6b82-78e8-4b9c-9879-f1a7d193ef47"` |
-| `turns[].status` | `String` | 턴 진행 상태 | `PROCESSING`, `COMPLETED`, `CANCELLED`, `FAILED` | `"COMPLETED"` |
-| `turns[].message` | `String` | 발신자 질문 텍스트 원문 | 1자 ~ 2000자 문자열 | `"30대 직장 동료 집들이 선물 5만원대"` |
-| `turns[].blocks` | `Array<Block>` | 렌더링 순서대로 누적된 텍스트 및 카드 블록 | `TextBlock` 및 `CardsBlock` 배열 | `[{"type":"text", ...}, {"type":"cards", ...}]` |
+| `turns[].turn_id` | `String` | 단일 턴 고유 식별자 | UUID v4 문자열 | `"053c6b82-78e8-4b9c-9879-f1a7d193ef47"` |
+| `turns[].status` | `String` | **턴 진행 상태 (4가지 타입 분류)** | • `PROCESSING`: AI가 답변/카드 생성 중<br>• `COMPLETED`: 턴 정상 완료<br>• `CANCELLED`: 사용자가 [생성 중지]로 중간 취소<br>• `FAILED`: LLM 통신 두절 등 에러 실패 | `"COMPLETED"` |
+| `turns[].message` | `String` | 발신자 질문 텍스트 원문 | 1자 ~ 200자 문자열 | `"30대 직장 동료 집들이 선물 5만원대"` |
+| `turns[].blocks` | `Array<Block>` | **누적된 블록 (2가지 타입 분류)** | • `type: "text"`: LLM 답변 텍스트 블록<br>• `type: "cards"`: 1~3개 추천 상품 카드 블록 | `[{"type":"text", ...}, {"type":"cards", ...}]` |
 | `turns[].last_event_id`| `Integer` | 마지막 발행된 SSE 이벤트 ID | 0 이상의 정수 | `5` |
 
 #### ⚠️ 실패 응답
@@ -356,7 +392,7 @@ $$\vec{V}_{\text{hybrid}} = \alpha \cdot \vec{V}_{\text{turn}} + (1 - \alpha) \c
 | 필드명 | 데이터 타입 | 쓰임새 및 동작 방식 | 값의 종류 및 제약 | 실제 예시 |
 |:---|:---:|:---|:---|:---|
 | `turn_id` | `String` | 단일 턴 고유 식별자. SSE 구독 및 추론 취소 시 타겟 키 | UUID v4 문자열 | `"053c6b82-78e8-4b9c-9879-f1a7d193ef47"` |
-| `message` | `String` | 발신자 자연어 질문 원문. 대화 태그 추출 및 임베딩 텍스트 소스 | 1자 이상 2000자 이하 (UI는 100자 가이드) | `"30대 직장 동료 집들이 선물 5만원대로 추천해줘"` |
+| `message` | `String` | 발신자 자연어 질문 원문. 대화 태그 추출 및 임베딩 텍스트 소스 | 1자 이상 200자 이하 (UI는 100자 가이드) | `"30대 직장 동료 집들이 선물 5만원대로 추천해줘"` |
 
 #### 📥 Response Body 예시 (`202 Accepted`)
 ```json
@@ -382,7 +418,7 @@ $$\vec{V}_{\text{hybrid}} = \alpha \cdot \vec{V}_{\text{turn}} + (1 - \alpha) \c
 #### ⚠️ 실패 응답
 | HTTP Status | 에러 코드 (`code`) | 발생 조건 |
 |:---:|:---|:---|
-| **`400 Bad Request`** | `INVALID_MESSAGE_LENGTH` | `message`가 공백이거나 2000자 초과 |
+| **`400 Bad Request`** | `INVALID_MESSAGE_LENGTH` | `message`가 공백이거나 200자 초과 |
 | **`404 Not Found`** | `CONVERSATION_NOT_FOUND` | 세션 ID 미존재 또는 만료 |
 | **`409 Conflict`** | `TURN_ALREADY_PROCESSING`| 이전 턴이 아직 생성 중인데 새 질문 전송 (연타 방어) |
 | **`429 Too Many Requests`**| `RATE_LIMIT_EXCEEDED` | 1분 3회 쿼터 초과 |
@@ -418,6 +454,16 @@ id: 4
 event: turn.completed
 data: {"turn_id":"053c6b82-78e8-4b9c-9879-f1a7d193ef47","status":"COMPLETED","blocks":[...],"last_event_id":4}
 ```
+
+#### 📋 SSE 이벤트 타입(`event`) 상세 명세표 (6가지 이벤트 분류)
+| 이벤트명 (`event`) | 페이로드 데이터 (`data`) 포맷 | 쓰임새 및 클라이언트(FE) 동작 |
+|:---|:---|:---|
+| **`progress`** | `{"turn_id": str, "message": str}` | 첫 글자 출력 전 진행 안내 문구 노출 (`"상품을 찾고 있어요..."` / 10초 지연 시 갱신) |
+| **`answer.delta`** | `{"turn_id": str, "delta": str}` | 실시간 생성되는 LLM 답변 문장 조각(Token). FE 화면에 타이핑 효과로 즉시 이어붙임 |
+| **`cards`** | `{"turn_id": str, "products": [ProductCard]}` | 선별된 1~3개의 맞춤 추천 상품 카드 렌더링 데이터 방출 |
+| **`turn.completed`** | `Turn` (최종 턴 전체 스냅샷 JSON) | 턴 전체 정상 종료. FE 입력창 및 전송 버튼 다시 활성화, SSE 연결 정상 종료 |
+| **`turn.cancelled`** | `{"turn_id": str, "status": "CANCELLED"}` | 사용자가 [생성 중지] 클릭 시 즉시 방출되며 SSE 스트림 중단 |
+| **`turn.failed`** | `{"turn_id": str, "error": {"code": str, "message": str}}` | 추론 실패 시 방출되며 FE에 [다시 시도] 버튼을 활성화 |
 
 ---
 
@@ -474,31 +520,29 @@ data: {"turn_id":"053c6b82-78e8-4b9c-9879-f1a7d193ef47","status":"COMPLETED","bl
 | `reviews[].rating` | `SMALLINT (int)`| 후기 별점 만족도 | 1~5 정수 (0.5 불가) | `5` |
 | `reviews[].review_text`| `VARCHAR (str)` | 후기 텍스트 내용 (`reviews.review_text`) | 최대 300자 문자열 | `"분위기가 너무 좋아요!"` |
 
-#### 📥 Response Body 예시 (`200 OK`)
+#### 📥 Response Body 예시 (`200 OK` 또는 `202 Accepted`)
 
-> **비동기 처리 흐름**: 이 엔드포인트는 `200 OK`를 즉시 반환합니다. 실제 프로파일링(LLM 태그 추출 → 벡터 검색 → 30개 풀 계산)은 백그라운드에서 진행됩니다.  
-> - 처리 **시작 시**: `profile_status = "PENDING"` 상태로 BE에 즉시 저장  
-> - 처리 **완료 시**: AI가 7.10 엔드포인트로 `profile_status = "READY"` + 30개 풀을 콜백 저장  
-> - Main BE 1차 추천은 `READY` 상태일 때만 `recommended_product_ids` 사용
+> **비동기 처리 흐름**: 이 엔드포인트는 작업 접수 확인을 즉시 반환합니다. 실제 프로파일링(LLM 태그 추출 → BE 벡터 검색 → 30개 풀 계산)은 백그라운드에서 비동기로 진행됩니다.  
+> - 처리 **시작 시 (등록 직후)**: `profile_status = "PENDING"` 상태로 BE에 즉시 저장 및 7.6 즉시 응답  
+> - 처리 **완료 시**: AI가 7.10 콜백 엔드포인트로 `profile_status = "COMPLETED"` + 30개 추천 풀을 BE에 전달  
+> - Main BE 1차 추천은 `COMPLETED` 상태일 때만 `recommended_product_ids` 풀 사용 (미완료/실패 시 베스트셀러 Fallback)
 
 ```json
 {
   "recipient_id": 42,
   "source_version": 2,
-  "profile_status": "READY",
-  "preferred_tags": ["인테리어", "감성 조명", "무드등", "캔들"],
-  "disliked_tags": ["향수", "식품류"],
-  "recommended_product_ids": [1001, 1002, 1005, 1012, 1023, 1045, 1067, 1089, 1102, 1115, 1130, 1142, 1156, 1178, 1190, 1203, 1215, 1230, 1245, 1260, 1278, 1290, 1305, 1320, 1335, 1350, 1368, 1380, 1395, 1410]
+  "profile_status": "PENDING",
+  "message": "프로파일링 분석 작업이 접수되었습니다."
 }
 ```
 
 #### 📋 Response 필드 상세 명세표
-| 필드명 | 데이터 타입 | 쓰임새 및 동작 방식 | 값의 종류 및 제약 | 실제 예시 |
+| 필드명 | 데이터 타입 | 쓰임새 및 동작 방식 | 값의 종류(상태 타입) 및 제약 | 실제 예시 |
 |:---|:---:|:---|:---|:---|
-| `profile_status` | `String` | 프로필 분석 상태 | `PENDING`, `READY`, `NONE` | `"READY"` |
-| `preferred_tags` | `Array<str>` | LLM이 추출한 긍정 선호 스타일 태그 | 문자열 배열 | `["인테리어", "감성 조명", "무드등"]` |
-| `disliked_tags` | `Array<str>` | LLM이 추출한 비선호 스타일 태그 | 문자열 배열 | `["향수", "식품류"]` |
-| `recommended_product_ids`| `Array<int>` | **[Zero-AI 서빙] 사전 계산된 30개 추천 풀** | 최대 30개 상품 ID 배열 | `[1001, 1002, 1005, ...]` |
+| `recipient_id` | `BIGINT (int)` | 수신자 사용자 ID (`users.user_id`) | 양의 정수 | `42` |
+| `source_version` | `Integer` | 분석 요청된 취향 버전 번호 | 1 이상의 정수 | `2` |
+| `profile_status` | `String` | **프로필 분석 접수 상태 (상태 타입)** | 고정값: `"PENDING"`<br>(AI 백그라운드 큐에 분석 작업이 정상 등록되어 대기/처리 중임을 의미) | `"PENDING"` |
+| `message` | `String` | 작업 접수 안내 메시지 | 문자열 | `"프로파일링 분석 작업이 접수되었습니다."` |
 
 ---
 
@@ -636,7 +680,7 @@ data: {"turn_id":"053c6b82-78e8-4b9c-9879-f1a7d193ef47","status":"COMPLETED","bl
 ```json
 {
   "source_version": 2,
-  "profile_status": "READY",
+  "profile_status": "COMPLETED",
   "preferred_tags": ["인테리어", "감성 조명", "무드등", "캔들"],
   "disliked_tags": ["향수", "식품류"],
   "recommended_product_ids": [1001, 1002, 1005, 1012, 1023, 1045, 1067, 1089, 1102, 1115, 1130, 1142, 1156, 1178, 1190, 1203, 1215, 1230, 1245, 1260, 1278, 1290, 1305, 1320, 1335, 1350, 1368, 1380, 1395, 1410],
@@ -645,10 +689,10 @@ data: {"turn_id":"053c6b82-78e8-4b9c-9879-f1a7d193ef47","status":"COMPLETED","bl
 ```
 
 #### 📋 Request 필드 상세 명세표
-| 필드명 | 데이터 타입 | 쓰임새 및 동작 방식 | 값의 종류 및 제약 | 실제 예시 |
+| 필드명 | 데이터 타입 | 쓰임새 및 동작 방식 | 값의 종류(상태 타입) 및 제약 | 실제 예시 |
 |:---|:---:|:---|:---|:---|
 | `source_version` | `Integer` | 분석 기준 취향 버전 (낙관적 락 검증용) | 1 이상의 정수 | `2` |
-| `profile_status` | `String` | 프로필 분석 상태 | `READY` | `"READY"` |
+| `profile_status` | `String` | **프로필 분석 완료 상태 (상태 타입)** | 고정값: `"COMPLETED"`<br>(AI 프로파일링 및 30개 풀 선별이 완료되어 서빙 가능 상태임을 확정) | `"COMPLETED"` |
 | `recommended_product_ids`| `Array<int>` | **[Zero-AI 서빙] 10ms 초고속 1차 추천용 상품 풀** | 최대 30개 상품 ID 배열 | `[1001, 1002, 1005, ...]` |
 | `profile_embedding` | `Array<float>`| 수신자 기본 취향 벡터 (챗봇 가중 결합 검색용) | 1536차원 실수 배열 | `[0.0125, -0.0452, ...]` |
 
@@ -657,17 +701,17 @@ data: {"turn_id":"053c6b82-78e8-4b9c-9879-f1a7d193ef47","status":"COMPLETED","bl
 {
   "recipient_id": 42,
   "source_version": 2,
-  "profile_status": "READY",
+  "profile_status": "COMPLETED",
   "saved_at": "2026-09-03T14:05:30.000Z"
 }
 ```
 
 #### 📋 Response 필드 상세 명세표
-| 필드명 | 데이터 타입 | 쓰임새 및 동작 방식 | 값의 종류 및 제약 | 실제 예시 |
+| 필드명 | 데이터 타입 | 쓰임새 및 동작 방식 | 값의 종류(상태 타입) 및 제약 | 실제 예시 |
 |:---|:---:|:---|:---|:---|
 | `recipient_id` | `BIGINT (int)` | 저장 대상 수신자 ID | 양의 정수 | `42` |
 | `source_version` | `Integer` | 저장된 프로필 버전 (BE 검증 후 일치한 버전) | 1 이상의 정수 | `2` |
-| `profile_status` | `String` | 저장 완료된 프로필 상태 | 고정값: `"READY"` | `"READY"` |
+| `profile_status` | `String` | **저장 완료된 프로필 상태 (상태 타입)** | 고정값: `"COMPLETED"` | `"COMPLETED"` |
 | `saved_at` | `String` | 콜백 저장 완료 일시 | RFC 3339 타임스탬프 | `"2026-09-03T14:05:30.000Z"` |
 
 #### ⚠️ 실패 응답
@@ -679,7 +723,7 @@ data: {"turn_id":"053c6b82-78e8-4b9c-9879-f1a7d193ef47","status":"COMPLETED","bl
 
 ---
 
-> **문서 끝** — 모든 엔드포인트(7.1 ~ 7.10) 명세 완비 (`v2.4.0`)
+> **문서 끝** — 모든 엔드포인트(7.1 ~ 7.10) 명세 완비 (`v2.5.0`)
 
 ---
 
@@ -691,25 +735,22 @@ data: {"turn_id":"053c6b82-78e8-4b9c-9879-f1a7d193ef47","status":"COMPLETED","bl
 
 ---
 
-## Q1. 왜 LangGraph를 썼나요? CrewAI나 자체 구현은요?
+## Q1. 왜 AI 에이전트(Tool Calling) 방식을 썼나요?
 
-**우리가 동시에 필요한 것:**
+**우리가 필요로 하는 대화형 서비스:**
 ```
-멀티턴 대화 상태 유지  +  실시간 SSE 스트리밍  +  [생성 중지] Abort 롤백
+사용자의 다양한 질문 의도 파악  +  필요한 도구(검색/취향조회/역질문) 자율 호출  +  실시간 SSE 스트리밍
 ```
 
-| 비교 항목 | 자체 구현 | CrewAI | AutoGen | **LangGraph ✅** |
-|:---|:---:|:---:|:---:|:---:|
-| 멀티턴 상태 관리 | 직접 설계 | ❌ 멀티에이전트 협업용 | ❌ 코드 생성용 | ✅ StateGraph 기본 제공 |
-| Redis 체크포인터 | 직접 구현 | ❌ 없음 | ❌ 없음 | ✅ 공식 지원 |
-| SSE 토큰 스트리밍 | 직접 구현 | ⚠️ 별도 작업 | ⚠️ 별도 작업 | ✅ `.astream()` 기본 제공 |
-| Abort + 롤백 | 직접 구현 | ❌ 없음 | ❌ 없음 | ✅ 코루틴 취소 + 롤백 |
-| 12주 내 현실성 | ❌ 수 주 추가 | 🟡 용도 불일치 | 🟡 용도 불일치 | ✅ 즉시 시작 가능 |
+| 비교 항목 | 고정형 파이프라인 (Hardcoded) | 단순 LLM 프롬프트 | **Tool Calling AI Agent ✅** |
+|:---|:---:|:---:|:---:|
+| 질문 유연성 | ❌ 정해진 순서만 실행 | 🟡 환각(Hallucination) 위험 | ✅ 상황에 맞게 알맞은 툴 자율 선택 |
+| 기능 확장성 | ❌ 파이프라인 전체 재설계 | ❌ Tool 연동 불가 | ✅ 새 함수(Tool) 추가만으로 즉시 확장 |
+| DB/검색 제어 | 🟡 수동 분기 처리 | ❌ 실시간 검색 불가 | ✅ `search_products` 툴로 안전하게 위임 |
+| 멀티턴 상태 연계| 🟡 상태 관리 복잡 | ❌ 맥락 망각 | ✅ Redis 세션 메모리와 결합해 맥락 누적 |
 
-**핵심**: 우리 서비스 흐름 `가드레일 → 역질문 → 검색 → 생성`이 LangGraph의 `Node → Node → Node → END` 구조와 1:1 대응됩니다.  
-CrewAI/AutoGen은 여러 에이전트가 서로 대화하는 구조라 우리와 맞지 않습니다.
-
-> 💡 **나중에 바꾸고 싶다면?** FastAPI Router와 에이전트 로직 사이에 Agent Interface 추상 계층을 두면, LangGraph를 교체해도 BE/FE API 스펙(7.1~7.10)은 그대로입니다.
+**핵심**: 단순히 고정된 순서로 검색만 하는 것이 아니라, "취향 정보가 뭐였지?", "5만원 이하로 다시 찾아줘" 같은 다양한 맥락의 질문에 에이전트가 `get_recipient_profile`, `search_products` 등 필요한 도구를 선택하여 유연하게 대응합니다.  
+동시에 프로덕션 안정성을 위해 **턴당 Tool 호출 횟수를 최대 1~2회로 엄격히 제한**하여 빠른 응답 속도를 유지합니다.
 
 ---
 
@@ -809,7 +850,7 @@ LLM에게 "최소한으로 골라서 이유를 충분히 설명하라"는 방향
 수신자가 취향 저장 클릭
   → Main BE → 0.05초 이내 즉시 200 OK 응답 (profile_status: PENDING)
   → BE가 백그라운드로 AI에 Webhook 발송
-  → AI가 비동기로 처리 완료 → BE에 콜백 (profile_status: READY)
+  → AI가 비동기로 처리 완료 → BE에 콜백 (profile_status: COMPLETED)
 ```
 
 Kafka/RabbitMQ 메시지 큐도 고려했지만 12주 일정에 인프라 구축 오버헤드가 너무 컸습니다.
@@ -843,4 +884,4 @@ Redis TTL은 **마지막 턴 접수 시점**마다 갱신되므로, 대화를 �
 
 ---
 
-> 📌 **더 깊은 결정 배경이 궁금하다면** → [`AI/의사결정기록.md`](../의사결정기록.md)에 DR-001~DR-015 전체 선택지·결정·이유가 상세히 기록되어 있습니다.
+> 📌 **더 깊은 결정 배경이 궁금하다면** → [`AI/의사결정기록.md`](./의사결정기록.md)에 DR-001~DR-015 전체 선택지·결정·이유가 상세히 기록되어 있습니다.
