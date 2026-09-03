@@ -437,7 +437,7 @@
 | 선물 이력 ID | `gift_history_id` | BIGINT | N | 없음 | FK → `gift_histories.id`, UNIQUE |
 | 작성자 ID | `user_id` | BIGINT | N | 없음 | FK → `users.id` |
 | 별점 | `rating` | SMALLINT | N | 없음 |  |
-| 리뷰 텍스트 | `review_text` | VARCHAR(300) | N | 없음 |  |
+| 리뷰 텍스트 | `review_text` | TEXT | N | 없음 |  |
 | 생성 일시 | `created_at` | DATETIME | N | `now()` |  |
 | 수정 일시 | `updated_at` | DATETIME | N | `now()` |  |
 | 삭제 일시 | `deleted_at` | DATETIME | Y | NULL |  |
