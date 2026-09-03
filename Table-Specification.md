@@ -486,7 +486,6 @@
 | 한국어 필드명 | 영문 필드명 | 데이터 타입 | Null 가능 여부 | 기본값 | 키 |
 | --- | --- | --- | --- | --- | --- |
 | 알림 ID | `id` | BIGINT | N | Auto Increment | PK |
-| 발신자 ID | `sender_id` | BIGINT | N |  | FK → `users.id` |
 | 수신자 ID | `recipient_id` | BIGINT | N | 없음 | FK → `users.id`  |
 | 선물 이력 ID | `gift_history_id` | BIGINT | Y | 없음 | FK → `gift_history.id` |
 | 읽은 시각 | `read_at` | DATETIME | Y | NULL |  |
@@ -497,8 +496,7 @@
 ### 각 필드가 필요한 이유
 
 - `id` : 알림을 식별하기 위한 식별자
-- `sender_id` : 알림에서의 선물 보낸 사람을 식별
-- `recipent_id` : 알림 수신인, 즉 선물을 보낸 사람을 식별
+- `recipent_id` : 알림 수신인, 즉 선물을 받은 사람을 식별
 - `gift_history_id` : 알림에 기재되는 선물 내역을 식별
 - `read_at` : 알림 수신자가 알림을 읽은 시각
 - `created_at`: row 생성 시점(알림 생성 시각)
@@ -523,7 +521,6 @@
 | --- | --- | --- | --- | --- | --- |
 | 세션 ID | `id` | BIGINT | N | Auto increment | PK |
 | 사용자 ID | `user_id` | BIGINT | N |  | FK → `users.id` |
-| 디바이스 ID | `device_id` | BINARY(16) | N | 없음 |  |
 | 리프레시 토큰 | `refresh_token` | CHAR(64) | N | 없음 | UNIQUE |
 | 토큰 폐기 일시 | `revoked_at` | DATETIME | Y | NULL |  |
 | 생성 일시 | `created_at` | DATETIME | N | `now()` |  |
@@ -534,7 +531,6 @@
 
 - `id` : 레코드를 식별하기 위한 ID
 - `user_id` : 발급 받은 유저를 식별하기 위한 ID
-- `device_id` : 접속한 기기를 식별하기 위한 UUID
 - `refresh_token` : 사용자 로그인 후 JWT 인증을 위해 생성되는 refresh_token을 단방향 해시하여 저장
 - `revoked_at` : 리프레시 토큰이 폐기된 시점
 - `created_at`: row 생성 시점(리프레시 토큰 생성 시각)
@@ -636,7 +632,6 @@ ALTER TABLE term_consents
 | `users` | `gift_histories` | `sender_id` | 1 : 0..N | 비식별 | 선물이력은 자체 PK `id`로 식별되고 `sender_id`는 일반 FK이기 때문 |
 | `users` | `gift_histories` | `recipient_id` | 1 : 0..N | 비식별 | 선물이력은 자체 PK `id`로 식별되고 `recipient_id`는 일반 FK이기 때문 |
 | `users` | `reviews` | `user_id` | 1 : 0..N | 비식별 | `user_id`는 리뷰의 PK가 아닌 일반 FK이기 때문 |
-| `users` | `notifications` | `sender_id` | 1 : 0..N | 비식별 | 알림은 자체 PK `id`로 식별되고 `sender_id`는 일반 FK이기 때문 |
 | `users` | `notifications` | `recipient_id` | 1 : 0..N | 비식별 | 알림은 자체 PK `id`로 식별되고 `recipient_id`는 일반 FK이기 때문 |
 | `users` | `user_dislike_categories` | `user_id` | 1 : 0..N | 비식별 | 한 사용자는 비선호 카테고리를 0개 이상 선택할 수 있고, `user_dislike_categories` 는 대리키로 자체 pk 값을 갖기 때문 |
 | `users` | `user_session` | `user_id` | 1 : 0..N | 비식별 | 한 사용자는 세션을 0개 이상 선택할 수 있고, `user_session` 은 대리키로 자체 pk 값을 갖기 때문 |
@@ -664,7 +659,6 @@ ALTER TABLE term_consents
 ### friends
 
 - 현재 친구 관계는 단방향으로 되어 있지만, 친구 요청에 대한 승인 절차가 추가되면 `status`(PENDING/ACCEPTED) 필드를 두어 승인 기반의 양방향 관계로 확장할 수 있다.
-- 친구를 그룹으로 나눠 관리하는 기능이 추가되면, `friend_groups` 테이블을 별도로 두어 친구를 그룹 단위로 분류·관리할 수 있다.
 - 특정 사용자와의 관계를 차단하는 기능이 추가되면, `friends` 테이블과 독립적으로 `blocked_users` 테이블을 두어 친구 여부와 무관하게 차단을 관리할 수 있다.
 - 친구마다 다르게 부를 수 있는 별칭 기능이 추가되면, `friends` 테이블에 `nickname` 필드를 추가해 관리할 수 있다.
 
@@ -737,17 +731,12 @@ ALTER TABLE term_consents
 - `deleted_at`을 사용하는 상품·상품 이미지·리뷰의 삭제 데이터가 계속 누적되면, 일정 기간이 지난 데이터를 별도의 아카이브 테이블이나 스토리지로 이동해 운영 테이블의 크기를 관리할 수 있다.
 - 보존 기간이 지난 데이터의 영구 삭제가 허용되면, 주기적인 배치 작업으로 물리 삭제해 인덱스 크기와 백업 시간을 줄일 수 있다.
 
-### 6. friends
-
-- 사용자 수와 사용자별 친구 수가 증가해 `friends` 테이블의 데이터가 크게 늘어나더라도, `(user_id, friend_id)` 복합 PK를 이용해 특정 사용자의 친구 목록을 조회할 수 있다.
-- 친구 등록 수나 인기 사용자 순위처럼 전체 친구 관계를 집계하는 기능이 추가되면, 별도의 집계 테이블을 두어 전체 테이블을 반복해서 조회하지 않도록 확장할 수 있다.
-
-### 7. 상품 상세 정보
+### 6. 상품 상세 정보
 
 - 상품 설명과 같은 대용량 `TEXT` 데이터로 인해 상품 목록 조회 비용이 증가하면, `description`을 `product_details`와 같은 별도 테이블로 분리해 관리할 수 있다.
 - 상품 정보를 분리하면, 목록 조회 시에는 상품명·가격 등 필요한 데이터만 조회하고 상세 화면에서만 추가 정보를 조회하도록 구성할 수 있다.
 
-### 8. 읽기 부하 분산
+### 7. 읽기 부하 분산
 
 - 상품 목록과 알림 목록처럼 읽기 요청이 쓰기 요청보다 크게 증가하면, 읽기 전용 Replica를 두어 조회 부하를 분산할 수 있다.
 - 데이터가 증가해 페이지 번호 기반 조회 성능이 저하되면, 인덱스와 커서 페이지네이션을 함께 적용해 일정한 조회 성능을 유지할 수 있다.
