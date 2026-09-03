@@ -110,41 +110,7 @@ V1의 DAU를 약 35명, 사용자 1명이 하루에 발생시키는 Backend 요�
 
 ## 3. 전체 아키텍처
 
-```mermaid
-flowchart TD
-    U["사용자 브라우저"]
-    DNS["Route 53<br/>peter-ktb4.cloud"]
-    EIP["Elastic IP"]
-
-    subgraph VPC["AWS VPC"]
-        subgraph PUB["Public Subnet · Single AZ"]
-            subgraph EC2["EC2 · Docker Compose"]
-                NG["Nginx<br/>Frontend · HTTPS · Reverse Proxy"]
-                API["Backend"]
-                DB["MySQL"]
-                CERT["Certbot<br/>필요할 때 실행"]
-            end
-            EBS["Root EBS<br/>Docker Volume"]
-        end
-    end
-
-    IMG["S3<br/>상품 이미지"]
-    BK["S3<br/>Database Backup"]
-
-    U --> DNS
-    DNS --> EIP
-    EIP --> NG
-    NG -->|"Frontend 정적 파일"| U
-    NG -->|"/api"| API
-    API --> DB
-    DB --> EBS
-    DB -->|"이미지 Object Key"| API
-    API -->|"이미지 주소"| U
-    U -->|"HTTPS 이미지 조회"| IMG
-    API -->|"이미지 등록 · 삭제"| IMG
-    DB -. "매일 백업 파일 생성" .-> BK
-    CERT -. "인증서 발급 · 갱신" .-> NG
-```
+<img width="923" height="555" alt="image" src="https://github.com/user-attachments/assets/4f806cf0-abe0-4a4d-acc6-ba30fc3d0473" />
 
 ### 사용자가 서비스를 이용하는 경로
 
