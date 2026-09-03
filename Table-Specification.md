@@ -113,7 +113,6 @@
 | 사용자 ID | `user_id` | BIGINT | N |  | FK → `users.id` |
 | 약관 ID | `term_id` | BIGINT | N |  | FK → `terms.id` |
 | 동의 여부 | `is_agreed` | BOOLEAN | N | `true` |  |
-| 동의일시 | `agreed_at` | DATETIME | N | `now()` |  |
 | 생성 일시 | `created_at` | DATETIME | N | `now()` |  |
 | 수정 일시 | `updated_at` | DATETIME | N | `now()` |  |
 | 삭제 일시 | `deleted_at` | DATETIME | Y | NULL |  |
@@ -124,7 +123,6 @@
 - `user_id`: 약관에 동의한 사용자를 식별하며 `users.id`를 참조
 - `term_id`: 사용자가 동의한 약관을 식별하며 `terms.id`를 참조
 - `is_agreed`: 사용자의 약관 동의 여부를 저장
-- `agreed_at`: 사용자가 약관에 동의한 시점을 기록
 - `created_at`: row 생성 시점
 - `updated_at`: row 수정 시점(약관 동의 여부 변경 시점)
 - `deleted_at` : row 삭제 시점
