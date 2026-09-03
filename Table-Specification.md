@@ -1,6 +1,6 @@
 # 1. ERD 다이어그램
 
-<img width="auto" height="auto" alt="KTB12_ERD" src="https://github.com/user-attachments/assets/a0f13224-08dd-4bf9-b457-8ae91aeba392" />
+<img width="auto" height="auto" alt="{746600AC-6668-4E6E-A196-4B4B1F7C6100}" src="https://github.com/user-attachments/assets/001040b2-ce86-4471-960f-9d368556aff6" />
 
 ---
 
@@ -76,7 +76,7 @@
 | 약관 버전 | `version` | VARCHAR(20) | N | 없음 | 복합 UNIQUE |
 | 약관 제목 | `title` | VARCHAR(200) | N | 없음 |  |
 | 약관 내용 | `content` | TEXT | N | 없음 |  |
-| 필수 여부 | `is_required` | BOOLEAN | N | `true` |  |
+| 필수 여부 | `is_required` | BOOLEAN | N | `false` |  |
 | 생성 일시 | `created_at` | DATETIME | N | `now()` |  |
 | 수정 일시 | `updated_at` | DATETIME | N | `now()` |  |
 | 삭제 일시 | `deleted_at` | DATETIME | Y | NULL |  |
