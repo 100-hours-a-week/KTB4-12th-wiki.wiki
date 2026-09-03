@@ -48,7 +48,7 @@
 | 운영 데이터 | EBS 기반 Docker Volume | 컨테이너 재생성과 데이터 수명을 분리한다. |
 | 상품 이미지 | S3 상품 이미지 Bucket | 이미지 파일을 Database·EC2와 분리한다. |
 | Database 백업 | 별도의 비공개 S3 Backup Bucket | EC2·EBS와 다른 위치에 복구 수단을 보관한다. |
-| Container Image 저장소 | Docker Hub Private Repository | 팀이 이미 사용 중인 방식을 유지하여 출시 지연을 줄인다. |
+| Container Image 저장소 | Docker Hub Public Repository | EC2의 Image Pull 인증을 제거하고 팀이 익숙한 방식으로 빠르게 배포한다. |
 | AWS 사람 접근 | Root 계정 1개 | V1에서는 Cloud 담당자 1명만 AWS를 운영한다. |
 | AWS 서버 접근 | EC2 Instance Role | Root 인증정보를 서버에 저장하지 않고 S3에 접근한다. |
 | 배포 | GitHub Actions + Docker Compose | 반복 배포와 롤백 절차를 일정하게 유지한다. |
@@ -91,7 +91,7 @@ V1의 목표는 다음 핵심 흐름을 외부 사용자가 실제 환경에서 
 | 사용자 데이터 | 회원·친구·비선호·선물 이력 저장 | 영속화와 별도 백업을 구성한다. |
 | 가용성 | 24시간 무중단 운영이 필수는 아님 | 단일 인스턴스 장애 위험과 배포 중단을 수용한다. |
 
-### 2.3 예상 요청량
+### 2.3 예상 요청량을 판단에 사용한 방법
 
 V1의 DAU를 약 35명, 사용자 1명이 하루에 발생시키는 Backend 요청을 평균 18회로 가정하면 하루 약 630개의 요청이 발생한다.
 
@@ -110,7 +110,7 @@ V1의 DAU를 약 35명, 사용자 1명이 하루에 발생시키는 Backend 요�
 
 ## 3. 전체 아키텍처
 
-<img width="1295" height="655" alt="스크린샷 2026-09-03 오후 3 08 09" src="https://github.com/user-attachments/assets/1dec64ec-d14b-4bc1-b5bc-a96a0dfce897" />
+<img width="1260" height="634" alt="image" src="https://github.com/user-attachments/assets/3d03555d-4ee0-4f13-a5f9-628ff15eb2eb" />
 
 ### 사용자가 서비스를 이용하는 경로
 
@@ -208,7 +208,7 @@ Backend와 MySQL Port는 Docker 내부 Network에서만 사용하고 외부에 �
 | 서비스 데이터 유지 | Root EBS·Docker Volume | 컨테이너를 재생성해도 MySQL 데이터를 이어서 사용한다. |
 | 상품 이미지 보관 | S3 상품 이미지 Bucket | 이미지 파일을 MySQL과 EC2에서 분리한다. |
 | 장애 후 데이터 복구 | S3 Backup Bucket | 운영 데이터와 다른 위치에 복구 수단을 보관한다. |
-| 배포 이미지 보관 | Docker Hub Private Repository | 새로운 저장소를 도입하지 않고 현재 팀의 배포 방식을 이어간다. |
+| 배포 이미지 보관 | Docker Hub Public Repository | 별도의 Pull 권한과 인증정보 관리 없이 EC2가 배포 이미지를 가져오게 한다. |
 | 최소 상태 확인 | CloudWatch | 장애 원인을 확인하는 데 필요한 지표만 본다. |
 
 S3는 용도가 다른 두 Bucket으로 분리한다.
@@ -383,13 +383,12 @@ volumes:
 6. EC2에 Docker와 Docker Compose Plugin을 설치한다.
 7. EC2가 상품 이미지와 Database 백업 Bucket에 접근할 수 있도록 필요한 권한의 Instance Role을 연결한다.
 8. 상품 이미지용 S3 Bucket과 Database 백업용 비공개 S3 Bucket을 분리하여 생성한다.
-9. Docker Hub에 Frontend·Backend용 Private Repository를 생성한다.
+9. Docker Hub에 Frontend·Backend용 Public Repository를 생성한다.
 10. Frontend와 Backend 이미지를 빌드하여 버전 Tag와 함께 Docker Hub에 저장한다.
-11. EC2에서 Docker Hub의 Image Pull용 Access Token으로 인증한다.
-12. Nginx를 HTTP 설정으로 먼저 실행하고 Certbot으로 인증서를 발급한다.
-13. Nginx에 HTTPS와 HTTP→HTTPS 전환을 적용한다.
-14. MySQL·Backend·Nginx를 실행한다.
-15. 핵심 사용자 흐름과 데이터 저장을 확인한다.
+11. Nginx를 HTTP 설정으로 먼저 실행하고 Certbot으로 인증서를 발급한다.
+12. Nginx에 HTTPS와 HTTP→HTTPS 전환을 적용한다.
+13. MySQL·Backend·Nginx를 실행한다.
+14. 핵심 사용자 흐름과 데이터 저장을 확인한다.
 
 ### 7.2 인증서 최초 발급과 갱신
 
@@ -523,20 +522,23 @@ S3 Backup Bucket
 
 ### 9.1 Docker Hub를 선택한 이유
 
-V1에서는 Frontend와 Backend Image를 Docker Hub Private Repository에 보관한다.
+V1에서는 Frontend와 Backend Image를 Docker Hub Public Repository에 보관한다.
 
 ECR을 사용하면 AWS 권한과 Container Image 권한을 통합할 수 있지만, 현재는 Cloud 담당자 1명이 전체 인프라를 운영하고 다른 팀원이 AWS에 접근할 일이 거의 없다. 따라서 권한 통합으로 얻는 이점보다 팀이 이미 알고 있는 Docker Hub를 이어서 사용하는 편이 더 빠르다고 판단했다.
 
-Docker Hub 사용은 다음과 같은 현재 조건을 기준으로 한다.
+Repository를 Private으로 운영하면 배포 이미지의 열람을 제한할 수 있지만, 현재는 Source Code와 배포 결과물을 반드시 비공개로 관리해야 하는 사업·계약상 요구가 없다. 반면 Private Repository를 사용하면 EC2의 Pull용 Access Token과 로그인 상태를 추가로 관리해야 한다.
+
+따라서 초기에는 Public Repository를 사용하여 EC2가 별도의 Pull 인증 절차 없이 버전이 명시된 Image를 가져오게 한다. 이 선택은 Repository 공개가 보안상 더 우수해서가 아니라, **현재 서비스에 필요하지 않은 인증과 권한 관리를 제거하여 V1 배포를 단순화하기 위한 결정**이다.
+
+Docker Hub Public Repository 사용은 다음과 같은 현재 조건을 기준으로 한다.
 
 - 배포 이미지의 수와 용량이 작다.
 - 배포 빈도와 EC2의 Image Pull 횟수가 많지 않다.
 - 팀이 Docker Hub 사용 방법에 익숙하다.
 - AWS에 별도의 ECR Repository와 배포 인증 절차를 추가하지 않는다.
+- 배포 이미지를 비공개로 보호해야 할 명확한 요구가 없다.
 
-이미지는 소스 코드와 실행 환경을 포함할 수 있으므로 Public Repository가 아닌 Private Repository를 사용한다. EC2는 Docker Hub 계정 비밀번호가 아닌 Image Pull에 필요한 Access Token으로 인증한다.
-
-현재 선택의 핵심은 Docker Hub가 ECR보다 항상 저렴하거나 우수하다는 것이 아니다. **V1을 빠르게 배포하는 문제에서 현재 팀이 익숙한 도구를 유지하는 편이 더 적합하다는 판단**이다.
+Public Repository를 사용하더라도 실행 중인 Backend와 MySQL이 외부에 공개되는 것은 아니다. 실제 서비스에서는 Nginx만 외부 진입점으로 허용하고 Backend·MySQL은 Docker 내부 Network로 제한한다. Repository의 공개 여부와 운영 데이터의 접근 제어는 서로 다른 문제로 구분한다.
 
 ### 9.2 버전 규칙
 
@@ -602,7 +604,7 @@ seonjalal-backend:git-e4f5g6h
 | 구분 | 예시 | 저장 위치 |
 |---|---|---|
 | 공개 가능한 설정 | 실행 환경, Backend Port, S3 이미지 Base URL | Compose 또는 일반 환경변수 |
-| 배포 Secret | Docker Hub Access Token·EC2 SSH Key | GitHub Actions Secret |
+| 배포 Secret | Docker Hub Push용 Access Token·EC2 SSH Key | GitHub Actions Secret |
 | Application Secret | JWT Secret, OAuth Client Secret | EC2의 `.env` |
 | Database Secret | DB 사용자·비밀번호 | EC2의 `.env` |
 | AWS 사람 권한 | AWS 리소스 생성·변경 | Root 계정·MFA |
@@ -616,6 +618,18 @@ chmod 600 .env
 ```
 
 Let's Encrypt 인증서와 개인 키도 Source Code나 Container Image에 포함하지 않는다.
+
+### 10.2 Public Image와 Secret을 분리하는 방법
+
+Public Repository를 사용한다는 것은 Secret을 공개한다는 뜻이 아니다. Container Image에는 Application 실행에 필요한 파일만 포함하고, Secret은 배포·실행 시점에 별도로 제공한다.
+
+- `.env`를 Git에 Commit하지 않는다.
+- `.dockerignore`에 `.env`를 추가하여 Image Build 대상에서 제외한다.
+- Dockerfile에서 `.env`를 `COPY`하지 않는다.
+- Database·JWT·OAuth Secret은 EC2의 `.env`를 통해 Container 실행 시 주입한다.
+- Docker Hub Token은 GitHub Actions가 Image를 Push하는 데만 사용한다.
+- AWS Access Key를 Image나 `.env`에 넣지 않고 EC2 Instance Role을 사용한다.
+- Frontend 빌드 결과는 사용자 Browser에 전달되므로 Frontend 환경변수에는 Secret을 넣지 않는다.
 
 ---
 
@@ -673,7 +687,7 @@ V1은 Frontend와 Backend를 각각 하나의 컨테이너로 실행하므로 �
 | 상품 이미지를 서비스 배포와 분리한다. | 이미지 파일은 S3, Object Key는 MySQL에 저장 | S3 객체와 MySQL 정보의 정합성을 관리해야 한다. |
 | 컨테이너 장애 후 데이터를 유지한다. | EBS 기반 Docker Volume 사용 | EBS 장애와 잘못된 데이터 변경은 막지 못한다. |
 | 인스턴스 장애 후 데이터를 복구한다. | MySQL Dump를 별도의 S3에 보관 | 마지막 백업 이후의 데이터는 복구하지 못할 수 있다. |
-| 익숙한 방식으로 배포 준비 시간을 줄인다. | Docker Hub Private Repository 사용 | Docker Hub 장애·정책·요금제에 영향을 받고 Access Token을 별도로 관리해야 한다. |
+| 익숙한 방식으로 배포 준비 시간을 줄인다. | Docker Hub Public Repository 사용 | 배포 Image와 내부 구조를 외부에서 다운로드해 확인할 수 있다. |
 | 현재 운영 인력에 맞게 AWS 접근 구조를 단순화한다. | Cloud 담당자가 Root 계정으로 직접 관리 | 권한 제한이 불가능하여 오조작·탈취 시 AWS 계정 전체에 피해가 발생할 수 있다. |
 | 출시를 늦추지 않는다. | CloudFront·ALB·RDS·Auto Scaling 제외 | 높은 가용성과 자동 확장을 제공하지 않는다. |
 | 문제가 생기면 빠르게 정상 버전으로 돌아간다. | 버전 Tag와 Commit Hash 기반 수동 롤백 | 장애 탐지와 복구가 자동화되지 않는다. |
