@@ -22,36 +22,34 @@
 
 ## 1. 설계 결론
 
-선잘알 V1은 AWS의 단일 Public Subnet에 EC2 1대를 배치하고, EC2 내부에서 Nginx·Backend·MySQL을 Docker Compose로 실행한다.
-
-사용자는 `peter-ktb4.cloud`로 접속한다. 모든 화면 요청과 API 요청은 Nginx가 먼저 받고, Nginx는 Frontend 정적 파일을 제공하거나 `/api` 요청을 Backend로 전달한다. 외부에 공개하는 Port는 80·443으로 제한한다.
-
-선잘알은 로그인 Token과 이메일·친구 관계·비선호 정보·선물 이력을 다룬다. 사용자 수가 적더라도 전송 중 정보가 노출되거나 변경되면 서비스의 신뢰가 훼손되므로 HTTPS를 적용한다. Nginx가 HTTPS를 처리하고, Let's Encrypt 인증서는 필요할 때 Certbot 컨테이너를 실행하여 발급·갱신한다.
-
-상품 이미지 파일은 S3에 저장하고 MySQL에는 상품과 이미지를 연결하는 Object Key만 저장한다. MySQL의 운영 데이터는 EBS 위의 Docker Volume에 저장하며, EC2·EBS 장애나 잘못된 데이터 변경에도 복구할 수 있도록 매일 Database Dump를 생성해 별도의 비공개 S3 Bucket에 보관한다.
-
-이 구조는 무중단 운영과 자동 확장을 제공하지 않는다. 현재 단계에서는 그 한계를 수용하고, **V1의 핵심 흐름을 빠르게 공개하여 실제 사용자에게 검증받는 것**을 우선한다.
+> **선잘알 V1은 AWS 단일 Public Subnet의 EC2 1대에서 Nginx·Backend·MySQL을 Docker Compose로 실행한다.**  
+> 빠른 출시와 운영 단순성을 우선하되, HTTPS와 별도 백업으로 사용자 정보와 운영 데이터를 보호한다.
 
 ### 최종 구성
 
-| 영역 | 선택 | 해결하려는 문제 |
+| 구분 | 선택 | 역할 |
 |---|---|---|
-| Cloud | AWS | 담당자의 기존 경험과 Credit을 활용해 출시 준비 시간을 줄인다. |
-| Network | 단일 AZ·단일 Public Subnet | 현재 규모에서 불필요한 Network 비용과 구성을 줄인다. |
-| Domain | `peter-ktb4.cloud` | 사용자가 기억하고 다시 접속할 수 있는 고정 주소를 제공한다. |
-| 진입점 | Route 53 → Elastic IP → Nginx | 화면과 API의 외부 진입점을 하나로 통일한다. |
-| Compute | EC2 1대 | 현재 예상 요청량을 단순한 구조로 처리한다. |
-| Frontend | Nginx에서 정적 파일 제공 | 별도 Frontend Hosting 구성을 추가하지 않는다. |
-| HTTPS | Nginx + Let's Encrypt + Certbot | 사용자 정보와 인증 Token의 전송 구간을 보호한다. |
-| Application | Backend 컨테이너 | 핵심 비즈니스 기능을 실행한다. |
-| Database | MySQL 컨테이너 | 회원·친구·선물 등 관계형 데이터를 저장한다. |
-| 운영 데이터 | EBS 기반 Docker Volume | 컨테이너 재생성과 데이터 수명을 분리한다. |
-| 상품 이미지 | S3 상품 이미지 Bucket | 이미지 파일을 Database·EC2와 분리한다. |
-| Database 백업 | 별도의 비공개 S3 Backup Bucket | EC2·EBS와 다른 위치에 복구 수단을 보관한다. |
-| Container Image 저장소 | Docker Hub Public Repository | EC2의 Image Pull 인증을 제거하고 팀이 익숙한 방식으로 빠르게 배포한다. |
-| AWS 사람 접근 | Root 계정 1개 | V1에서는 Cloud 담당자 1명만 AWS를 운영한다. |
-| AWS 서버 접근 | EC2 Instance Role | Root 인증정보를 서버에 저장하지 않고 S3에 접근한다. |
-| 배포 | GitHub Actions + Docker Compose | 반복 배포와 롤백 절차를 일정하게 유지한다. |
+| 사용자 진입 | `peter-ktb4.cloud` → Route 53 → Elastic IP → Nginx | 화면과 API의 외부 진입점을 하나로 통일한다. |
+| 서버 실행 | EC2 1대 + Docker Compose | Nginx, Backend, MySQL을 단일 서버에서 실행한다. |
+| 요청 처리 | Nginx | Frontend 정적 파일을 제공하고, `/api` 요청을 Backend로 전달한다. |
+| 외부 공개 | 80, 443 Port만 공개 | Backend와 MySQL의 직접 접근을 차단한다. |
+| 통신 보호 | Nginx + Let's Encrypt + Certbot | 로그인 Token과 사용자 정보가 HTTPS로 전송되도록 한다. |
+| 운영 데이터 | MySQL + EBS 기반 Docker Volume | 컨테이너를 다시 생성해도 운영 데이터를 유지한다. |
+| 상품 이미지 | S3 상품 이미지 Bucket | 이미지 파일을 EC2·Database와 분리해 저장한다. |
+| Database 백업 | 비공개 S3 Backup Bucket | EC2·EBS 장애와 잘못된 데이터 변경에 대비한다. |
+| 배포 | GitHub Actions + Docker Compose | 반복 배포와 수동 롤백 절차를 일관되게 유지한다. |
+
+### 데이터 보호와 복구
+
+- MySQL에는 회원, 친구 관계, 비선호 정보, 선물 이력을 저장한다.
+- 상품 이미지는 S3에 저장하고, MySQL에는 해당 이미지의 Object Key만 저장한다.
+- MySQL 데이터는 매일 Database Dump로 생성하여 별도의 비공개 S3 Bucket에 보관한다.
+- 컨테이너 장애 시에는 Docker Volume의 데이터를 사용해 다시 실행한다.
+- EC2·EBS 장애 또는 잘못된 데이터 변경 시에는 S3의 Database Backup으로 복구한다.
+
+### V1에서 수용하는 한계
+
+이 구조는 무중단 배포와 자동 확장을 제공하지 않는다. V1에서는 해당 한계를 수용하고, **핵심 사용자 흐름을 빠르게 공개해 실제 사용자에게 검증받는 것**을 우선한다.
 
 ---
 
@@ -110,41 +108,7 @@ V1의 DAU를 약 35명, 사용자 1명이 하루에 발생시키는 Backend 요�
 
 ## 3. 전체 아키텍처
 
-```mermaid
-flowchart TD
-    U["사용자 브라우저"]
-    DNS["Route 53<br/>peter-ktb4.cloud"]
-    EIP["Elastic IP"]
-
-    subgraph VPC["AWS VPC"]
-        subgraph PUB["Public Subnet · Single AZ"]
-            subgraph EC2["EC2 · Docker Compose"]
-                NG["Nginx<br/>Frontend · HTTPS · Reverse Proxy"]
-                API["Backend"]
-                DB["MySQL"]
-                CERT["Certbot<br/>필요할 때 실행"]
-            end
-            EBS["Root EBS<br/>Docker Volume"]
-        end
-    end
-
-    IMG["S3<br/>상품 이미지"]
-    BK["S3<br/>Database Backup"]
-
-    U --> DNS
-    DNS --> EIP
-    EIP --> NG
-    NG -->|"Frontend 정적 파일"| U
-    NG -->|"/api"| API
-    API --> DB
-    DB --> EBS
-    DB -->|"이미지 Object Key"| API
-    API -->|"이미지 주소"| U
-    U -->|"HTTPS 이미지 조회"| IMG
-    API -->|"이미지 등록 · 삭제"| IMG
-    DB -. "매일 백업 파일 생성" .-> BK
-    CERT -. "인증서 발급 · 갱신" .-> NG
-```
+<img width="1136" height="564" alt="image" src="https://github.com/user-attachments/assets/27dfc472-b5eb-48ba-9644-ae55af90a19c" />
 
 ### 사용자가 서비스를 이용하는 경로
 
