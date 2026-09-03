@@ -379,7 +379,7 @@
 | 발신자 ID | `sender_id` | BIGINT | N | 없음 | FK → `users.id` |
 | 수신자 ID | `recipient_id` | BIGINT | N | 없음 | FK → `users.id` |
 | 상품 ID | `product_id` | BIGINT | N | 없음 | FK → `products.id` |
-| 선물 수량 | `quantity` | INTEGER | N | `1` |  |
+| 선물 수량 | `quantity` | INTEGER | N |  |  |
 | 완료 당시 단가 | `product_price_snapshot` | NUMERIC(12,0) | N | 없음 |  |
 | 완료 당시 상품명 | `product_name_snapshot` | VARCHAR(255) | N | 없음 |  |
 | 선물 상태 | `status` | VARCHAR(20) | N | `'PROCESSING'` |  |
