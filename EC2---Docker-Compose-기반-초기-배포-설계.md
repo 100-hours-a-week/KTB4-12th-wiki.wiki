@@ -286,88 +286,7 @@ Frontend 빌드 결과물은 Nginx 이미지에 포함한다. 상품 이미지�
 
 ### 6.3 Compose 파일
 
-```yaml
-services:
-  nginx:
-    image: ${FRONTEND_IMAGE}
-    container_name: seonjalal-nginx
-    restart: unless-stopped
-    ports:
-      - "80:80"
-      - "443:443"
-    volumes:
-      - ./nginx/conf.d:/etc/nginx/conf.d:ro
-      - ./certbot/conf:/etc/letsencrypt:ro
-      - ./certbot/www:/var/www/certbot:ro
-    depends_on:
-      backend:
-        condition: service_healthy
-    networks:
-      - service-network
-
-  backend:
-    image: ${BACKEND_IMAGE}
-    container_name: seonjalal-backend
-    restart: unless-stopped
-    env_file:
-      - .env
-    expose:
-      - "${BACKEND_PORT}"
-    depends_on:
-      database:
-        condition: service_healthy
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:${BACKEND_PORT}/actuator/health"]
-      interval: 30s
-      timeout: 5s
-      retries: 5
-    networks:
-      - service-network
-
-  database:
-    image: mysql:8.4
-    container_name: seonjalal-database
-    restart: unless-stopped
-    environment:
-      MYSQL_DATABASE: ${DB_NAME}
-      MYSQL_USER: ${DB_USER}
-      MYSQL_PASSWORD: ${DB_PASSWORD}
-      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
-    volumes:
-      - db-data:/var/lib/mysql
-    healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p${DB_ROOT_PASSWORD}"]
-      interval: 10s
-      timeout: 5s
-      retries: 10
-    networks:
-      - service-network
-
-  certbot:
-    image: ${CERTBOT_IMAGE}
-    volumes:
-      - ./certbot/conf:/etc/letsencrypt
-      - ./certbot/www:/var/www/certbot
-
-networks:
-  service-network:
-    driver: bridge
-
-volumes:
-  db-data:
-```
-
-코드 안에는 설정을 읽는 데 필요한 내용만 남기고, 선택 이유는 다음 표에서 설명한다.
-
-| 설정 | 서비스 운영에서의 의미 |
-|---|---|
-| Nginx의 `80:80`, `443:443` | 사용자 요청이 들어오는 Port만 공개한다. |
-| Backend의 `expose` | Backend에 직접 접근하지 못하게 하고 Nginx를 통해서만 호출한다. |
-| `service-network` | 외부에 Port를 공개하지 않고 컨테이너끼리 통신한다. |
-| `db-data` | MySQL 컨테이너를 재생성해도 데이터를 이어서 사용한다. |
-| 인증서 경로의 `:ro` | Nginx가 인증서를 읽기만 하고 변경하지 못하게 한다. |
-| `healthcheck` | 배포 후 서비스가 실제 요청을 받을 준비가 됐는지 확인한다. |
-| `restart: unless-stopped` | 관리자가 중지하지 않은 비정상 종료에서 자동으로 재시작한다. |
+> 자료 조사 진행중..
 
 ---
 
@@ -394,25 +313,9 @@ volumes:
 
 인증서가 없는 상태에서 Nginx가 HTTPS 인증서를 참조하면 실행에 실패할 수 있다. 최초 1회는 HTTP 설정으로 Nginx를 실행한 뒤 Certbot으로 인증서를 발급하고 HTTPS 설정을 적용한다.
 
-```bash
-docker compose run --rm certbot certonly \
-  --webroot \
-  --webroot-path /var/www/certbot \
-  --email <관리자 이메일> \
-  --agree-tos \
-  --no-eff-email \
-  -d peter-ktb4.cloud
-
-docker compose exec nginx nginx -t
-docker compose exec nginx nginx -s reload
-```
-
 Certbot은 상시 실행하지 않는다. 일정한 주기로 갱신 여부를 확인하고, 인증서가 갱신된 경우 Nginx를 Reload한다.
 
-```bash
-docker compose run --rm certbot renew
-docker compose exec nginx nginx -s reload
-```
+> 여전히 조사 진행중..
 
 ### 7.3 반복 배포
 
@@ -427,28 +330,7 @@ docker compose exec nginx nginx -s reload
 → Health Check
 → 핵심 사용자 흐름 확인
 ```
-
-EC2에서는 다음 순서로 배포한다.
-
-```bash
-docker compose config
-docker compose pull
-docker compose up -d
-docker compose ps
-docker compose logs --tail=100 backend
-```
-
-### 7.4 배포 완료 기준
-
-- `peter-ktb4.cloud`에서 Frontend 화면이 열린다.
-- HTTP 접속이 HTTPS로 전환된다.
-- 회원가입과 로그인이 정상적으로 완료된다.
-- 친구 검색과 추가가 정상적으로 동작한다.
-- 비선호 카테고리가 상품 탐색 결과에 반영된다.
-- 상품 이미지가 S3에서 정상적으로 표시된다.
-- 선물하기 이후 선물 이력이 생성된다.
-- 컨테이너 재시작 후에도 MySQL 데이터가 유지된다.
-- Database Backup 파일이 S3에 생성되고 복원된다.
+> 자료 조사 진행 중..
 
 ---
 
@@ -569,22 +451,6 @@ MAJOR.MINOR.PATCH
 
 이 정책은 API 호환성만을 기준으로 하는 엄격한 Semantic Versioning보다 팀의 제품 출시 단계를 우선한 규칙이다. 팀원이 같은 기준으로 버전을 올릴 수 있도록 이 차이를 명시한다.
 
-### 9.3 Git Commit 추적
-
-버전만으로는 어떤 Source Code로 이미지를 만들었는지 정확히 찾기 어렵다. 따라서 제품 버전과 Git Commit Hash를 함께 기록한다.
-
-```text
-seonjalal-frontend:1.1.0
-seonjalal-frontend:git-a1b2c3d
-
-seonjalal-backend:1.1.0
-seonjalal-backend:git-e4f5g6h
-```
-
-같은 이미지에 제품 버전과 Commit Tag를 함께 부여하고, 이미 발행한 Tag는 덮어쓰지 않는다. `latest`는 운영 배포 기준으로 사용하지 않는다.
-
-이 기록을 통해 배포 장애가 발생했을 때 문제가 생긴 코드와 직전 정상 이미지를 빠르게 찾을 수 있다.
-
 ---
 
 ## 10. Secret과 환경변수 관리
@@ -630,66 +496,3 @@ Public Repository를 사용한다는 것은 Secret을 공개한다는 뜻이 아
 - Docker Hub Token은 GitHub Actions가 Image를 Push하는 데만 사용한다.
 - AWS Access Key를 Image나 `.env`에 넣지 않고 EC2 Instance Role을 사용한다.
 - Frontend 빌드 결과는 사용자 Browser에 전달되므로 Frontend 환경변수에는 Secret을 넣지 않는다.
-
----
-
-## 11. 운영과 롤백
-
-### 11.1 최소 확인 항목
-
-V1에서는 많은 지표를 수집하는 것보다, 사용자 불편과 데이터 소실로 이어질 수 있는 상태를 먼저 확인한다.
-
-| 확인 항목 | 서비스에서 확인하려는 문제 |
-|---|---|
-| Frontend 접속과 HTTPS | 사용자가 안전하게 화면에 진입할 수 있는가 |
-| Backend Health Check | 핵심 기능이 요청을 받을 수 있는가 |
-| Nginx 4xx·5xx | 사용자 요청이 반복적으로 실패하고 있는가 |
-| EC2 CPU·Memory | 단일 인스턴스의 자원이 부족한가 |
-| EBS 사용률 | 저장 공간 부족으로 DB가 중단될 위험이 있는가 |
-| Container 상태 | 비정상 종료와 반복 재시작이 발생하는가 |
-| 인증서 만료일 | HTTPS 자동 갱신이 실패했는가 |
-| S3 상품 이미지 | 사용자가 상품 이미지를 정상적으로 볼 수 있는가 |
-| Database Backup | 복구 가능한 최신 백업이 존재하는가 |
-
-CloudWatch에는 이 판단에 필요한 최소 지표만 수집한다. 실제 장애 대응에 사용하지 않는 로그를 장기간 보관하지 않는다.
-
-### 11.2 배포 실패 시 롤백
-
-1. Health Check와 핵심 사용자 흐름에서 문제가 발생한 대상을 확인한다.
-2. Frontend 또는 Backend Image Tag를 직전 정상 버전으로 변경한다.
-3. Docker Compose로 이전 이미지를 실행한다.
-4. HTTPS·로그인·상품 탐색·선물 이력을 다시 확인한다.
-
-```bash
-docker compose pull
-docker compose up -d
-docker compose ps
-```
-
-Database Schema가 변경된 배포는 Image만 되돌려도 복구되지 않을 수 있다. 되돌리기 어려운 Migration 전에는 Database Dump를 생성하고, 기존 버전과 호환되는 순서로 변경한다.
-
-### 11.3 배포 중단에 대한 결정
-
-V1은 Frontend와 Backend를 각각 하나의 컨테이너로 실행하므로 재배포 중 짧은 서비스 중단이 발생할 수 있다.
-
-현재는 사용자가 거의 없고 24시간 무중단 운영을 약속하지 않는다. 따라서 Blue-Green이나 Canary 환경을 추가하는 대신, 배포 전 검증과 직전 이미지로의 수동 롤백을 준비한다.
-
----
-
-## 12. 선택 이유와 수용한 한계
-
-| 서비스 관점의 결정 | 현재 선택 | 수용한 한계 |
-|---|---|---|
-| 빠르게 외부에 공개한다. | 단일 Public Subnet과 EC2 1대 | EC2 장애 시 전체 서비스가 중단된다. |
-| 한 명이 운영할 수 있게 한다. | Docker Compose로 실행 방식을 통일 | 독립적인 확장과 장애 격리에 한계가 있다. |
-| 사용자 요청을 단순하게 관리한다. | Nginx가 Frontend와 API의 단일 진입점 담당 | Nginx 장애 시 화면과 API에 모두 접근할 수 없다. |
-| 사용자 정보를 전송 중 보호한다. | Let's Encrypt 기반 HTTPS 적용 | 인증서 갱신 상태를 직접 관리해야 한다. |
-| 상품 이미지를 서비스 배포와 분리한다. | 이미지 파일은 S3, Object Key는 MySQL에 저장 | S3 객체와 MySQL 정보의 정합성을 관리해야 한다. |
-| 컨테이너 장애 후 데이터를 유지한다. | EBS 기반 Docker Volume 사용 | EBS 장애와 잘못된 데이터 변경은 막지 못한다. |
-| 인스턴스 장애 후 데이터를 복구한다. | MySQL Dump를 별도의 S3에 보관 | 마지막 백업 이후의 데이터는 복구하지 못할 수 있다. |
-| 익숙한 방식으로 배포 준비 시간을 줄인다. | Docker Hub Public Repository 사용 | 배포 Image와 내부 구조를 외부에서 다운로드해 확인할 수 있다. |
-| 현재 운영 인력에 맞게 AWS 접근 구조를 단순화한다. | Cloud 담당자가 Root 계정으로 직접 관리 | 권한 제한이 불가능하여 오조작·탈취 시 AWS 계정 전체에 피해가 발생할 수 있다. |
-| 출시를 늦추지 않는다. | CloudFront·ALB·RDS·Auto Scaling 제외 | 높은 가용성과 자동 확장을 제공하지 않는다. |
-| 문제가 생기면 빠르게 정상 버전으로 돌아간다. | 버전 Tag와 Commit Hash 기반 수동 롤백 | 장애 탐지와 복구가 자동화되지 않는다. |
-
-이 설계는 장애가 발생하지 않는 구조가 아니다. 현재 서비스가 감당해야 할 위험과 아직 해결하지 않아도 되는 문제를 구분하고, **구조를 단순하게 유지하면서 사용자 정보 보호와 데이터 복구 수단을 확보한 V1 배포 구조**이다.
