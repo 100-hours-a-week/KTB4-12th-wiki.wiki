@@ -110,7 +110,7 @@ V1의 DAU를 약 35명, 사용자 1명이 하루에 발생시키는 Backend 요�
 
 ## 3. 전체 아키텍처
 
-<img width="1105" height="645" alt="image" src="https://github.com/user-attachments/assets/220bea03-d10e-4e86-972f-9185627364f6" />
+<img width="1094" height="571" alt="image" src="https://github.com/user-attachments/assets/292ad979-7d10-466f-a0c6-ef83b6f7e826" />
 
 ### 사용자가 서비스를 이용하는 경로
 
