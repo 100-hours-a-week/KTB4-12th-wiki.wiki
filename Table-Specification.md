@@ -1,6 +1,6 @@
 # 1. ERD 다이어그램
 
-<img width="auto" height="auto" alt="KTB12_FinalProject" src="https://github.com/user-attachments/assets/7ce86e0b-9bc0-46fa-946c-10e6aa238d6a" />
+<img width="auto" height="auto" alt="KTB12_ERD" src="https://github.com/user-attachments/assets/3e1c3c34-904f-46e6-bef2-7ddc0518a347" />
 
 ---
 
