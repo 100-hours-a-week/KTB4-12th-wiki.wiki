@@ -6,7 +6,7 @@
   - [[설계 0단계: 백엔드 프로젝트 요구사항|Backend Requirements]]
   - [설계 1단계: ERDCloud](https://www.erdcloud.com/d/GrLFXuD56AZcJ6FmC)
   - [[설계 1단계: 테이블 정의서|Table Specification]]
-  - [[설계 2단계: REST API 시트]]
+  - [설계 2단계: REST API 시트](https://docs.google.com/spreadsheets/d/1XOZnXAud8XNKR1QaoxsG7l7bxTVFgEqa4VTBkC3sKCs/edit?usp=sharing)
   - [[설계 2단계: API 명세서]]
   - [[설계 3단계: 기술 검토 및 스택 선정]]
   - [[설계 4단계: 프로젝트 도메인 테크스펙]]
