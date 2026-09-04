@@ -1,7 +1,6 @@
 # 선물 (/gifts)
 
 > Base URL: `/gifts`
-
 수신자와 상품이 확정된 이후의 사전 검증, 선물 완료, 보낸·받은 선물 이력 조회를 담당한다. 실제 결제·배송은 현재 범위에 포함하지 않는다.
 
 ---
@@ -618,7 +617,7 @@ Request Body는 사용하지 않는다.
 | Status | Error Code | 의미 |
 | --- | --- | --- |
 | `200` | 없음 | 빈 목록을 포함한 조회 성공 |
-| 400 | INVALID_REQUEST | ~~커서 또는 페이지 크기 검증 실패~~ 커서 검증 실패 |
+| 400 | INVALID_REQUEST | 커서 검증 실패 |
 | `401` | `UNAUTHORIZED` | 인증 실패 |
 | `500` | `INTERNAL_SERVER_ERROR` | 서버 내부 오류 |
 
@@ -817,7 +816,7 @@ Request Body는 사용하지 않는다.
 | Status | Error Code | 의미 |
 | --- | --- | --- |
 | `200` | 없음 | 상세 조회 성공 |
-| `400` | ~~INVALID_GIFT_ID~~ INVALID_REQUEST | 경로 변수 검증 실패 |
+| `400` | INVALID_REQUEST | 경로 변수 검증 실패 |
 | `401` | `UNAUTHORIZED` | 인증 실패 |
 | `404` | `GIFT_NOT_FOUND` | 접근 가능한 선물을 찾지 못함 |
 | `500` | `INTERNAL_SERVER_ERROR` | 서버 내부 오류 |
@@ -1058,13 +1057,13 @@ Request Body는 사용하지 않는다.
 | Status | Error Code | 의미 |
 | --- | --- | --- |
 | `200` | 없음 | 빈 목록을 포함한 조회 성공 |
-| `400` | `INVALID_REQUEST` | ~~커서 또는 페이지 크기 검증 실패~~ 커서 검증 실패 |
+| `400` | `INVALID_REQUEST` | 커서 검증 실패 |
 | `401` | `UNAUTHORIZED` | 인증 실패 |
 | `500` | `INTERNAL_SERVER_ERROR` | 서버 내부 오류 |
 
 
 ### `400 Bad Request`
-~~보낸 선물 목록 조회와 같은 커서·페이지 크기 검증 규칙을 적용한다.~~ 커서만 검증하며, 조회 크기는 서버에서 20건으로 고정한다. 마지막 페이지는 nextCursor: null, hasNext: false를 반환한다.
+커서만 검증하며, 조회 크기는 서버에서 20건으로 고정한다. 마지막 페이지는 nextCursor: null, hasNext: false를 반환한다.
 
 ### 401 Unauthorized
 ```json
@@ -1237,7 +1236,7 @@ Request Body는 사용하지 않는다.
 | Status | Error Code | 의미 |
 | --- | --- | --- |
 | `200` | 없음 | 상세 조회 성공 |
-| `400` | ~~INVALID_GIFT_ID~~ INVALID_REQUEST | 경로 변수 검증 실패 |
+| `400` | INVALID_REQUEST | 경로 변수 검증 실패 |
 | `401` | `UNAUTHORIZED` | 인증 실패 |
 | `404` | `GIFT_NOT_FOUND` | 접근 가능한 선물을 찾지 못함 |
 | `500` | `INTERNAL_SERVER_ERROR` | 서버 내부 오류 |
