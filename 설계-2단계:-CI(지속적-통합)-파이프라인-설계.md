@@ -64,7 +64,7 @@ CI의 완료 기준은 EC2 배포가 아니다. **검증을 통과한 Docker Ima
 - Format 통일과 새로운 정적 분석 도구 도입보다 핵심 기능 Test와 배포 가능성 검증을 우선한다.
 - 운영환경 배포와 배포 후 Health Check·Rollback은 이후 CD 설계에서 다룬다.
 
-> **정리하면:** 팀 전체에는 같은 Branch·Merge 정책을 적용하지만, 실제 CI Workflow는 Frontend·Backend·AI Repository가 각각 소유한다.
+> 팀 전체에는 같은 Branch·Merge 정책을 적용하지만, 실제 CI Workflow는 Frontend·Backend·AI Repository가 각각 소유한다.
 
 ---
 
@@ -95,7 +95,7 @@ CI의 완료 기준은 EC2 배포가 아니다. **검증을 통과한 Docker Ima
 | Registry | Docker Hub Public Repository | EC2 Pull 인증은 추가하지 않고 Push Token만 관리한다. |
 | 서비스 특성 | 사용자·친구·비선호·상품·선물 이력이 연결됨 | 단순 Compile보다 데이터 관계와 핵심 흐름 Test를 우선한다. |
 
-> **정리하면:** CI의 범위를 무조건 넓히기보다, 각 Repository가 책임지는 기능과 배포 결과물을 반복해서 검증할 수 있는 수준으로 구성한다.
+> CI의 범위를 무조건 넓히기보다, 각 Repository가 책임지는 기능과 배포 결과물을 반복해서 검증할 수 있는 수준으로 구성한다.
 
 ---
 
@@ -142,7 +142,7 @@ Container 통합 Test
 
 Certbot은 인증서 발급·갱신 시 실행하는 일회성 Container이므로 일반 CI의 Container 통합 Test에서는 제외한다.
 
-> **정리하면:** 로컬 성공 여부를 신뢰하는 대신 공통 CI 환경에서 각 Repository를 검증하고, Repository 간 연결 문제는 Compose 검증으로 분리한다.
+> 로컬 성공 여부를 신뢰하는 대신 공통 CI 환경에서 각 Repository를 검증하고, Repository 간 연결 문제는 Compose 검증으로 분리한다.
 
 ---
 
@@ -184,7 +184,7 @@ GitHub Actions가 모든 도구보다 기능적으로 우수해서 선택한 것
 - npm·Gradle·Docker Layer Cache로 의존성 다운로드와 Build 시간을 줄인다.
 - Actions 사용량과 비용 알림을 확인한다.
 
-> **정리하면:** GitHub Actions는 가장 많은 기능을 제공해서가 아니라, 현재 GitHub 중심 협업 방식에서 추가 서버와 학습 부담 없이 Repository별 CI를 빠르게 구성할 수 있어 선택한다.
+> GitHub Actions는 가장 많은 기능을 제공해서가 아니라, 현재 GitHub 중심 협업 방식에서 추가 서버와 학습 부담 없이 Repository별 CI를 빠르게 구성할 수 있어 선택한다.
 
 ---
 
@@ -229,7 +229,7 @@ CI를 Main Merge 이후에만 실행하면 문제가 있는 코드가 이미 Mai
 - 실패한 Check를 관리자 권한으로 우회하지 않는다.
 - 긴급 수정도 별도의 `hotfix/*` Branch와 Pull Request를 사용한다.
 
-> **정리하면:** 모든 Repository는 같은 Trigger 정책을 따르지만, Trigger가 실행하는 Test와 Build 명령은 각 Repository의 기술 스택에 맞게 다르게 정의한다.
+> 모든 Repository는 같은 Trigger 정책을 따르지만, Trigger가 실행하는 Test와 Build 명령은 각 Repository의 기술 스택에 맞게 다르게 정의한다.
 
 ---
 
@@ -367,7 +367,7 @@ MySQL은 Version을 고정한 공식 Image를 사용한다. Certbot은 Domain과
 
 Pull Request에서는 검증용 Image를 Docker Hub에 Push하지 않는다. Main에 확정된 Commit만 Repository별 Version Image로 다시 만들고, Docker Build Cache를 사용하여 중복 Build 시간을 줄인다.
 
-> **정리하면:** 공통으로 가져가는 것은 Branch와 품질 Gate의 원칙이며, Gate를 통과하기 위해 실행하는 검증과 발행하는 Image는 Frontend·Backend·AI Repository마다 다르다.
+> 공통으로 가져가는 것은 Branch와 품질 Gate의 원칙이며, Gate를 통과하기 위해 실행하는 검증과 발행하는 Image는 Frontend·Backend·AI Repository마다 다르다.
 
 ---
 
@@ -483,7 +483,7 @@ flowchart LR
 
 기능 개발자는 기능 Test를 작성하고, 클라우드 담당자는 해당 Test가 CI에서 빠지지 않고 실행되도록 한다.
 
-> **정리하면:** 각 Repository는 자신이 만든 코드와 Image의 실행 가능성까지 검증하고, 여러 Image의 연결은 인프라 Compose 검증에서 확인한다. Test Code가 부족하다면 현재 자동화할 수 있는 최소 검증부터 Gate로 사용한다.
+> 각 Repository는 자신이 만든 코드와 Image의 실행 가능성까지 검증하고, 여러 Image의 연결은 인프라 Compose 검증에서 확인한다. Test Code가 부족하다면 현재 자동화할 수 있는 최소 검증부터 Gate로 사용한다.
 
 ---
 
@@ -574,7 +574,7 @@ Main Merge
 - 초기에는 월 1회 수동으로 확인하고, Image가 실제로 누적되면 정리 자동화를 검토한다.
 - Image 삭제는 Build·Push Workflow와 분리한다.
 
-> **정리하면:** 각 Repository는 자신의 Version Image만 발행하며, `latest`와 SHA Docker Tag는 사용하지 않는다. 제품 Version과 동일한 Git Tag로 Source Commit을 추적하고 직전 정상 Version을 Rollback 대상으로 보관한다.
+> 각 Repository는 자신의 Version Image만 발행하며, `latest`와 SHA Docker Tag는 사용하지 않는다. 제품 Version과 동일한 Git Tag로 Source Commit을 추적하고 직전 정상 Version을 Rollback 대상으로 보관한다.
 
 ---
 
@@ -707,7 +707,7 @@ Docker Hub Push 실패
 - Workflow 기본 권한은 Source Code 읽기를 기준으로 하고, Main의 Git Tag 기록 Job에만 Repository Contents 쓰기 권한을 부여한다.
 - 외부 Action은 필요한 것만 사용하고 Version을 명시한다.
 
-> **정리하면:** Pull Request 검증에는 배포 권한을 제공하지 않고, Docker Hub Push와 Git Tag 기록 권한은 Main Workflow의 필요한 Job에만 제한한다.
+> Pull Request 검증에는 배포 권한을 제공하지 않고, Docker Hub Push와 Git Tag 기록 권한은 Main Workflow의 필요한 Job에만 제한한다.
 
 ---
 
@@ -731,7 +731,7 @@ Docker Hub Push 실패
 
 이 설계는 모든 오류를 자동으로 발견하는 Pipeline이 아니다. 현재 선잘알이 감당하기 어려운 실패를 먼저 구분하고, **핵심 기능과 배포 결과물을 검증한 코드만 Main과 Docker Hub로 진행시키기 위한 V1 품질 Gate**이다.
 
-> **정리하면:** 선잘알 V1은 모든 검사를 한 번에 도입하지 않고, Repository별 실패를 Merge 전에 차단하고 검증된 Image 조합만 배포할 수 있는 최소한의 CI부터 운영한다.
+> 선잘알 V1은 모든 검사를 한 번에 도입하지 않고, Repository별 실패를 Merge 전에 차단하고 검증된 Image 조합만 배포할 수 있는 최소한의 CI부터 운영한다.
 
 ---
 
