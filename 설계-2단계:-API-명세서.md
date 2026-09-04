@@ -21,19 +21,14 @@
 | 선물 | `/gifts` | 선물 검증, 생성, 내역 조회 | [[선물 API]] |
 | 리뷰 | `/reviews` | 받은 선물 리뷰 관리 | [[리뷰 API]] |
 | 알림 | `/notifications` | 알림 목록, 개수, 읽음 처리 | [[알림 API]] |
-| AI 추천 | `/recommendations` | 조건 기반 상품 추천 | [[AI 추천 API]] |
 
 ## 원본·참고 문서
 
-초기 설계와 회의 기록은 아래 Notion 문서에서 확인할 수 있습니다.
-
-- [공통 API 응답 규칙 원본]()
-- [API 명세 양식 원본]()
-- [회원·인증 원본]()
-- [친구 원본]()
-- [상품·카테고리 원본]()
-- [회원 원본]()
-- [취향·비선호 원본]()
-- [선물 원본]()
-- [리뷰 원본]()
-- [알림 원본]()
+- [공통 API 응답 규칙 원본](https://app.notion.com/p/API-3cf4c7f9a74980cc8d76cee02a4d4f1c?source=copy_link)
+- [회원·인증 원본](https://app.notion.com/p/auth-3d04c7f9a7498087be9ccb01cf7e9887?source=copy_link)
+- [친구 원본](https://app.notion.com/p/friends-3d04c7f9a74980c482d9d9101d694c03?source=copy_link)
+- [상품·카테고리 원본](https://app.notion.com/p/products-3d04c7f9a74980618e55cd01988cac8e?source=copy_link)
+- [취향·비선호 원본](https://app.notion.com/p/preferences-3cf4c7f9a74980beb032f843ed2a53f7?source=copy_link)
+- [선물 원본](https://app.notion.com/p/gifts-3cf4c7f9a74980f6ad09d9af3549f9ee?source=copy_link)
+- [리뷰 원본](https://app.notion.com/p/review-3d04c7f9a7498052a11bfd484b4cbd1d?source=copy_link)
+- [알림 원본](https://app.notion.com/p/notifications-3cf4c7f9a7498048ae78c6033022e82d?source=copy_link)
