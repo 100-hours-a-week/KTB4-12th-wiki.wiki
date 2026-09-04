@@ -1,7 +1,5 @@
 # 취향 & 비선호
 
-## 취향 & 비선호 API
-
 > Base URL: `/preferences`
 
 ## 1. 적용 범위
