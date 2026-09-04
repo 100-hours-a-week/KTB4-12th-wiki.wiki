@@ -49,37 +49,37 @@
 
 ```mermaid
 flowchart TB
-    subgraph ClientLayer [클라이언트 계층 (FE)]
-        Client[웹 / 모바일 클라이언트]
+    subgraph ClientLayer["클라이언트 계층 (FE)"]
+        Client["웹 / 모바일 클라이언트"]
     end
 
-    subgraph BELayer [메인 백엔드 계층 (Main BE) — DB 전체 관리]
-        Gateway[API Gateway / Rate Limiter<br>1분 3회 쿼터 제한]
-        ServingEngine[1차 추천 서빙 엔진<br>Zero-AI 10ms]
-        ProductExport[상품 전체 export API<br>GET /internal/v1/ai/products/export]
-        BE_DB[(Backend 상품 DB<br>users, products, categories,<br>recipient_profile_caches)]
+    subgraph BELayer["메인 백엔드 계층 (Main BE) — DB 전체 관리"]
+        Gateway["API Gateway / Rate Limiter<br/>1분 3회 쿼터 제한"]
+        ServingEngine["1차 추천 서빙 엔진<br/>Zero-AI 10ms"]
+        ProductExport["상품 전체 export API<br/>GET /internal/v1/ai/products/export"]
+        BE_DB[("Backend 상품 DB<br/>users, products, categories,<br/>recipient_profile_caches")]
     end
 
-    subgraph AILayer [AI 계층]
-        AICtrl[AI Router<br>FastAPI]
-        AIAgent[AI Agent<br>Tool Calling ReAct]
-        Gatekeeper[Gatekeeper 가드레일<br>유해/잡담/PII 차단]
-        LLM[Model-Agnostic LLM Engine<br>사유 생성 및 스트리밍]
-        Embedding[Embedding Engine<br>AI 선택 모델]
-        AIChatDB[(AI PostgreSQL<br>conversations, turns,<br>turn_events, turn_jobs)]
-        IndexWorker[상품 색인 Worker]
-        AISearchDB[(AI PostgreSQL + pgvector<br>product_documents, embeddings)]
+    subgraph AILayer["AI 계층"]
+        AICtrl["AI Router<br/>FastAPI"]
+        AIAgent["AI Agent<br/>Tool Calling ReAct"]
+        Gatekeeper["Gatekeeper 가드레일<br/>유해 / 잡담 / PII 차단"]
+        LLM["Model-Agnostic LLM Engine<br/>사유 생성 및 스트리밍"]
+        Embedding["Embedding Engine<br/>AI 선택 모델"]
+        AIChatDB[("AI PostgreSQL<br/>conversations, turns,<br/>turn_events, turn_jobs")]
+        IndexWorker["상품 색인 Worker"]
+        AISearchDB[("AI PostgreSQL + pgvector<br/>product_documents, embeddings")]
     end
 
-    Client -->|HTTP / JWT| Gateway
-    Client -->|SSE 구독| Gateway
+    Client -->|"HTTP / JWT"| Gateway
+    Client -->|"SSE 구독"| Gateway
     Gateway --> ServingEngine
     ServingEngine --> BE_DB
     ProductExport --> BE_DB
 
-    Gateway -->|내부 서비스 토큰<br>PUT /turns/{turn_id}| AICtrl
-    Gateway -->|SSE 중계<br>GET /events| AICtrl
-    Gateway -->|취소 요청<br>PUT /cancellation| AICtrl
+    Gateway -->|"내부 서비스 토큰<br/>PUT /turns/{turn_id}"| AICtrl
+    Gateway -->|"SSE 중계<br/>GET /events"| AICtrl
+    Gateway -->|"취소 요청<br/>PUT /cancellation"| AICtrl
 
     AICtrl --> AIAgent
     AIAgent --> Gatekeeper
@@ -88,11 +88,11 @@ flowchart TB
     AIAgent --> AIChatDB
     AIAgent --> AISearchDB
 
-    IndexWorker -->|필요할 때 전체 상품 요청| ProductExport
+    IndexWorker -->|"필요할 때 전체 상품 요청"| ProductExport
     IndexWorker --> Embedding
     IndexWorker --> AISearchDB
 
-    AICtrl -->|비동기 콜백<br>POST /profile-cache| Gateway
+    AICtrl -->|"비동기 콜백<br/>POST /profile-cache"| Gateway
 ```
 
 ---
