@@ -7,6 +7,8 @@
   - [ERDCloud](https://www.erdcloud.com/d/GrLFXuD56AZcJ6FmC)
   - [[테이블 정의서|Table Specification]]
 - [[AI 위키|AI-Wiki]]
+  - [[설계 1단계: 모델 API 설계|모델 API 설계]]
+  - [[설계 2단계: 모델 추론 성능 최적화|모델 추론 성능 최적화]]
 - [[클라우드 위키|Cloud-Wiki]]
   - [설계 1단계: EC2 + Docker Compose 기반 초기 배포 설계](https://github.com/100-hours-a-week/KTB4-12th-wiki/wiki/EC2-Docker-Compose-%EA%B8%B0%EB%B0%98-%EC%B4%88%EA%B8%B0-%EB%B0%B0%ED%8F%AC-%EC%84%A4%EA%B3%84)
   - [설계 2단계: CI(지속적 통합) 파이프라인 설계]()
