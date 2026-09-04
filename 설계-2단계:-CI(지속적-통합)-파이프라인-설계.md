@@ -1,7 +1,7 @@
 # 선잘알 V1 CI 파이프라인 설계
 
 > 이 문서는 여러 팀원이 개발한 변경 사항 중 검증을 통과한 코드만 Main Branch와 Docker Image로 진행시키기 위한 CI 파이프라인을 설명한다.  
-> 많은 도구와 검사를 추가하는 것보다 **제한된 인력과 비용으로 V1을 빠르게 출시하면서, 핵심 사용자 흐름과 배포 Artifact가 깨지는 변경을 먼저 차단하는 것**을 목적으로 한다.
+> 많은 도구와 검사를 추가하는 것보다 **제한된 인력과 비용으로 V1을 빠르게 출시하면서, 핵심 사용자 흐름과 배포 결과물이 깨지는 변경을 먼저 차단하는 것**을 목적으로 한다.
 
 ## 목차
 
@@ -22,8 +22,8 @@
 
 ## 1. 설계 결론
 
-> **선잘알 V1은 GitHub Actions를 사용하여 기능 Branch에서 Dev, Dev에서 Main으로 변경 사항이 진행되기 전에 Test와 Build를 수행한다.**  
-> 운영 반영 직전에는 Docker Image와 Nginx·Backend·MySQL의 연결까지 확인하고, Main에 반영된 Commit으로 만든 Image만 Docker Hub Public Repository에 저장한다.
+> **선잘알 V1은 Frontend·Backend·AI Repository마다 별도의 GitHub Actions Workflow를 구성한다.**  
+> Branch 전략과 실패 차단 원칙은 공통으로 적용하되, 기술 스택·Test·Build 결과물·실행환경이 다르므로 Repository별 검증 단계를 구분한다. Main에 반영된 Commit으로 만든 각 Image만 Docker Hub Public Repository에 저장하고, 전체 서비스 연결은 인프라의 Docker Compose 검증에서 확인한다.
 
 ### 최종 구성
 
@@ -31,12 +31,15 @@
 |---|---|---|
 | Source Code 관리 | GitHub | Branch, Pull Request, Review를 관리한다. |
 | CI 도구 | GitHub Actions | Test·Build·Image Build를 같은 저장소 흐름에서 실행한다. |
-| Branch | `feature/*` → `dev` → `main` | 개별 개발, 기능 통합, 운영 후보를 구분한다. |
+| Workflow 단위 | Frontend·Backend·AI Repository별 구성 | 각 Application의 기술 스택과 배포 Image에 맞게 검증한다. |
+| Branch | `feature/*` → `dev` → `main` | 개별 기능 개발, 기능 통합·검증, 운영환경에 배포할 코드 관리를 구분한다. |
 | 첫 번째 품질 Gate | `feature/*` → `dev` Pull Request | 변경한 기능의 Test와 Application Build를 확인한다. |
 | 통합 확인 | `dev` Push | 여러 기능이 합쳐진 상태의 Test와 Build를 확인한다. |
-| 운영 전 품질 Gate | `dev` → `main` Pull Request | 전체 Test, Docker Image Build, Compose 통합 Test를 수행한다. |
-| Image 발행 | `main` Push | Main Commit으로 만든 Image만 Docker Hub에 Push한다. |
-| 출시 Version | Git Tag `vMAJOR.MINOR.PATCH` | 검증된 SHA Image에 사람이 이해할 수 있는 제품 Version을 연결한다. |
+| 운영 전 품질 Gate | `dev` → `main` Pull Request | 해당 Repository의 전체 Test, Docker Image Build, Container 실행 Test를 수행한다. |
+| 서비스 통합 확인 | 인프라 Docker Compose | 검증된 각 Repository Image의 Routing과 연결을 확인한다. |
+| Image 발행 | `main` Push | `VERSION` 변경을 확인하고 Main Commit으로 만든 Version Image만 Docker Hub에 Push한다. |
+| 출시 Version | `MAJOR.MINOR.PATCH` | 제품의 출시 단계와 변경 범위를 팀이 같은 기준으로 식별한다. |
+| Source Code 연결 | Git Tag `vMAJOR.MINOR.PATCH` | Image Version과 동일한 Git Tag로 Image를 만든 Commit을 기록한다. |
 | Registry | Docker Hub Public Repository | 별도의 Pull 인증 없이 EC2가 Version이 명시된 Image를 가져온다. |
 | 실패 알림 | GitHub Actions 결과·인프라 담당자 알림 | 실패를 확인하고 원인에 따라 담당자에게 전달한다. |
 
@@ -48,10 +51,10 @@ Source Code
 → Application Build
 → Docker Image Build
 → Container 통합 확인
-→ Version이 식별되는 Docker Image
+→ Version이 명시된 Docker Image
 ```
 
-CI의 완료 기준은 EC2 배포가 아니다. **검증을 통과하고 Source Commit을 식별할 수 있는 Docker Image를 만드는 것**까지를 CI의 책임으로 본다.
+CI의 완료 기준은 EC2 배포가 아니다. **검증을 통과한 Docker Image를 제품 Version으로 발행하고, 같은 이름의 Git Tag로 Image를 만든 Commit을 추적할 수 있게 하는 것**까지를 CI의 책임으로 본다.
 
 ### V1에서 수용하는 한계
 
@@ -60,6 +63,8 @@ CI의 완료 기준은 EC2 배포가 아니다. **검증을 통과하고 Source 
 - 초기에는 모든 화면을 대상으로 하는 브라우저 E2E Test를 필수 Gate로 두지 않는다.
 - Format 통일과 새로운 정적 분석 도구 도입보다 핵심 기능 Test와 배포 가능성 검증을 우선한다.
 - 운영환경 배포와 배포 후 Health Check·Rollback은 이후 CD 설계에서 다룬다.
+
+> **정리하면:** 팀 전체에는 같은 Branch·Merge 정책을 적용하지만, 실제 CI Workflow는 Frontend·Backend·AI Repository가 각각 소유한다.
 
 ---
 
@@ -70,38 +75,41 @@ CI의 완료 기준은 EC2 배포가 아니다. **검증을 통과하고 Source 
 선잘알의 CI는 다음 상태를 유지하는 데 목적이 있다.
 
 1. Test와 Build에 실패한 변경이 Dev와 Main에 반영되지 않아야 한다.
-2. 여러 기능을 통합한 뒤에도 핵심 사용자 흐름이 유지되어야 한다.
-3. 운영에 사용할 Frontend·Backend Image를 Dockerfile로 생성할 수 있어야 한다.
-4. Image를 만든 Source Commit과 제품 Version을 확인할 수 있어야 한다.
-5. 클라우드 담당자 1명이 CI 서버를 별도로 운영하지 않고 Pipeline을 관리할 수 있어야 한다.
+2. 친구 조회, 받는 사람 선택, 비선호 반영, 선물 완료와 이력 저장처럼 서로 연결된 기능이 통합된 뒤에도 정상적으로 동작해야 한다.
+3. 운영에 사용할 Frontend·Backend와 별도 배포 대상인 AI Image를 각 Dockerfile로 생성할 수 있어야 한다.
+4. 장애 분석과 Rollback을 위해 운영 Image가 어떤 Source Commit에서 만들어졌는지 확인할 수 있어야 한다.
 
 ### 2.2 현재 제약조건
 
 | 조건 | 현재 상황 | CI 설계에 반영한 내용 |
 |---|---|---|
-| 출시 단계 | 실제 사용자 검증 전인 V1 | 핵심 기능과 배포 Artifact 검증에 필요한 단계부터 적용한다. |
+| 출시 단계 | 실제 사용자에게 처음 제공하는 V1 | 핵심 기능과 배포 결과물 검증에 필요한 단계부터 적용한다. |
+| 사용자 규모 | 초기 사용자가 많지 않을 것으로 가정 | 복잡한 대규모 운영 자동화보다 배포 속도와 핵심 기능 검증을 우선한다. |
 | 팀 규모 | 6명이 동시에 개발 | Pull Request를 통합 지점으로 사용한다. |
+| Repository 구성 | Frontend·Backend·AI Source Code가 분리됨 | 각 Repository에 독립된 Workflow와 품질 Gate를 둔다. |
 | 운영 인력 | 클라우드 담당자 1명 | 별도 CI 서버가 필요 없는 GitHub-hosted Runner를 사용한다. |
 | 일정 | 빠른 V1 출시가 우선 | 새로운 도구 도입과 복잡한 Test 환경을 최소화한다. |
 | 비용 | 월 30만 원과 Cloud Credit | GitHub Actions 제공량을 우선 사용하고 실행 횟수와 Cache를 관리한다. |
 | 배포 구조 | 단일 EC2·Docker Compose | 운영 전 Docker Image와 Compose 연결을 확인한다. |
-| 배포 Artifact | Frontend·Backend Docker Image | Main Commit과 Image Tag를 연결한다. |
+| 배포 결과물 | Frontend·Backend와 별도 배포 대상인 AI Docker Image | 제품 Version과 Git Tag를 통해 각 Image의 Main Commit을 확인한다. |
 | Registry | Docker Hub Public Repository | EC2 Pull 인증은 추가하지 않고 Push Token만 관리한다. |
 | 서비스 특성 | 사용자·친구·비선호·상품·선물 이력이 연결됨 | 단순 Compile보다 데이터 관계와 핵심 흐름 Test를 우선한다. |
+
+> **정리하면:** CI의 범위를 무조건 넓히기보다, 각 Repository가 책임지는 기능과 배포 결과물을 반복해서 검증할 수 있는 수준으로 구성한다.
 
 ---
 
 ## 3. 선잘알에 CI가 필요한 이유
 
-### 3.1 여러 변경을 합친 결과는 개별 개발환경과 다를 수 있다
+### 3.1 여러 변경을 합친 결과는 개별 로컬 환경과 다를 수 있다
 
-각 기능이 개발자의 환경에서 정상적으로 동작해도 여러 변경을 합친 뒤에는 다음 문제가 발생할 수 있다.
+각 기능이 개발자의 로컬 환경에서 개별적으로 정상 동작해도, 여러 개발자의 변경 사항을 Dev에서 통합하면 의존성·API 규격·데이터 구조의 차이로 다음 문제가 발생할 수 있다.
 
 - Frontend가 기대하는 API와 Backend 응답이 달라진다.
 - Backend의 Entity와 MySQL Table 구조가 일치하지 않는다.
 - 비선호 기능 변경이 상품 탐색 결과에 영향을 준다.
-- 받는 사람 선택과 선물 이력의 사용자 ID가 다르게 전달된다.
-- Application Build는 성공하지만 Dockerfile에서 실행 파일을 찾지 못한다.
+- Frontend와 Backend가 받는 사람을 식별하는 필드나 ID 기준을 다르게 구현하여, 선물 완료 요청이 실패하거나 다른 사용자의 이력으로 연결된다.
+- Application Build 결과물의 이름·생성 경로와 Dockerfile의 `COPY` 경로가 달라 Image Build가 실패한다.
 - Nginx의 `/api` 경로와 Backend Port가 일치하지 않는다.
 
 따라서 개인의 로컬 확인을 통합 성공 기준으로 사용하지 않고, GitHub Actions의 공통 환경에서 같은 절차로 검증한다.
@@ -122,7 +130,7 @@ CI 도구가 이 문제를 스스로 발견하는 것은 아니다. 기능 개�
 
 ### 3.3 CI와 Container 통합의 구분
 
-CI의 Integration은 여러 개발자의 변경을 공유 Branch에 지속적으로 합치는 것을 의미한다. Nginx·Backend·MySQL을 함께 실행하는 것은 CI 안에서 수행하는 Container 통합 Test이다.
+CI의 Integration은 여러 개발자의 변경을 공유 Branch에 지속적으로 합치는 것을 의미한다. 각 Repository의 CI는 자신이 직접 만드는 Application과 Image를 검증하고, Nginx·Backend·MySQL 등 여러 Repository의 결과물을 함께 실행하는 검증은 인프라의 Docker Compose 단계에서 수행한다.
 
 ```text
 코드 통합
@@ -133,6 +141,8 @@ Container 통합 Test
 ```
 
 Certbot은 인증서 발급·갱신 시 실행하는 일회성 Container이므로 일반 CI의 Container 통합 Test에서는 제외한다.
+
+> **정리하면:** 로컬 성공 여부를 신뢰하는 대신 공통 CI 환경에서 각 Repository를 검증하고, Repository 간 연결 문제는 Compose 검증으로 분리한다.
 
 ---
 
@@ -163,7 +173,7 @@ Certbot은 인증서 발급·갱신 시 실행하는 일회성 Container이므�
 | Jenkins | 다양한 Build 환경과 Plugin을 세밀하게 구성할 수 있다. | Controller·Agent·Plugin·Backup·Upgrade를 직접 운영해야 하며 현재 요구보다 관리 부담이 크다. |
 | GitLab CI | GitLab Repository와 Pipeline을 한 플랫폼에서 관리할 수 있다. | Source Code는 GitHub에 있으므로 외부 Repository 연결과 권한 관리가 추가된다. |
 
-**현재 협업 방식과 Docker Image 배포 흐름에 가장 자연스럽게 연결되고, 클라우드 담당자 1명이 추가 서버 없이 관리할 수 있기 때문에 선택한다.**
+GitHub Actions가 모든 도구보다 기능적으로 우수해서 선택한 것은 아니다. **현재 협업 방식과 Docker Image 배포 흐름에 가장 자연스럽게 연결되고, 클라우드 담당자 1명이 추가 서버 없이 관리할 수 있기 때문에 선택한다.**
 
 ### 4.3 비용 관리
 
@@ -173,6 +183,8 @@ Certbot은 인증서 발급·갱신 시 실행하는 일회성 Container이므�
 - 같은 Branch에 새로운 Commit이 Push되면 이전의 불필요한 실행을 취소한다.
 - npm·Gradle·Docker Layer Cache로 의존성 다운로드와 Build 시간을 줄인다.
 - Actions 사용량과 비용 알림을 확인한다.
+
+> **정리하면:** GitHub Actions는 가장 많은 기능을 제공해서가 아니라, 현재 GitHub 중심 협업 방식에서 추가 서버와 학습 부담 없이 Repository별 CI를 빠르게 구성할 수 있어 선택한다.
 
 ---
 
@@ -184,19 +196,18 @@ Certbot은 인증서 발급·갱신 시 실행하는 일회성 Container이므�
 |---|---|---:|
 | `feature/*` | 개별 기능 개발 | 배포하지 않음 |
 | `dev` | 여러 기능을 먼저 통합하고 기능 간 영향을 확인 | 운영에 배포하지 않음 |
-| `main` | 운영에 배포할 수 있는 코드 관리 | 배포 후보 |
+| `main` | CI를 통과하여 운영환경에 배포할 코드 관리 | 배포 대상 |
 
-Dev는 Git 충돌만 해결하는 Branch가 아니다. 사용자·친구·비선호·상품·선물처럼 서로 연결된 기능을 Main에 반영하기 전에 먼저 결합하고 전체 동작을 확인하는 통합 지점으로 사용한다.
+Dev에서는 기능 간 코드 충돌을 해결하고, 사용자·친구·비선호·상품·선물처럼 서로 연결된 기능을 통합한 상태에서 Build와 핵심 기능 동작을 검증한다.
 
 ### 5.2 Trigger 정책
 
 | Trigger | 실행 내용 | Docker Hub Push | 필요한 이유 |
 |---|---|---:|---|
-| `feature/*` → `dev` Pull Request | 기능 Test·Application Build | 하지 않음 | 개별 기능이 Dev에 통합 가능한지 확인한다. |
-| `dev` Push | 합쳐진 코드의 전체 Test·Application Build | 하지 않음 | 여러 기능을 합친 뒤 발생한 문제를 확인한다. |
-| `dev` → `main` Pull Request | 전체 Test·Image Build·Container·Compose 통합 Test | 하지 않음 | 운영 Branch에 반영하기 전 최종 품질 Gate로 사용한다. |
-| `main` Push | 최종 Commit 검증·Image Build·SHA Tag Push | 수행 | Main에 확정된 코드만 배포 Artifact로 발행한다. |
-| `v*.*.*` Tag 생성 | Version 형식과 SHA Image 확인·제품 Version Tag 부여 | 수행 | 검증된 Image와 제품 출시 Version을 연결한다. |
+| `feature/*` → `dev` Pull Request | 해당 Repository의 기능 Test·Application Build | 하지 않음 | 개별 기능이 Dev에 통합 가능한지 확인한다. |
+| `dev` Push | 해당 Repository에서 합쳐진 코드의 Test·Application Build | 하지 않음 | 여러 기능을 합친 뒤 발생한 문제를 확인한다. |
+| `dev` → `main` Pull Request | 해당 Repository의 전체 Test·Image Build·Container 실행 Test | 하지 않음 | 운영 Branch에 반영하기 전 최종 품질 Gate로 사용한다. |
+| `main` Push | 해당 Repository의 `VERSION` 확인·최종 검증·Version Image Build·Push·Git Tag 기록 | 수행 | Main에 확정된 Application Image만 발행하고 Source Commit을 기록한다. |
 
 ### 5.3 Pull Request와 Push의 역할
 
@@ -205,7 +216,7 @@ Pull Request Trigger
 → 이 변경을 다음 Branch에 합쳐도 되는가
 
 Main Push Trigger
-→ Main에 확정된 Commit으로 어떤 Image를 만들었는가
+→ Main에 확정된 Commit으로 Version Image를 발행할 수 있는가
 ```
 
 CI를 Main Merge 이후에만 실행하면 문제가 있는 코드가 이미 Main에 반영된 뒤 실패한다. 따라서 `dev`와 `main` 대상 Pull Request에 Required Status Check를 설정하고, 검증 성공을 Merge 조건으로 사용한다.
@@ -218,75 +229,145 @@ CI를 Main Merge 이후에만 실행하면 문제가 있는 코드가 이미 Mai
 - 실패한 Check를 관리자 권한으로 우회하지 않는다.
 - 긴급 수정도 별도의 `hotfix/*` Branch와 Pull Request를 사용한다.
 
+> **정리하면:** 모든 Repository는 같은 Trigger 정책을 따르지만, Trigger가 실행하는 Test와 Build 명령은 각 Repository의 기술 스택에 맞게 다르게 정의한다.
+
 ---
 
 ## 6. CI Pipeline
 
-### 6.1 전체 흐름
+### 6.1 Repository 공통 흐름
 
 ```mermaid
 flowchart TD
     A["기능 Branch"] --> B["Dev PR: Test·Build"]
     B -->|성공| C["Dev 통합"]
     B -->|실패| X["수정 후 재검증"]
-    C --> D["Main PR: 전체 검증"]
+    C --> D["Main PR: Repository별 전체 검증"]
     D -->|실패| X
     D -->|성공| E["Main Merge"]
-    E --> F["SHA Image Build·Push"]
-    F --> G["Version Tag 연결"]
+    E --> F["Version Image Build·Push"]
+    F --> G["동일 Version Git Tag 기록"]
 ```
 
-### 6.2 품질 Gate
+이 흐름은 모든 Repository에 공통으로 적용한다. 다만 Test·Application Build·Container 실행 단계는 Repository마다 서로 다른 Workflow 파일에 정의한다.
+
+| Repository | Workflow 파일 | 책임 |
+|---|---|---|
+| Frontend | `.github/workflows/ci.yml` | Frontend 검증과 Nginx Image 발행 |
+| Backend | `.github/workflows/ci.yml` | Backend 검증과 Spring Boot Image 발행 |
+| AI | `.github/workflows/ci.yml` | AI 검증과 별도 배포 시 AI Image 발행 |
+
+파일 이름은 같아도 서로 다른 Repository 안에 존재하므로 각 Application이 독립적으로 실행하고 수정할 수 있다. 초기에는 Repository마다 한 파일 안에서 Pull Request 검증 Job과 Main Image 발행 Job을 구분하여 Workflow 파일 수를 늘리지 않는다.
+
+### 6.2 Frontend Repository Pipeline
+
+Frontend는 React·TypeScript Source Code에서 정적 파일을 만들고, 이를 포함한 Nginx Image가 실제로 정적 화면을 제공하는지 확인한다.
+
+```mermaid
+flowchart TD
+    A["Frontend PR"] --> B["npm ci·Type Check"]
+    B --> C["Vite Production Build"]
+    C --> D["Nginx Image Build"]
+    D --> E["정적 파일 응답 확인"]
+    E -->|성공| F["Merge 허용"]
+    B -->|실패| X["Merge 차단"]
+    C -->|실패| X
+    D -->|실패| X
+    E -->|실패| X
+```
+
+```text
+main Merge 이후
+→ VERSION 확인
+→ 동일 검증 재실행
+→ seonjalal-frontend:MAJOR.MINOR.PATCH Push
+→ 동일 Commit에 Git Tag 기록
+```
+
+Frontend Test Code가 없다면 존재하지 않는 Test 단계를 형식적으로 추가하지 않는다. V1에서는 Type Check, Production Build, Nginx Image Build와 정적 파일 응답을 필수 Gate로 사용하고, 핵심 상태 처리 Test가 추가되면 Workflow에 포함한다.
+
+### 6.3 Backend Repository Pipeline
+
+Backend는 Spring Boot의 핵심 규칙과 MySQL 연동을 검증하고, 생성한 JAR가 Docker Container에서 실행되는지 확인한다.
+
+```mermaid
+flowchart TD
+    A["Backend PR"] --> B["Gradle Unit Test"]
+    B --> C["MySQL 통합 Test"]
+    C --> D["JAR·Backend Image Build"]
+    D --> E["Container Health Check"]
+    E -->|성공| F["Merge 허용"]
+    B -->|실패| X["Merge 차단"]
+    C -->|실패| X
+    D -->|실패| X
+    E -->|실패| X
+```
+
+```text
+main Merge 이후
+→ VERSION 확인
+→ 동일 검증 재실행
+→ seonjalal-backend:MAJOR.MINOR.PATCH Push
+→ 동일 Commit에 Git Tag 기록
+```
+
+Backend에서는 인증·권한, 받는 사람 식별, 비선호 반영, 선물 완료, 선물 이력과 Transaction을 우선 검증한다. Test Code가 부족하다면 Application Context, MySQL 연결, Health Check와 핵심 API Smoke Test부터 Gate에 포함한다.
+
+### 6.4 AI Repository Pipeline
+
+AI Application을 별도의 Python API와 Docker Image로 배포한다고 가정한다. 실제 Framework·Model 저장 방식·외부 API 사용 여부가 확정되면 명령과 검증 범위를 조정한다.
+
+```mermaid
+flowchart TD
+    A["AI PR"] --> B["Python 의존성 설치"]
+    B --> C["추천·전처리 Test"]
+    C --> D["AI Image Build"]
+    D --> E["API Health·추론 Smoke Test"]
+    E -->|성공| F["Merge 허용"]
+    B -->|실패| X["Merge 차단"]
+    C -->|실패| X
+    D -->|실패| X
+    E -->|실패| X
+```
+
+```text
+main Merge 이후
+→ VERSION 확인
+→ 동일 검증 재실행
+→ seonjalal-ai:MAJOR.MINOR.PATCH Push
+→ 동일 Commit에 Git Tag 기록
+```
+
+AI Workflow는 추천 입력 변환, 비선호 조건 반영, 잘못된 입력 처리, Model 또는 외부 API 연결 실패를 우선 확인한다. AI가 독립 배포 대상이 아닌 것으로 결정되면 별도 Image 발행 단계를 제거하고 해당 코드를 포함하는 Repository의 Workflow에 검증을 편입한다.
+
+### 6.5 Repository 간 Container 통합
+
+각 Application Repository는 자신의 Image까지 책임진다. 서로 다른 Repository에서 발행한 Image를 조합하는 검증은 인프라 Repository의 Docker Compose 또는 CD의 배포 전 단계에서 수행한다.
+
+```mermaid
+flowchart TD
+    A["Frontend Image"] --> D["인프라 Compose 검증"]
+    B["Backend Image"] --> D
+    C["AI Image"] --> D
+    D --> E["Nginx Routing·서비스 연결 확인"]
+    E --> F["배포 가능 조합 기록"]
+```
+
+MySQL은 Version을 고정한 공식 Image를 사용한다. Certbot은 Domain과 외부 인증기관에 의존하므로 일반 CI에서 제외하고, 실제 인증서 발급·갱신은 운영 절차에서 확인한다.
+
+### 6.6 품질 Gate
 
 | Gate | 통과 조건 | 실패 시 결과 |
 |---|---|---|
-| Dev 통합 Gate | 기능 Test와 Application Build 성공 | Dev Merge 차단 |
-| Main 반영 Gate | 전체 Test·Image Build·Compose 통합 Test 성공 | Main Merge 차단 |
-| Image 발행 Gate | Main Commit Image Build·실행 확인 성공 | Docker Hub Push 중단 |
-| Version Gate | Git Tag 형식·Main Commit·SHA Image 존재 확인 | 제품 Version Tag 발행 중단 |
+| Dev 통합 Gate | 해당 Repository의 기능 Test와 Application Build 성공 | Dev Merge 차단 |
+| Main 반영 Gate | 해당 Repository의 전체 Test·Image Build·Container 실행 Test 성공 | Main Merge 차단 |
+| Image 발행 Gate | `VERSION` 형식·중복 여부·Main Commit Image Build·실행 확인 성공 | 해당 Repository의 Docker Hub Push 중단 |
+| Compose 통합 Gate | 선택한 Frontend·Backend·AI Image의 실행과 연결 성공 | 해당 Image 조합의 배포 중단 |
+| Source 연결 Gate | Image Push 성공과 Git Tag 대상 Commit 일치 | Git Tag 기록 중단·출시 미완료 처리 |
 
-### 6.3 `feature/*` → `dev` Pipeline
+Pull Request에서는 검증용 Image를 Docker Hub에 Push하지 않는다. Main에 확정된 Commit만 Repository별 Version Image로 다시 만들고, Docker Build Cache를 사용하여 중복 Build 시간을 줄인다.
 
-```text
-Source Checkout
-→ 실행환경 설정
-→ 의존성 설치
-→ 기능 Test
-→ Application Build
-→ 결과 보고
-```
-
-이 단계에서는 Docker Image를 만들지 않는다. 운영 반영까지 남은 단계가 있고, 기능 Branch마다 Docker Build를 반복하는 것보다 기능과 Application의 통합 가능성을 빠르게 확인하는 것이 우선이기 때문이다.
-
-### 6.4 `dev` → `main` Pipeline
-
-```text
-Source Checkout
-→ 실행환경 설정
-→ 의존성 설치
-→ 전체 Test
-→ Application Build
-→ Docker Image Build
-→ Container 실행 Test
-→ Docker Compose 통합 Test
-→ 결과 보고
-```
-
-이 단계에서는 Dockerfile로 실제 Image를 만들 수 있는지와 Nginx·Backend·MySQL이 연결되는지를 확인한다. 검증용 Image는 Docker Hub에 Push하지 않는다.
-
-### 6.5 `main` Pipeline
-
-```text
-Main Commit Checkout
-→ 최종 Test·Build
-→ Docker Image Build
-→ 최소 실행 확인
-→ Commit SHA Tag 생성
-→ Docker Hub Push
-→ 발행 결과 기록
-```
-
-Pull Request에서 확인한 상태와 실제 Main Commit이 다를 수 있으므로 배포 Artifact는 Main에 확정된 Commit으로 다시 만든다. Docker Build Cache를 사용하여 중복 Build 시간을 줄인다.
+> **정리하면:** 공통으로 가져가는 것은 Branch와 품질 Gate의 원칙이며, Gate를 통과하기 위해 실행하는 검증과 발행하는 Image는 Frontend·Backend·AI Repository마다 다르다.
 
 ---
 
@@ -294,12 +375,12 @@ Pull Request에서 확인한 상태와 실제 Main Commit이 다를 수 있으�
 
 ### 7.1 공통 준비 단계
 
-| 단계 | Frontend | Backend | 목적 |
-|---|---|---|---|
-| Checkout | 검증 대상 Commit 가져오기 | 검증 대상 Commit 가져오기 | 결과와 Source Commit을 연결한다. |
-| 실행환경 | Node.js·npm Version 고정 | JDK·Gradle Wrapper 사용 | 팀원 환경 차이를 줄인다. |
-| Cache | npm Cache | Gradle Cache | 실행 시간과 비용을 줄인다. |
-| 의존성 설치 | `npm ci` | Gradle 의존성 해석 | Lock File과 의존성 문제를 확인한다. |
+| 단계 | Frontend | Backend | AI | 목적 |
+|---|---|---|---|---|
+| Checkout | 검증 대상 Commit 가져오기 | 검증 대상 Commit 가져오기 | 검증 대상 Commit 가져오기 | Pull Request 또는 Main에 확정된 코드를 검증한다. |
+| 실행환경 | Node.js·npm Version 고정 | JDK·Gradle Wrapper 사용 | Python·Package 도구 Version 고정 | 팀원 환경 차이를 줄인다. |
+| Cache | npm Cache | Gradle Cache | Python Package Cache | 실행 시간과 비용을 줄인다. |
+| 의존성 설치 | `npm ci` | Gradle 의존성 해석 | Lock File 기반 설치 | 의존성 Version과 설치 문제를 확인한다. |
 
 ### 7.2 V1에서 수행하는 코드 검증
 
@@ -310,7 +391,9 @@ Pull Request에서 확인한 상태와 실제 Main Commit이 다를 수 있으�
 | Frontend Unit Test | 핵심 Component와 상태 처리 중심 | 품절 상태·수신자 선택·완료와 오류 메시지 |
 | Backend Unit Test | Service의 핵심 규칙 중심 | 권한·비선호 반영·선물 완료·중복 처리 |
 | Backend–MySQL 통합 Test | 테스트용 MySQL 사용 | Query·관계·Transaction·저장·조회 |
-| Application Build | Frontend Production Build·Backend JAR 생성 | 실행 결과물을 만들 수 있는지 확인 |
+| AI 기능 Test | 기술 구성 확정 후 추천·전처리 규칙 중심 | 비선호 조건·입력 변환·오류 처리 |
+| AI 실행 Test | API 형태로 배포할 경우 Health·추론 Smoke Test | Model·외부 API·실행 설정 문제 |
+| Application Build | Frontend Production Build·Backend JAR 생성·AI Application 실행 준비 | 각 Repository의 실행 결과물을 만들 수 있는지 확인 |
 
 ### 7.3 선잘알 핵심 Test
 
@@ -338,12 +421,13 @@ Pull Request에서 확인한 상태와 실제 Main Commit이 다를 수 있으�
 
 ### 7.4 Docker Image Build
 
-직접 만드는 Image는 Frontend 결과물이 포함된 Nginx Image와 Backend Image 두 개이다. MySQL과 Certbot은 Version이 고정된 공식 Image를 사용한다.
+Frontend 결과물이 포함된 Nginx Image와 Backend Image는 각 Application Repository에서 직접 만든다. AI가 별도 Application으로 배포되는 경우 AI Repository에서도 Image를 만들며, MySQL과 Certbot은 Version이 고정된 공식 Image를 사용한다.
 
 | Image | Build 과정 | 확인 항목 |
 |---|---|---|
 | Frontend·Nginx | Node.js에서 Frontend Build 후 결과물을 Nginx Image에 복사 | `dist` 경로·Nginx 설정·정적 파일 포함 |
 | Backend | Spring Boot JAR를 Java Runtime Image에 복사 | JAR 경로·실행 명령·Runtime Version |
+| AI | Python Application과 필요한 Runtime 파일을 Image에 포함 | 의존성·실행 명령·Model 또는 외부 API 설정 |
 
 공통으로 다음을 확인한다.
 
@@ -351,9 +435,11 @@ Pull Request에서 확인한 상태와 실제 Main Commit이 다를 수 있으�
 - `.dockerignore`가 필요한 파일을 제외하지 않았는가
 - `.env`와 Secret이 Build Context와 Image에 포함되지 않았는가
 - EC2에서 실행할 수 있는 Architecture로 생성되는가
-- Application 실행 파일과 설정 경로가 맞는가
+- Application Build 결과물의 이름·생성 경로와 Dockerfile의 `COPY`·실행 경로가 일치하는가
 
 ### 7.5 Container와 Compose 통합 Test
+
+이 단계는 개별 Application Repository의 CI가 아니라 인프라 Repository 또는 CD의 배포 전 검증에서 수행한다.
 
 ```mermaid
 flowchart LR
@@ -397,38 +483,48 @@ flowchart LR
 
 기능 개발자는 기능 Test를 작성하고, 클라우드 담당자는 해당 Test가 CI에서 빠지지 않고 실행되도록 한다.
 
+> **정리하면:** 각 Repository는 자신이 만든 코드와 Image의 실행 가능성까지 검증하고, 여러 Image의 연결은 인프라 Compose 검증에서 확인한다. Test Code가 부족하다면 현재 자동화할 수 있는 최소 검증부터 Gate로 사용한다.
+
 ---
 
 ## 8. Docker Image 관리
 
 ### 8.1 Docker Hub Public Repository
 
-> Frontend와 Backend Image는 Docker Hub Public Repository에 분리하여 저장한다.
+> Frontend·Backend와 별도로 배포하는 AI Image는 Docker Hub Public Repository에 각각 분리하여 저장한다.
 
 | Repository | 저장 대상 |
 |---|---|
 | `<namespace>/seonjalal-frontend` | Frontend 정적 파일이 포함된 Nginx Image |
 | `<namespace>/seonjalal-backend` | Spring Boot Backend Image |
+| `<namespace>/seonjalal-ai` | 별도 AI API로 배포할 경우 사용하는 AI Application Image |
 
 Public Repository는 별도의 Pull 인증 없이 EC2가 Image를 가져올 수 있어 운영 절차가 단순하다. Public Image에도 운영 데이터와 Secret은 포함하지 않는다.
 
 ### 8.2 Tag 정책
 
-하나의 Image에 제품 Version과 Git Commit SHA를 각각 표시한다.
+Docker Image에는 제품의 출시 단계와 변경 범위를 나타내는 Version Tag만 사용한다.
 
 ```text
-seonjalal-frontend:git-a1b2c3d
 seonjalal-frontend:1.1.0
 
-seonjalal-backend:git-e4f5g6h
 seonjalal-backend:1.1.0
 ```
 
 | Tag | 역할 | 생성 방식 |
 |---|---|---|
-| `git-<short-sha>` | 정확한 Source Commit 식별 | Main Workflow가 자동 생성 |
-| `MAJOR.MINOR.PATCH` | 제품 출시 Version 식별 | Version Tag 생성 시 연결 |
+| `MAJOR.MINOR.PATCH` | 제품 출시 단계와 변경 범위 식별 | Main Workflow가 `VERSION`을 읽어 생성 |
 | `latest` | 사용하지 않음 | 생성하지 않음 |
+
+Docker Image에 별도의 `git-<short-sha>` Tag를 추가하지 않는다. 초기에는 Image 수와 배포 횟수가 많지 않고 클라우드 담당자 1명이 운영하므로, 두 종류의 Docker Tag를 관리하는 것보다 Version과 동일한 Git Tag를 사용하는 편이 단순하다.
+
+```text
+Docker Image 1.1.0
+→ Git Tag v1.1.0
+→ Image를 만든 Git Commit
+```
+
+이 연결을 통해 운영 Image에서 Source Commit을 확인할 수 있다. GitHub Actions 실행 기록에도 대상 Commit이 남으므로 장애 원인 확인에 함께 사용한다.
 
 ### 8.3 제품 Version 규칙
 
@@ -442,26 +538,29 @@ MAJOR.MINOR.PATCH
 | MINOR | 현재 제품 단계에 새로운 기능 추가 | `1.2.3 → 1.3.0` |
 | PATCH | 기존 기능의 오류 수정 | `1.3.0 → 1.3.1` |
 
-엄격한 Semantic Versioning의 API 호환성 기준을 그대로 적용하는 것이 아니라, `MAJOR.MINOR.PATCH` 형식을 제품 출시 단계에 맞게 단순화하여 사용한다.
+Semantic Versioning의 `MAJOR.MINOR.PATCH` 형식을 사용하되, 선잘알에서는 API 호환성만이 아니라 제품 출시 단계와 기능 변경 범위를 기준으로 Version을 결정한다. 각 Repository의 `VERSION` 파일에 현재 Version을 기록하고, 배포할 변경을 Main에 반영하는 Pull Request에서 Version을 함께 올린다.
+
+각 Repository가 Image를 독립적으로 발행하므로 Version도 Repository별로 관리한다. 따라서 Frontend `1.2.0`, Backend `1.1.1`, AI `1.0.0`처럼 Version이 서로 다를 수 있으며, 인프라의 Compose 파일에는 함께 배포할 각 Image Tag를 명시한다.
 
 ### 8.4 Image 발행 흐름
 
 ```text
 Main Merge
+→ VERSION 형식·변경·중복 확인
 → Main Commit으로 Image Build·검증
-→ git-<short-sha> Tag로 Push
-→ v1.1.0 Git Tag 생성
-→ 같은 SHA Image에 1.1.0 제품 Tag 연결
+→ 1.1.0 Tag로 Docker Hub Push
+→ Image를 만든 동일 Commit에 v1.1.0 Git Tag 기록
 ```
 
-제품 Version을 부여할 때 Image를 다시 Build하지 않는다. Test한 Image와 출시한 Image가 달라지는 것을 방지하기 위해 검증한 SHA Image에 추가 Tag만 부여한다.
+`main` Push와 Git Tag 생성을 별도의 Image 발행 Trigger로 나누지 않는다. Main Workflow가 Version Image를 한 번 Push한 뒤 동일 Commit에 Git Tag를 기록한다. Git Tag는 Image를 다시 Build하는 Trigger가 아니라 출시 Version에 해당하는 Source Commit을 찾기 위한 기록으로 사용한다.
 
 ### 8.5 Tag 변경 방지
 
-- 이미 발행한 제품 Version과 Commit SHA Tag는 덮어쓰지 않는다.
+- 이미 발행한 제품 Version Tag는 덮어쓰지 않는다.
 - Push 전에 동일한 Tag가 존재하는지 확인한다.
 - 동일한 Tag가 존재하면 Workflow를 실패 처리한다.
 - Docker Hub Push는 GitHub Actions만 수행한다.
+- Git Tag는 Image Version과 같은 숫자를 사용하고 Image를 만든 Main Commit에 기록한다.
 - 운영 배포에 `latest`를 사용하지 않는다.
 
 ### 8.6 오래된 Image 관리
@@ -471,10 +570,11 @@ Main Merge
 - 현재 운영 Version을 보관한다.
 - 직전 정상 Version을 반드시 보관한다.
 - 최근 제품 Version 5개를 우선 보관한다.
-- 제품 Version과 연결되지 않은 오래된 SHA Image를 정리 대상으로 삼는다.
 - 실패한 Build와 PR 검증용 Image는 Docker Hub에 Push하지 않는다.
 - 초기에는 월 1회 수동으로 확인하고, Image가 실제로 누적되면 정리 자동화를 검토한다.
 - Image 삭제는 Build·Push Workflow와 분리한다.
+
+> **정리하면:** 각 Repository는 자신의 Version Image만 발행하며, `latest`와 SHA Docker Tag는 사용하지 않는다. 제품 Version과 동일한 Git Tag로 Source Commit을 추적하고 직전 정상 Version을 Rollback 대상으로 보관한다.
 
 ---
 
@@ -495,7 +595,7 @@ Docker Image Build·실행 실패
 → Docker Hub Push 중단
 
 Docker Hub Push 실패
-→ 배포 가능한 Version으로 기록하지 않음
+→ Git Tag를 기록하지 않고 출시 미완료 처리
 ```
 
 - 실패한 변경은 Dev와 Main에 Merge하지 않는다.
@@ -546,8 +646,10 @@ Docker Hub Push 실패
 | Repository 이름 오류 | Namespace와 Repository 이름을 수정한다. |
 | 기존 Tag와 충돌 | 기존 Tag를 덮어쓰지 않고 새로운 Version을 결정한다. |
 | Frontend만 Push 성공 | 제품 Release를 완료로 처리하지 않고 Backend 문제를 해결한다. |
-| SHA Image가 없음 | 제품 Version Tag 발행을 중단하고 Main Workflow를 확인한다. |
-| Git Tag와 Image Tag 불일치 | Main Commit과 SHA Image의 연결을 다시 확인한다. |
+| `VERSION`이 변경되지 않음 | Image 발행을 중단하고 변경 범위에 맞는 Version을 결정한다. |
+| 잘못된 Version 형식 | `MAJOR.MINOR.PATCH` 형식으로 수정한다. |
+| Git Tag와 Image Tag 불일치 | Image Version과 Tag 이름, 대상 Main Commit을 다시 확인한다. |
+| Image Push 후 Git Tag 기록 실패 | 출시 완료로 처리하지 않고 동일 Commit에 Tag 기록을 재시도한다. |
 
 기존에 운영 중인 Image는 삭제하거나 변경하지 않는다. 새 Image 발행 실패가 현재 서비스의 중단으로 이어지지 않게 한다.
 
@@ -566,12 +668,14 @@ Docker Hub Push 실패
 | 실패 영역 | 1차 확인 | 수정 책임 |
 |---|---|---|
 | 기능·Test Code | 인프라 담당자 | 해당 기능 개발자 |
-| Frontend·Backend Build | 인프라 담당자 | 해당 변경 개발자 |
+| Frontend·Backend·AI Build | 인프라 담당자 | 해당 변경 개발자 |
 | Dockerfile | 인프라 담당자 | Application 개발자와 인프라 담당자 공동 |
 | Workflow·Runner·Cache | 인프라 담당자 | 인프라 담당자 |
 | Docker Hub 인증·Tag | 인프라 담당자 | 인프라 담당자 |
 
 초기에는 GitHub Actions의 실패 결과와 GitHub Notification을 사용한다. 실패 누락이 반복될 때 Discord·Slack 등의 별도 알림 연동을 검토한다.
+
+> **정리하면:** 실패한 단계에서 Pipeline을 즉시 중단하고, 인프라 담당자가 먼저 실패 영역을 구분한 뒤 해당 Repository의 변경 작성자가 원인을 수정한다.
 
 ---
 
@@ -600,8 +704,10 @@ Docker Hub Push 실패
 
 - Pull Request Workflow에는 Docker Hub Push Token을 제공하지 않는다.
 - Docker Hub Token은 Image Push에 필요한 권한만 사용한다.
-- Workflow 기본 권한은 Source Code 읽기를 기준으로 한다.
+- Workflow 기본 권한은 Source Code 읽기를 기준으로 하고, Main의 Git Tag 기록 Job에만 Repository Contents 쓰기 권한을 부여한다.
 - 외부 Action은 필요한 것만 사용하고 Version을 명시한다.
+
+> **정리하면:** Pull Request 검증에는 배포 권한을 제공하지 않고, Docker Hub Push와 Git Tag 기록 권한은 Main Workflow의 필요한 Job에만 제한한다.
 
 ---
 
@@ -613,16 +719,19 @@ Docker Hub Push 실패
 | 문제가 있는 변경을 조기에 차단한다. | Dev·Main 대상 PR에 품질 Gate 적용 | Test로 정의하지 않은 오류는 발견하지 못한다. |
 | 여러 기능을 운영 전 통합한다. | `feature/*` → `dev` → `main` Branch 사용 | Merge 단계와 동일 검증이 일부 반복된다. |
 | 기능 개발 중 빠른 피드백을 받는다. | 기능 Test와 Application Build 우선 | 기능 Branch에서는 Docker Image까지 확인하지 않는다. |
-| 운영 반영 전 배포 구조를 확인한다. | Main PR에서 Image·Compose 통합 Test | 실제 EC2·HTTPS·S3 환경을 완전히 재현하지 않는다. |
+| 운영 반영 전 Application을 확인한다. | 각 Repository의 Main PR에서 Image·Container 실행 Test | 다른 Repository와의 연결 오류는 이 단계에서 발견하지 못한다. |
+| Repository 간 연결을 확인한다. | 인프라 Compose에서 검증된 Image 조합 Test | 실제 EC2·HTTPS·S3 환경을 완전히 재현하지 않는다. |
 | 코드 형식보다 사용자 결과를 우선한다. | Format과 Style 중심 Lint 제외 | 코드 형식이 팀원마다 달라질 수 있다. |
 | 새로운 분석 도구 학습을 줄인다. | 기존 오류 중심 Lint만 조건부 사용 | 일부 잠재적 오류를 자동으로 발견하지 못한다. |
-| Image 발행 실수를 줄인다. | Main Commit SHA 기반 자동 Tag | Main Workflow가 실패하면 새로운 Image를 발행하지 못한다. |
+| Image 발행 실수를 줄인다. | Main의 `VERSION`을 기준으로 자동 Tag | Version을 올리지 않거나 잘못 올리면 Image를 발행하지 못한다. |
 | EC2 Pull 절차를 단순화한다. | Docker Hub Public Repository 사용 | Image와 내부 구조를 외부에서 내려받아 확인할 수 있다. |
-| 정확한 Version으로 배포한다. | 제품 Version과 Commit SHA Tag 사용 | Version 증가 판단은 팀의 합의가 필요하다. |
+| 정확한 Version으로 배포한다. | 제품 Version Image와 같은 이름의 Git Tag 사용 | Version 증가 판단은 팀의 합의가 필요하다. |
 | Rollback 수단을 유지한다. | 현재·직전 정상 Image 보관 | Docker Hub Image가 일정 기간 누적된다. |
 | 알림 구성을 단순하게 유지한다. | 인프라 담당자가 1차 실패 알림 수신 | 담당자가 실패 분류의 병목이 될 수 있다. |
 
-이 설계는 모든 오류를 자동으로 발견하는 Pipeline이 아니다. 현재 선잘알이 감당하기 어려운 실패를 먼저 구분하고, **핵심 기능과 배포 Artifact를 검증한 코드만 Main과 Docker Hub로 진행시키기 위한 V1 품질 Gate**이다.
+이 설계는 모든 오류를 자동으로 발견하는 Pipeline이 아니다. 현재 선잘알이 감당하기 어려운 실패를 먼저 구분하고, **핵심 기능과 배포 결과물을 검증한 코드만 Main과 Docker Hub로 진행시키기 위한 V1 품질 Gate**이다.
+
+> **정리하면:** 선잘알 V1은 모든 검사를 한 번에 도입하지 않고, Repository별 실패를 Merge 전에 차단하고 검증된 Image 조합만 배포할 수 있는 최소한의 CI부터 운영한다.
 
 ---
 
