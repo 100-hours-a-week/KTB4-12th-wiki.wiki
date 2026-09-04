@@ -1,0 +1,73 @@
+<svg id="model-candidate-quality-comparison" xmlns="http://www.w3.org/2000/svg" width="2400" height="1800" viewBox="0 0 1200 900" role="img" aria-labelledby="figure-title figure-desc">
+  <title id="figure-title">최적화 대상 모델 품질 비교</title>
+  <desc id="figure-desc">A100 40GB와 llama.cpp 환경에서 상품 검색 시나리오 8개를 세 번 반복한 결과, Qwen3.8은 24개 에피소드를 모두 통과했고 Qwen3.6은 18개, Gemma 4는 15개를 통과했다.</desc>
+  <style>
+    .sans { font-family: "Apple SD Gothic Neo", "Noto Sans KR", Arial, sans-serif; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .ink { fill: #18212b; }
+    .body { fill: #3f4a54; }
+    .muted { fill: #5e6873; }
+    .quiet { fill: #65717c; }
+    .title { font-size: 34px; font-weight: 700; }
+    .subtitle { font-size: 17px; font-weight: 400; }
+    .eyebrow { font-size: 13px; font-weight: 700; letter-spacing: .45px; }
+    .row-title { font-size: 20px; font-weight: 700; }
+    .body-copy { font-size: 16px; font-weight: 400; }
+    .metric { font-size: 24px; font-weight: 700; }
+    .small { font-size: 14px; font-weight: 400; }
+  </style>
+
+  <rect width="1200" height="900" fill="#ffffff"/>
+  <text x="48" y="62" class="sans title ink">최적화 대상 모델 품질 비교</text>
+  <text x="48" y="91" class="sans subtitle muted">속도 최적화에 앞서, 서비스 품질 게이트를 통과한 후보만 남겼다</text>
+  <line x1="48" y1="116" x2="1152" y2="116" stroke="#d9dee3" stroke-width="1"/>
+
+  <rect x="48" y="144" width="1104" height="76" rx="4" fill="#f8f9fa" stroke="#bcc5cd" stroke-width="1.2"/>
+  <text x="72" y="172" class="sans eyebrow muted">공통 비교 조건</text>
+  <text x="72" y="202" class="sans body-copy body">A100 40GB 1장 · llama.cpp CUDA · temperature 0 · 실제 상품 검색 8문제 × 3회</text>
+
+  <text x="48" y="270" class="sans eyebrow muted">후보 구성</text>
+  <text x="398" y="270" class="sans eyebrow muted">통과 에피소드</text>
+  <text x="1130" y="270" text-anchor="end" class="sans eyebrow muted">결과</text>
+  <line x1="48" y1="286" x2="1152" y2="286" stroke="#d9dee3" stroke-width="1"/>
+
+  <rect x="48" y="310" width="1104" height="142" rx="5" fill="#f1f8f5" stroke="#529179" stroke-width="1.8"/>
+  <text x="72" y="348" class="sans row-title ink">Qwen3.8 27B</text>
+  <text x="72" y="377" class="mono small body">Dense · UD-Q4_K_XL</text>
+  <rect x="72" y="398" width="62" height="25" rx="12.5" fill="#267057"/>
+  <text x="103" y="416" text-anchor="middle" class="sans eyebrow" fill="#ffffff">채택</text>
+  <rect x="398" y="342" width="570" height="32" rx="4" fill="#e3e7ea"/>
+  <rect x="398" y="342" width="570" height="32" rx="4" fill="#267057"/>
+  <text x="992" y="366" class="sans metric ink">24/24</text>
+  <text x="1130" y="366" text-anchor="end" class="sans body-copy" fill="#267057">100%</text>
+  <text x="398" y="410" class="sans small body">세 번의 반복에서 모든 검색·상세조회·제출 절차 통과</text>
+
+  <rect x="48" y="476" width="1104" height="126" rx="5" fill="#ffffff" stroke="#bcc5cd" stroke-width="1.2"/>
+  <text x="72" y="516" class="sans row-title ink">Qwen3.6 35B-A3B</text>
+  <text x="72" y="545" class="mono small body">MoE · UD-Q4_K_XL + MTP</text>
+  <rect x="398" y="508" width="570" height="32" rx="4" fill="#f3dede"/>
+  <rect x="398" y="508" width="427.5" height="32" rx="4" fill="#98a2ac"/>
+  <text x="992" y="532" class="sans metric ink">18/24</text>
+  <text x="1130" y="532" text-anchor="end" class="sans body-copy muted">75%</text>
+  <text x="398" y="568" class="sans small body">R02·R08에서 잘못된 카테고리를 고정해 정답 검색 실패</text>
+
+  <rect x="48" y="626" width="1104" height="126" rx="5" fill="#ffffff" stroke="#bcc5cd" stroke-width="1.2"/>
+  <text x="72" y="666" class="sans row-title ink">Gemma 4 26B-A4B</text>
+  <text x="72" y="695" class="mono small body">MoE QAT · UD-Q4_K_XL + MTP</text>
+  <rect x="398" y="658" width="570" height="32" rx="4" fill="#f3dede"/>
+  <rect x="398" y="658" width="356.25" height="32" rx="4" fill="#98a2ac"/>
+  <text x="992" y="682" class="sans metric ink">15/24</text>
+  <text x="1130" y="682" text-anchor="end" class="sans body-copy muted">62.5%</text>
+  <text x="398" y="718" class="sans small body">R02 검색 실패, R06·R07 도구 인자 오류 반복</text>
+
+  <rect x="48" y="784" width="1104" height="68" rx="4" fill="#f8faff" stroke="#9db0d2" stroke-width="1.5"/>
+  <text x="72" y="813" class="sans eyebrow" fill="#355ca8">선정 원칙</text>
+  <text x="72" y="838" class="sans body-copy ink">생성 속도가 더 빠른 후보보다, 제한된 호출 안에서 정확한 상품을 찾은 Qwen3.8을 최적화 대상으로 선정했다.</text>
+
+  <rect x="855" y="244" width="13" height="13" rx="2" fill="#267057"/>
+  <text x="877" y="255" class="sans small quiet">채택</text>
+  <rect x="930" y="244" width="13" height="13" rx="2" fill="#98a2ac"/>
+  <text x="952" y="255" class="sans small quiet">통과</text>
+  <rect x="1010" y="244" width="13" height="13" rx="2" fill="#f3dede" stroke="#d9a9a9" stroke-width="1"/>
+  <text x="1032" y="255" class="sans small quiet">실패</text>
+</svg>
