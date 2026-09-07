@@ -15,13 +15,7 @@
 <br />
 
 ## 연동 명세
-풀스택(프론트엔드 & 메인 백엔드) 협업을 위한 공식 API 연동 규격서
-- [[풀스택 AI 연동 API 명세서]] *(작성: Dylan)*
-  - 실시간 채팅방 생성·복구 (`PUT /conversations/{conversation_id}`)
-  - 질문 접수 및 멱등성 보장 (`PUT /turns/{turn_id}`)
-  - 커서 기반 저장형 SSE 스트리밍 (`GET /events?after_event_id=...`)
-  - 질문 취소 및 경합 처리 (`PUT /cancellation`)
-  - 백엔드 상품 카탈로그 전체 Export 배치 동기화 (`GET /export`)
+- [[풀스택 AI 연동 API 명세서]]
 
 <br />
 
