@@ -1,10 +1,10 @@
 # 📘 [선잘알(GiftAI)] AI 모델 API 설계서
 
 > **문서 버전**: `v3.0.0 (Master Edition)`  
-> **최종 수정일**: 2026-09-07<br/>
+> **최종 수정일**: 2026-09-08<br/>
 > **적용 아키텍처**:  
 > • **AI PostgreSQL 전면 도입**: Redis를 배제하고 AI 전용 PostgreSQL(`ai_chat` 대화 상태/작업 큐, `ai_search` 상품 벡터 검색)로 단일화  
-> • **CQRS 상품 정본/복제본 분리**: Backend는 상품 정본 관리 및 `GET /export` 제공, AI는 로컬 pgvector에서 초고속 검색  
+> • **CQRS 상품 정본/복제본 분리**: Backend는 상품 정본 관리 및 `GET /export` 제공, AI는 로컬 pgvector에서 검색  
 > • **FE 주도 멱등성 보장**: `PUT` 메서드 및 FE 생성 UUID v4 기반 네트워크 재시도 안전성 확보  
 > • **저장형 SSE (Stored SSE)**: `after_event_id` 커서 기반 무손실 재생 및 `Block` 기반 구조화 응답  
 
@@ -21,11 +21,11 @@
    - [7.3 저장형 SSE](#73-get-v1chatconversationsconversation_idturnsturn_idevents-저장형-sse)
    - [7.4 질문 취소](#74-put-v1chatconversationsconversation_idturnsturn_idcancellation-질문-취소)
    - [7.5 채팅 오류와 복구](#75-채팅-오류와-복구)
-   - [7.6 POST /api/internal/v1/ai/profile/extract-and-pool (수신자 취향 분석 웹훅)](#76-post-apiinternalv1aiprofileextract-and-pool-비동기-프로파일링-웹훅)
-   - [7.7 GET /internal/v1/ai/products/export (상품 전체 export)](#77-get-internalv1aiproductsexport-상품-전체-export)
-   - [7.8 GET /api/internal/v1/ai/health (서빙 헬스체크)](#78-get-apiinternalv1aihealth-서빙-헬스체크)
-   - [7.9 AI 로컬 pgvector 검색 엔진 모듈 (내부 검색)](#79-ai-로컬-pgvector-검색-엔진-모듈-내부-검색)
-   - [7.10 POST /api/internal/v1/recipients/{recipient_id}/profile-cache (30개 추천풀 콜백 저장)](#710-post-apiinternalv1recipientsrecipient_idprofile-cache-30개-추천풀-콜백-저장)
+   - [7.6 수신자 비동기 프로파일링 웹훅](#76-post-apiinternalv1aiprofileextract-and-pool-수신자-비동기-프로파일링-웹훅)
+   - [7.7 상품 전체 export](#77-get-internalv1aiproductsexport-상품-전체-export)
+   - [7.8 서빙 헬스체크](#78-get-apiinternalv1aihealth-서빙-헬스체크)
+   - [7.9 로컬 pgvector 검색 모듈](#79-ai-로컬-pgvector-검색-엔진-모듈-내부-검색)
+   - [7.10 30개 추천풀 콜백 저장](#710-post-apiinternalv1recipientsrecipient_idprofile-cache-30개-추천풀-콜백-저장)
 
 ---
 
@@ -39,7 +39,7 @@ flowchart TB
 
     subgraph BELayer["🏢 메인 백엔드 계층 (Main BE — 정본 및 비즈니스)"]
         Gateway["API Gateway / Rate Limiter<br/>• 1분 3회 쿼터 제한"]
-        ServingEngine["1차 추천 서빙 엔진<br/>• Zero-AI 10ms 초고속 서빙"]
+        ServingEngine["1차 추천 서빙 엔진<br/>• 사전 계산 풀 즉시 서빙"]
         ProductExport["상품 전체 Export API<br/>GET /internal/v1/ai/products/export"]
         BE_DB[("🗄️ Backend 메인 DB (PostgreSQL)<br/>• users, products, categories<br/>• recipient_profile_caches<br/>• ai_chat_conversation_bindings")]
     end
@@ -49,12 +49,12 @@ flowchart TB
         AIAgent["AI Agent (Tool Calling ReAct)"]
         Gatekeeper["Gatekeeper 가드레일<br/>(유해/잡담/개인정보 차단)"]
         LLM["Model-Agnostic LLM Engine<br/>(토큰 스트리밍)"]
-        Embedding["Embedding Engine<br/>(1536d Dense Vector)"]
-        IndexWorker["⚙️ 상품 색인 Worker<br/>(주기적 Polling & Hash 비교)"]
+        Embedding["Embedding Engine<br/>(Dense Vector · 차원 d)"]
+        IndexWorker["⚙️ 상품 색인 Worker<br/>(Hash 비교 후 색인 교체)"]
 
         subgraph AIDB["AI 전용 데이터베이스"]
             AIChatDB[("대화 상태 DB (ai_chat)<br/>• conversations, turns<br/>• turn_events, turn_jobs")]
-            AISearchDB[("검색용 pgvector DB (ai_search)<br/>• product_documents<br/>• product_embeddings (1536d)")]
+            AISearchDB[("검색용 pgvector DB (ai_search)<br/>• product_documents<br/>• product_embeddings (차원 d)")]
         end
     end
 
@@ -73,9 +73,9 @@ flowchart TB
     AIAgent --> LLM
     AIAgent --> Embedding
     AIAgent --> AIChatDB
-    AIAgent -->|"로컬 벡터 검색 (0ms 지연)"| AISearchDB
+    AIAgent -->|"로컬 벡터 검색 (HTTP 왕복 없음)"| AISearchDB
 
-    IndexWorker -.->|"정기 동기화 폴링"| ProductExport
+    IndexWorker -->|"전체 목록 수신<br/>GET /products/export"| ProductExport
     IndexWorker --> Embedding
     IndexWorker --> AISearchDB
 
@@ -146,8 +146,7 @@ type ProductReference = { product_id: number; reason: string };
 {
   "error": {
     "code": "INVALID_REQUEST",
-    "message": "상세 오류 원인 설명",
-    "timestamp": "2026-09-04T14:35:00.000Z"
+    "message": "상세 오류 원인 설명"
   }
 }
 ```
@@ -318,7 +317,7 @@ FE의 로그인 실패·접근 권한 오류는 Backend가 각각 `401`·`403`�
 
 * **통신 방향**: `Main Backend (Spring Boot)` ➔ `AI Backend (FastAPI)`
 * **인증**: `Authorization: Bearer <serviceToken>`
-* **엔드포인트 설명**: 수신자의 취향/리뷰가 변경될 때 즉각적으로(Push) 호출되며, AI는 0.05초 내에 `202 Accepted`를 반환하고 백그라운드에서 분석을 진행합니다.
+* **엔드포인트 설명**: 수신자의 취향/리뷰가 변경될 때 즉각적으로(Push) 호출되며, AI는 분석 완료를 기다리지 않고 즉시 `202 Accepted`를 반환하고 백그라운드에서 분석을 진행합니다.
 
 #### 📤 Request Body 예시
 ```json
@@ -347,8 +346,7 @@ FE의 로그인 실패·접근 권한 오류는 Backend가 각각 `401`·`403`�
   "recipient_id": 9871,
   "source_version": 3,
   "profile_status": "PENDING",
-  "message": "프로파일 분석이 시작되었습니다.",
-  "timestamp": "2026-09-04T13:51:45.000Z"
+  "message": "프로파일 분석이 시작되었습니다."
 }
 ```
 
@@ -432,8 +430,7 @@ Backend는 한 read-only transaction에서 같은 시점의 전체 목록을 반
     "embedding_engine": "ok",
     "ai_chat_db": "ok",
     "ai_search_db": "ok"
-  },
-  "timestamp": "2026-09-04T14:35:00.000Z"
+  }
 }
 ```
 
@@ -475,8 +472,7 @@ Backend는 한 read-only transaction에서 같은 시점의 전체 목록을 반
   "recipient_id": 9871,
   "source_version": 3,
   "profile_status": "COMPLETED",
-  "message": "프로파일 캐시가 성공적으로 저장되었습니다.",
-  "timestamp": "2026-09-04T14:30:00.000Z"
+  "message": "프로파일 캐시가 성공적으로 저장되었습니다."
 }
 ```
 
@@ -487,3 +483,33 @@ Backend는 한 read-only transaction에서 같은 시점의 전체 목록을 반
 9월 4일 풀스택에 전달한 채팅·상품 export 연동 계약과 Wiki 사이의 차이를 맞췄습니다. 채팅 카드는 `product_id`·`reason`만 반환하고 최신 상품 정보는 Backend에서 조회하도록 복원했습니다. Conversation PUT 복구, Turn 재시도, 취소 경합, 저장형 SSE와 오류 복구 규칙을 보충했으며, export는 `generated_at`과 전체 목록 반환 조건을 복원했습니다.
 
 이번 수정 범위는 채팅·export 계약과 관련 공통 모델·오류 적용 범위입니다. 프로파일링(7.6), 헬스체크(7.8), 내부 검색(7.9), 추천풀 콜백(7.10)은 유지했습니다. 채팅·export의 경로·필드·상태 규칙을 바꿀 때는 FE·Backend 영향 범위를 확인하고 풀스택 연동 명세와 함께 갱신해 주세요. 이 코멘트는 계약 문서 복원 기록이며 구현 완료를 뜻하지 않습니다.
+
+---
+
+### 프로파일링·헬스체크·콜백 정리 코멘트 — 2026-09-08 / emet
+
+위 코멘트 이후 **7.6·7.8·7.10과 §1 다이어그램·목차**를 정리했습니다. 위 코멘트의 "프로파일링(7.6), 헬스체크(7.8), 추천풀 콜백(7.10)은 유지했습니다"는 작성 시점 기준이며, 아래가 그 이후의 변경입니다.
+
+**1. 오류·성공 응답에서 `timestamp` 제거 (§3, 7.6, 7.8, 7.10)**
+
+발생 시각은 HTTP `Date` 응답 헤더가 이미 전달하므로 본문 중복입니다. 채팅 명세(7.1~7.5)가 `{"error":{"message"}}`를 쓰므로, 불필요한 필드를 덜어 문서 안 오류 봉투 모양을 최대한 맞췄습니다. `code`는 유지합니다 — 이 엔드포인트들의 호출자는 사람이 아니라 Backend 서버이고, 재시도해야 하는 `5xx`와 결과를 폐기해야 하는 `409`를 사람이 읽는 `message` 문자열로는 구분할 수 없기 때문입니다.
+
+**2. 근거가 기록되지 않은 성능 수치 제거**
+
+`Zero-AI 10ms 초고속 서빙`(§1 서빙 엔진), `로컬 벡터 검색 (0ms 지연)`(§1 간선), `0.05초 내에 202 반환`(7.6), 헤더의 `초고속 검색` — 네 곳 모두 출처가 문서에 없습니다. 특히 `0ms`는 성립할 수 없는 값입니다. 측정 전 수치가 문서에 남으면 나중에 SLA로 굳습니다.
+
+> ⚠️ **확인 요청**: 이 중 **`Zero-AI 10ms`는 Main BE의 1차 추천 서빙 엔진** 설명이라 AI 파트 소유가 아닙니다. 실측값이나 목표치가 있으시면 근거와 함께 되살려 주세요. 근거가 없으면 그대로 두는 편이 좋겠습니다.
+
+**3. 벡터 차원 `1536d` → `차원 d` (§1 두 곳)**
+
+임베딩 모델이 아직 확정되지 않았는데 차원만 확정으로 표기돼 있었습니다. 모델이 정해지면 그때 숫자를 넣습니다.
+
+**4. 색인 워커 표기 정리 (§1)**
+
+`주기적 Polling & Hash 비교` → `Hash 비교 후 색인 교체`, 간선 라벨 `정기 동기화 폴링` → `전체 목록 수신`. **7.7 본문이 "호출 주기는 API 계약에 고정하지 않는다"고 하는데 다이어그램만 "정기 폴링"이라 서로 어긋나 있었습니다.** 7.7 본문은 손대지 않았습니다.
+
+**5. 목차 표기 통일**
+
+7.6~7.10이 URL부터 시작해 7.1~7.5(이름만)와 형식이 달랐습니다. 이름만 남기도록 맞췄습니다. **7.6 앵커에 `수신자-`가 빠져 있어 목차에서 눌러도 이동하지 않던 것을 함께 고쳤습니다.**
+
+**손대지 않은 범위**: 채팅(7.1~7.5), §2 공통 식별자·데이터 모델, §3의 채팅 오류 블록, 7.7 상품 export, 7.9 검색 모듈. 위 코멘트가 복원한 계약은 그대로입니다.
