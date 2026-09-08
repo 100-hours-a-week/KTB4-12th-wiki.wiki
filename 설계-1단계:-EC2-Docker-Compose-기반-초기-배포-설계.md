@@ -111,7 +111,7 @@ V1의 예상 요청량은 초기 사용자 수와 핵심 기능 흐름을 기준
 
 ## 3. 전체 아키텍처
 
-<img width="1136" height="564" alt="image" src="https://github.com/user-attachments/assets/27dfc472-b5eb-48ba-9644-ae55af90a19c" />
+<img width="722" height="671" alt="image" src="https://github.com/user-attachments/assets/d5e341ee-2470-4690-81ef-a6717238fa12" />
 
 ### 브라우저 요청 처리 흐름
 
