@@ -1,10 +1,25 @@
 # 풀스택 AI 기능 연동 명세 v1
 
-> 작성자: Dylan
-> 기준일: 2026-09-08 (camelCase 연동 개정)<br/>
-> 범위: FE·Backend의 AI 채팅 연동과 Backend 상품 export
+| 항목 | 내용 |
+|---|---|
+| 작성자 | Dylan |
+| 계약 기준일 | 2026-09-08, camelCase |
+| 문서 정리 | 2026-09-08, API 계약 변경 없음 |
+| 대상 | FE·Backend 구현 담당자 |
+| 범위 | 채팅 API·SSE, Backend 상품 export와 DB 반영 요청 |
 
 AI 채팅 연동과 상품 export는 이 문서를 기준으로 합니다. 로그인, 친구, 일반 상품 조회처럼 이미 있는 기능은 각 도메인 명세를 따릅니다. AI 내부 DB, Worker, embedding, pgvector 구현은 풀스택 범위에 포함하지 않습니다.
+
+## 빠른 찾기
+
+- [먼저 보는 구현 범위](#1-먼저-보는-구현-범위)
+- [용어와 공통 모델](#2-용어와-공통-모델)
+- [Backend가 제공하는 채팅 API](#3-backend가-제공하는-채팅-api)
+- [Backend가 호출하는 AI API](#4-backend가-호출하는-ai-api)
+- [SSE 이벤트와 FE 처리](#5-sse-이벤트와-fe-처리)
+- [상품 전체 동기화](#6-상품-전체-동기화)
+- [Backend DB 반영](#7-backend-db-반영)
+- [구현 확인표](#8-구현-확인표)
 
 ## 1. 먼저 보는 구현 범위
 
@@ -85,18 +100,51 @@ sequenceDiagram
 
 JSON 필드는 `camelCase`를 사용합니다. 정의하지 않은 요청 필드는 허용하지 않습니다.
 
+### 연동 표기와 응답 규칙
 
-### 연동 표기와 응답 규칙 — 2026-09-08 개정
+| 구분 | 형식·읽는 위치 |
+|---|---|
+| 일반 HTTP 성공 | `{message, data}`. Conversation·Turn은 `response.data`, 복구한 Turn은 `response.data.turns[]` |
+| HTTP 오류 | `{message, error: {code, traceId}}` |
+| SSE | 이벤트별 `data`를 그대로 전송. HTTP 성공 응답 형식으로 감싸지 않음 |
+| `turn.finished` | 최종 Turn 자체. 같은 시점의 HTTP 복구 응답 안 Turn과 동일 |
+| Turn 생성 실패 | Turn 내부의 `error: {message}`. HTTP 오류 응답과 구분 |
+| 두 `message` 필드 | 성공 응답 최상위 `message`는 처리 안내, `data.message`는 사용자 질문 |
 
-FE ↔ Backend ↔ AI의 요청·응답 JSON, SSE `data`, Query 이름은 **camelCase**로 통일합니다. Python 변수와 DB 컬럼은 snake_case를 유지하고 직렬화 경계에서 매핑합니다. `senderUserId`는 로그인 사용자의 `users.id`, `recipientUserId`는 수신자의 `users.id`이며 친구 관계의 `friendId`가 아닙니다.
+FE ↔ Backend ↔ AI의 JSON과 Query는 **camelCase**입니다. Python 변수와 DB 컬럼은 snake_case를 유지하고 직렬화 경계에서 매핑합니다. `senderUserId`와 `recipientUserId`는 각각 로그인 사용자와 수신자의 `users.id`이며, 친구 관계의 `friendId`가 아닙니다.
 
-일반 HTTP 성공 응답은 `{message, data}`, 실패 응답은 `{message, error: {code, traceId}}`입니다. 성공 `message`는 처리 안내이고 `data.message`는 Turn의 사용자 질문입니다. FE는 Conversation을 `response.data`, Turn을 `response.data` 또는 복구 응답의 `response.data.turns[]`에서 읽습니다. Backend는 AI의 성공 응답을 다시 감싸지 않고 한 번만 전달합니다.
+Backend는 AI의 성공 응답을 다시 감싸지 않고 한 번만 전달합니다. SSE의 이벤트 이름·`id`·순서는 그대로 유지합니다.
 
-SSE 이벤트는 HTTP 성공 봉투로 감싸지 않습니다. 이벤트 이름·`id`·순서는 유지하며 `turn.finished`의 `data`는 최종 Turn 자체입니다. 따라서 같은 시점의 종료 이벤트 payload와 HTTP 응답의 `data` 안 Turn은 같아야 합니다. Turn 내부의 `error: {message}`는 생성 실패 상태이며 HTTP 오류 봉투와 구분합니다.
+<details>
+<summary>2026-09-08 camelCase 전환 시 확인할 사항</summary>
 
 이 개정은 이전 snake_case 클라이언트와 호환되지 않습니다. 구 필드와 신 필드를 동시에 보내거나 구 Query를 무시해 `0`으로 처리하지 않습니다. FE·Backend·AI의 요청 작성, 응답 파싱, 저장된 SSE JSON을 함께 전환해야 합니다. DB 컬럼 변경이나 상대 팀 구현·배포 완료를 뜻하지 않습니다.
 
+</details>
+
+### 공통 응답 필드
+
+아래 경로는 일반 HTTP 성공 응답의 `data`를 기준으로 합니다. SSE `turn.finished`에서는 `data.` 접두사 없이 Turn 필드를 읽습니다. `선택` 필드는 없을 수 있으며, `조건부` 필드는 지정된 상태 규칙을 따릅니다.
+
+| 모델 | 응답 필드 | 타입 | 포함 | 의미·제약 |
+|---|---|---|---|---|
+| Conversation | `data.conversationId` | string | 필수 | UUID v4 |
+| Conversation | `data.turns` | Turn[] | 필수 | 대화의 Turn 목록. 새 대화는 `[]` |
+| Turn | `data.turnId` | string | 필수 | UUID v4 |
+| Turn | `data.status` | string | 필수 | `PROCESSING`, `COMPLETED`, `CANCELLED`, `FAILED` |
+| Turn | `data.message` | string | 필수 | 사용자 질문. trim 후 1~200자 |
+| Turn | `data.progressMessage` | string | 선택 | 처리 중 안내. 종료 상태에서는 미포함 |
+| Turn | `data.blocks` | Block[] | 필수 | AI 답변. 카드 없이 완료 가능 |
+| Turn | `data.lastEventId` | integer | 필수 | 마지막 저장 이벤트 ID, 0 이상 |
+| Turn | `data.error.message` | string | 조건부 | `FAILED`이면 필수. 그 외 상태에서 `error` 미포함 |
+| TextBlock | `type`, `text` | string | 필수 | `type: "text"`, 생성한 답변 텍스트 |
+| CardsBlock | `type`, `products` | string, ProductReference[] | 필수 | `type: "cards"`. Turn당 최대 1개, 상품 1~3개 |
+| ProductReference | `productId`, `reason` | integer, string | 필수 | 안전한 양의 정수 ID, 카드 내 중복 불가. 이유는 trim 후 1~200자 |
+
 ### 성공 응답 모델
+
+<details>
+<summary>TypeScript 공통 모델 펼치기</summary>
 
 ```ts
 type SuccessResponse<T> = { message: string; data: T };
@@ -125,6 +173,8 @@ type ProductReference = {
   reason: string;
 };
 ```
+
+</details>
 
 `Turn.message`는 사용자가 보낸 질문 원문입니다. AI 답변은 `blocks`, 처리 중 안내 문구는 `progressMessage`에 들어갑니다.
 
@@ -167,6 +217,8 @@ HTTP 오류 응답은 아래 형식입니다. `message`는 안내, `error.code`�
 
 ### 3.1 Backend 제공 · 채팅방 생성·복구
 
+#### 요청
+
 ```http
 PUT /api/v1/recommendations/conversations/{conversationId}
 Authorization: Bearer <login_access_token>
@@ -175,22 +227,40 @@ Content-Type: application/json
 {"recipientUserId":42}
 ```
 
-| 위치 | 파라미터 | 필수 | 설명 |
-|---|---|:---:|---|
-| Path | `conversationId` UUID | O | FE가 생성한 채팅방 ID |
-| Body | `recipientUserId` 안전한 양의 정수 | O | 선물을 받을 사용자 ID |
+#### 요청 필드
 
-| HTTP | 응답 | 조건 |
+| 위치 | 필드 | 타입 | 필수 | 제약·설명 |
+|---|---|---|---|---|
+| Path | `conversationId` | string | 필수 | UUID v4, FE가 생성한 채팅방 ID |
+| Body | `recipientUserId` | integer | 필수 | 안전한 양의 정수, 선물을 받을 사용자 ID |
+
+#### 응답
+
+| HTTP | 응답 모델 | 조건 |
 |---:|---|---|
 | `201` | `SuccessResponse<Conversation>` | 새 채팅방 생성 |
 | `200` | `SuccessResponse<Conversation>` | 같은 ID·발신자·수신자의 재요청 또는 상태 복구 |
 | `409` | 오류 | 같은 ID가 다른 발신자나 수신자와 충돌 |
+
+**201 · 새 대화**
+
+```json
+{
+  "message": "대화를 조회했습니다.",
+  "data": {
+    "conversationId": "9c90d08e-d057-4d13-91cb-613b7d396a23",
+    "turns": []
+  }
+}
+```
 
 Backend는 기존 정책으로 사용자를 확인한 뒤 Conversation binding을 저장하고 commit합니다. 그다음 AI의 Conversation PUT을 호출합니다. AI 호출이 실패해도 binding은 유지하므로 같은 `conversationId`로 안전하게 재시도할 수 있습니다.
 
 이 API가 만료된 Conversation에 대해 `404`를 반환하면 FE는 이전 UUID를 다시 쓰지 않고 새 `conversationId`로 새 대화를 시작합니다.
 
 ### 3.2 Backend 제공 · 질문 접수
+
+#### 요청
 
 ```http
 PUT /api/v1/recommendations/conversations/{conversationId}/turns/{turnId}
@@ -200,19 +270,41 @@ Content-Type: application/json
 {"message":"후배 졸업선물 8만원 이하로 추천해줘"}
 ```
 
-| 위치 | 파라미터 | 필수 | 설명 |
-|---|---|:---:|---|
-| Path | `conversationId` UUID | O | 채팅방 ID |
-| Path | `turnId` UUID | O | FE가 생성한 질문 ID |
-| Body | `message` 문자열 | O | trim 후 1~200자 |
+#### 요청 필드
 
-| HTTP | 응답 | 조건 |
+| 위치 | 필드 | 타입 | 필수 | 제약·설명 |
+|---|---|---|---|---|
+| Path | `conversationId` | string | 필수 | UUID v4, 채팅방 ID |
+| Path | `turnId` | string | 필수 | UUID v4, FE가 생성한 질문 ID |
+| Body | `message` | string | 필수 | trim 후 1~200자 |
+
+#### 응답
+
+| HTTP | 응답 모델 | 조건 |
 |---:|---|---|
 | `202` | `SuccessResponse<Turn>` | 새 질문 또는 처리 중인 같은 요청 |
 | `200` | `SuccessResponse<Turn>` | 같은 요청이 이미 종료됨 |
 | `409` | 오류 | 같은 `turnId`의 질문이 다르거나 다른 Turn 처리 중 |
 
+**202 · 질문 접수**
+
+```json
+{
+  "message": "질문 상태를 조회했습니다.",
+  "data": {
+    "turnId": "053c6b82-78e8-4b9c-9879-f1a7d193ef47",
+    "status": "PROCESSING",
+    "message": "후배 졸업선물 8만원 이하로 추천해줘",
+    "progressMessage": "선물을 찾고 있어요...",
+    "blocks": [],
+    "lastEventId": 0
+  }
+}
+```
+
 ### 3.3 Backend 제공 · 답변 스트림
+
+#### 요청
 
 ```http
 GET /api/v1/recommendations/conversations/{conversationId}/turns/{turnId}/events?afterEventId=0
@@ -220,11 +312,15 @@ Authorization: Bearer <login_access_token>
 Accept: text/event-stream
 ```
 
-| 위치 | 파라미터 | 필수 | 설명 |
-|---|---|:---:|---|
-| Path | `conversationId` UUID | O | 채팅방 ID |
-| Path | `turnId` UUID | O | 질문 ID |
-| Query | `afterEventId` 정수 | X | 이 값보다 큰 저장 이벤트부터 재생. 생략하면 `0` |
+#### 요청 필드
+
+| 위치 | 필드 | 타입 | 필수 | 제약·설명 |
+|---|---|---|---|---|
+| Path | `conversationId` | string | 필수 | UUID v4, 채팅방 ID |
+| Path | `turnId` | string | 필수 | UUID v4, 질문 ID |
+| Query | `afterEventId` | integer | 선택 | 이 값보다 큰 저장 이벤트부터 재생. 생략하면 `0` |
+
+#### 응답·처리 규칙
 
 브라우저 기본 `EventSource`는 Bearer header를 넣기 어렵습니다. FE는 `fetch`와 `ReadableStream`으로 연결합니다.
 
@@ -238,10 +334,14 @@ X-Accel-Buffering: no
 
 ### 3.4 Backend 제공 · 질문 취소
 
+#### 요청
+
 ```http
 PUT /api/v1/recommendations/conversations/{conversationId}/turns/{turnId}/cancellation
 Authorization: Bearer <login_access_token>
 ```
+
+#### 응답·처리 규칙
 
 | 항목 | 처리 |
 |---|---|
@@ -250,6 +350,26 @@ Authorization: Bearer <login_access_token>
 | `PROCESSING` Turn | `CANCELLED` 전환 시도 |
 | 이미 종료된 Turn | 기존 상태 유지 |
 | 완료·실패와 동시 처리 | 먼저 확정된 종료 상태 유지 |
+
+**200 · 취소가 먼저 확정된 경우**
+
+```json
+{
+  "message": "질문 상태를 조회했습니다.",
+  "data": {
+    "turnId": "053c6b82-78e8-4b9c-9879-f1a7d193ef47",
+    "status": "CANCELLED",
+    "message": "후배 졸업선물 8만원 이하로 추천해줘",
+    "blocks": [
+      {
+        "type": "text",
+        "text": "사회초년생 후배에게 어울리는 "
+      }
+    ],
+    "lastEventId": 2
+  }
+}
+```
 
 ## 4. Backend가 호출하는 AI API
 
@@ -354,6 +474,8 @@ sequenceDiagram
 
 AI가 상품 데이터를 갱신하고 싶을 때 호출합니다. Backend에 별도 호출 주기나 scheduler는 두지 않습니다.
 
+#### 요청
+
 ```http
 GET /internal/v1/ai/products/export
 Authorization: Bearer <service_token>
@@ -361,6 +483,8 @@ Accept: application/json
 ```
 
 Body와 Query는 없습니다. `data.products`에는 삭제되지 않고 카테고리가 유효한 전체 상품을 `productId` 오름차순으로 담습니다. 재고가 없는 상품도 `available: false`로 포함합니다.
+
+#### 성공 응답 · 200 OK
 
 ```json
 {
@@ -385,6 +509,8 @@ Body와 Query는 없습니다. `data.products`에는 삭제되지 않고 카테�
 ```
 
 JSON 예시는 원소 1개만 표시합니다. 실제 응답에는 조건에 맞는 전체 상품이 들어갑니다.
+
+#### 응답 필드
 
 | 응답 필드 | 타입 | 원본·계산 | 설명 |
 |---|---|---|---|
@@ -426,8 +552,6 @@ JSON 이름과 DB 컬럼은 아래처럼 매핑합니다. camelCase 개정 때�
 | `conversationId` | `conversation_id` |
 | `senderUserId` | `sender_id` |
 | `recipientUserId` | `recipient_id` |
-
-
 
 ### 7.1 새로 추가하는 테이블
 

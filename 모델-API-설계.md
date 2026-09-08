@@ -1,16 +1,16 @@
-# 📘 [선잘알(GiftAI)] AI 모델 API 설계서
+# 선잘알 AI 모델 API 설계서
 
-> **문서 버전**: `v3.1.0 (camelCase 연동 개정)`<br/>
-> **최종 수정일**: 2026-09-08<br/>
-> **적용 아키텍처**:<br/>
-> • **AI PostgreSQL 전면 도입**: Redis를 배제하고 AI 전용 PostgreSQL(`ai_chat` 대화 상태/작업 큐, `ai_search` 상품 벡터 검색)로 단일화<br/>
-> • **CQRS 상품 정본/복제본 분리**: Backend는 상품 정본 관리 및 `GET /export` 제공, AI는 로컬 pgvector에서 검색<br/>
-> • **FE 주도 멱등성 보장**: `PUT` 메서드 및 FE 생성 UUID v4 기반 네트워크 재시도 안전성 확보<br/>
-> • **저장형 SSE (Stored SSE)**: `afterEventId` 커서 기반 무손실 재생 및 `Block` 기반 구조화 응답<br/>
+| 항목 | 내용 |
+|---|---|
+| 문서 버전 | `v3.1.1` — 형식 정리, API 계약 변경 없음 |
+| 계약 기준일 | 2026-09-08, camelCase |
+| 문서 역할 | 연동 API 개요와 내부 설계 참고 |
+| 현재 연동 범위 | 채팅 7.1~7.5, 상품 export 7.7 |
+| 설계 검토 항목 | Worker 분리, 프로파일링 7.6·7.10. 채택·구현 완료를 뜻하지 않음 |
 
----
+채팅 상세는 [[AI 백엔드 채팅 API 명세서]], FE·Backend 전달본은 AI Wiki 홈의 `풀스택 AI 기능 연동 명세 v1`에서 확인합니다. 기존 문서에서 참조하는 **7.x 번호는 유지**합니다.
 
-## 📋 목차 (Table of Contents)
+## 빠른 찾기
 
 1. [시스템 전체 아키텍처 및 역할 분장](#1-시스템-전체-아키텍처-및-역할-분장)
 2. [공통 식별자 및 데이터 모델 규격](#2-공통-식별자-및-데이터-모델-규격)
@@ -29,9 +29,17 @@
 
 ---
 
-# 1. 시스템 전체 아키텍처 및 역할 분장
+## 1. 시스템 전체 아키텍처 및 역할 분장
 
 현재 풀스택 구현 대상은 `풀스택 AI 기능 연동 명세 v1` (AI Wiki 홈의 연동 명세 링크)의 채팅·상품 export입니다. 아래 Worker 분리와 7.6·7.10 프로파일링·추천풀 흐름은 설계 검토 항목이며 이번 표기 통일로 도입을 확정하지 않습니다.
+
+<details>
+<summary>전체 설계 다이어그램 보기</summary>
+
+- **AI PostgreSQL 전면 도입**: Redis를 배제하고 AI 전용 PostgreSQL(`ai_chat` 대화 상태/작업 큐, `ai_search` 상품 벡터 검색)로 단일화
+- **CQRS 상품 정본/복제본 분리**: Backend는 상품 정본 관리 및 `GET /export` 제공, AI는 로컬 pgvector에서 검색
+- **FE 주도 멱등성 보장**: `PUT` 메서드 및 FE 생성 UUID v4 기반 네트워크 재시도 안전성 확보
+- **저장형 SSE (Stored SSE)**: `afterEventId` 커서 기반 무손실 재생 및 `Block` 기반 구조화 응답
 
 ```mermaid
 flowchart TB
@@ -86,9 +94,11 @@ flowchart TB
     AICtrl -->|"비동기 추천풀 콜백<br/>POST /profile-cache"| Gateway
 ```
 
+</details>
+
 ---
 
-# 2. 공통 식별자 및 데이터 모델 규격
+## 2. 공통 식별자 및 데이터 모델 규격
 
 ### 2.1 주요 식별자와 입력
 
@@ -103,18 +113,32 @@ flowchart TB
 | `message` | trim 후 1~200자 | 사용자 질문 원문 |
 | `reason` | trim 후 1~200자 | 상품 추천 이유 |
 
+### 연동 표기와 응답 규칙
 
-### 연동 표기와 응답 규칙 — 2026-09-08 개정
+| 구분 | 형식·읽는 위치 |
+|---|---|
+| 일반 HTTP 성공 | `{message, data}`. Conversation·Turn은 `response.data`, 복구한 Turn은 `response.data.turns[]` |
+| HTTP 오류 | `{message, error: {code, traceId}}` |
+| SSE | 이벤트별 `data`를 그대로 전송. HTTP 성공 응답 형식으로 감싸지 않음 |
+| `turn.finished` | 최종 Turn 자체. 같은 시점의 HTTP 복구 응답 안 Turn과 동일 |
+| Turn 생성 실패 | Turn 내부의 `error: {message}`. HTTP 오류 응답과 구분 |
+| 두 `message` 필드 | 성공 응답 최상위 `message`는 처리 안내, `data.message`는 사용자 질문 |
 
-FE ↔ Backend ↔ AI의 요청·응답 JSON, SSE `data`, Query 이름은 **camelCase**로 통일합니다. Python 변수와 DB 컬럼은 snake_case를 유지하고 직렬화 경계에서 매핑합니다. `senderUserId`는 로그인 사용자의 `users.id`, `recipientUserId`는 수신자의 `users.id`이며 친구 관계의 `friendId`가 아닙니다.
+FE ↔ Backend ↔ AI의 JSON과 Query는 **camelCase**입니다. Python 변수와 DB 컬럼은 snake_case를 유지하고 직렬화 경계에서 매핑합니다. `senderUserId`와 `recipientUserId`는 각각 로그인 사용자와 수신자의 `users.id`이며, 친구 관계의 `friendId`가 아닙니다.
 
-일반 HTTP 성공 응답은 `{message, data}`, 실패 응답은 `{message, error: {code, traceId}}`입니다. 성공 `message`는 처리 안내이고 `data.message`는 Turn의 사용자 질문입니다. FE는 Conversation을 `response.data`, Turn을 `response.data` 또는 복구 응답의 `response.data.turns[]`에서 읽습니다. Backend는 AI의 성공 응답을 다시 감싸지 않고 한 번만 전달합니다.
+Backend는 AI의 성공 응답을 다시 감싸지 않고 한 번만 전달합니다. SSE의 이벤트 이름·`id`·순서는 그대로 유지합니다.
 
-SSE 이벤트는 HTTP 성공 봉투로 감싸지 않습니다. 이벤트 이름·`id`·순서는 유지하며 `turn.finished`의 `data`는 최종 Turn 자체입니다. 따라서 같은 시점의 종료 이벤트 payload와 HTTP 응답의 `data` 안 Turn은 같아야 합니다. Turn 내부의 `error: {message}`는 생성 실패 상태이며 HTTP 오류 봉투와 구분합니다.
+<details>
+<summary>2026-09-08 camelCase 전환 시 확인할 사항</summary>
 
 이 개정은 이전 snake_case 클라이언트와 호환되지 않습니다. 구 필드와 신 필드를 동시에 보내거나 구 Query를 무시해 `0`으로 처리하지 않습니다. FE·Backend·AI의 요청 작성, 응답 파싱, 저장된 SSE JSON을 함께 전환해야 합니다. DB 컬럼 변경이나 상대 팀 구현·배포 완료를 뜻하지 않습니다.
 
+</details>
+
 ### 2.2 채팅 응답 모델
+
+<details>
+<summary>TypeScript 공통 모델 펼치기</summary>
 
 ```typescript
 type SuccessResponse<T> = { message: string; data: T };
@@ -141,6 +165,8 @@ type Block =
 type ProductReference = { productId: number; reason: string };
 ```
 
+</details>
+
 - `message`는 사용자 질문, `blocks`는 AI 답변, `progressMessage`는 처리 중 안내입니다.
 - CardsBlock은 Turn당 최대 1개이며 상품은 1~3개, 같은 카드 안의 `productId`는 중복될 수 없습니다. 카드 없이 완료될 수도 있습니다.
 - `COMPLETED`, `CANCELLED`, `FAILED`에는 `progressMessage`를 포함하지 않습니다. `error`는 `FAILED`일 때만 필수로 포함합니다.
@@ -149,7 +175,7 @@ type ProductReference = { productId: number; reason: string };
 
 ---
 
-# 3. 오류 응답 적용 범위
+## 3. 오류 응답 적용 범위
 
 일반 HTTP 오류는 모든 연동 API에 동일한 봉투를 사용합니다. HTTP 상태·재시도 규칙은 각 endpoint를 따릅니다. SSE 연결이 시작되기 전의 오류에도 이 형식을 사용합니다. 이미 시작된 스트림과 Turn의 생성 실패 상태는 2절의 SSE 규칙을 따릅니다.
 
@@ -165,9 +191,30 @@ type ProductReference = { productId: number; reason: string };
 
 ---
 
-# 4. 엔드포인트 상세 명세 (7.1 ~ 7.10)
+## 4. 엔드포인트 상세 명세 (7.1 ~ 7.10)
 
-### 7.1 `PUT /v1/chat/conversations/{conversationId}` (대화 생성·복구)
+| 번호 | 항목 | 호출 방향·실행 위치 | 응답·형식 |
+|---|---|---|---|
+| 7.1 | 대화 생성·복구 | Backend → AI | `201/200`, Conversation |
+| 7.2 | 질문 접수 | Backend → AI | `202/200`, Turn |
+| 7.3 | 저장형 SSE | Backend → AI → Backend 중계 | `200`, SSE 이벤트 |
+| 7.4 | 취소 | Backend → AI | `200`, Turn |
+| 7.5 | 채팅 오류·복구 규칙 | 공통 규칙, 별도 endpoint 아님 | HTTP 오류·SSE 복구 |
+| 7.6 | 프로파일링 접수 | Backend → AI, 설계 검토 | `202`, 접수 상태 예시 |
+| 7.7 | 상품 export | AI → Backend | `200`, 전체 상품 목록 |
+| 7.8 | 헬스체크 | Backend·Probe → AI | `200`, 상태 예시 |
+| 7.9 | 검색 모듈 | AI 내부 함수, HTTP endpoint 아님 | 내부 검색 모델 |
+| 7.10 | 프로파일 캐시 콜백 | AI → Backend, 설계 검토 | `200`, 저장 결과 예시 |
+
+일반 HTTP 성공 응답은 `{message, data}`이며 표의 모델은 `data` 안 값입니다. SSE는 별도 이벤트 형식입니다. 설계 검토 항목의 JSON은 검토용 예시이며, 예시만으로 필수 필드·제약이 확정되는 것은 아닙니다.
+
+<a id="71-put-v1chatconversationsconversationid-대화-생성복구"></a>
+
+### 7.1 대화 생성·복구
+
+```http
+PUT /v1/chat/conversations/{conversationId}
+```
 
 아래 네 채팅 endpoint의 호출 주체는 **Backend → AI**입니다. 모든 요청에 `Authorization: Bearer <service_token>`을 사용하며 로그인 토큰은 AI에 전달하지 않습니다. FE는 Backend의 공개 API만 호출합니다.
 
@@ -182,8 +229,13 @@ Backend는 공개 API에서 로그인과 Conversation 소유권을 확인합니�
 
 FE 요청 Body는 `{"recipientUserId":42}`이며, Backend가 확인한 발신자 ID를 추가해 AI에 전달합니다.
 
+#### 요청 예시
+
 ```json
-{"senderUserId":7,"recipientUserId":42}
+{
+  "senderUserId": 7,
+  "recipientUserId": 42
+}
 ```
 
 | HTTP | 조건·응답 |
@@ -193,6 +245,8 @@ FE 요청 Body는 `{"recipientUserId":42}`이며, Backend가 확인한 발신자
 | `409` | 같은 UUID에 다른 사용자 조합이 저장됨 |
 
 새 대화의 응답 예시이며, 복구 시에는 저장된 Turn 목록을 반환합니다.
+
+#### 성공 응답 · 201 Created
 
 ```json
 {
@@ -208,12 +262,22 @@ FE 요청 Body는 `{"recipientUserId":42}`이며, Backend가 확인한 발신자
 
 ---
 
-### 7.2 `PUT /v1/chat/conversations/{conversationId}/turns/{turnId}` (질문 접수)
+<a id="72-put-v1chatconversationsconversationidturnsturnid-질문-접수"></a>
+
+### 7.2 질문 접수
+
+```http
+PUT /v1/chat/conversations/{conversationId}/turns/{turnId}
+```
 
 Turn과 실행 Job을 한 트랜잭션으로 저장한 뒤 응답합니다. 같은 UUID의 재요청은 작업을 중복 생성하지 않습니다.
 
+#### 요청 예시
+
 ```json
-{"message":"30대 직장 동료 집들이 선물 5만원대로 추천해줘"}
+{
+  "message": "30대 직장 동료 집들이 선물 5만원대로 추천해줘"
+}
 ```
 
 | HTTP | 조건·응답 |
@@ -221,6 +285,8 @@ Turn과 실행 Job을 한 트랜잭션으로 저장한 뒤 응답합니다. 같�
 | `202` | 신규 또는 아직 처리 중인 같은 요청, `SuccessResponse<Turn>` 반환 |
 | `200` | 같은 요청이 이미 완료·취소·실패함, `SuccessResponse<Turn>` 반환 |
 | `409` | 같은 ID에 다른 질문 또는 같은 대화의 다른 Turn이 처리 중 |
+
+#### 성공 응답 · 202 Accepted
 
 ```json
 {
@@ -238,7 +304,13 @@ Turn과 실행 Job을 한 트랜잭션으로 저장한 뒤 응답합니다. 같�
 
 ---
 
-### 7.3 `GET /v1/chat/conversations/{conversationId}/turns/{turnId}/events` (저장형 SSE)
+<a id="73-get-v1chatconversationsconversationidturnsturnidevents-저장형-sse"></a>
+
+### 7.3 저장형 SSE
+
+```http
+GET /v1/chat/conversations/{conversationId}/turns/{turnId}/events
+```
 
 Backend가 AI에 연결하고 저장된 이벤트를 FE에 버퍼링·변환 없이 중계합니다. FE는 로그인 Bearer header를 넣을 수 있는 `fetch`·`ReadableStream`을 사용합니다.
 
@@ -252,6 +324,9 @@ Content-Type: text/event-stream
 Cache-Control: no-store, no-transform
 X-Accel-Buffering: no
 ```
+
+<details>
+<summary>전체 SSE 프레임 예시 펼치기</summary>
 
 ```text
 id: 1
@@ -271,6 +346,8 @@ event: turn.finished
 data: {"turnId":"053c6b82-78e8-4b9c-9879-f1a7d193ef47","status":"COMPLETED","message":"30대 직장 동료 집들이 선물 5만원대로 추천해줘","blocks":[{"type":"text","text":"30대 동료에게 어울리는 집들이 선물을 골랐어요. "},{"type":"cards","products":[{"productId":1001,"reason":"예산과 집들이 상황에 잘 맞아요."}]}],"lastEventId":4}
 ```
 
+</details>
+
 | 규칙 | 처리 |
 |---|---|
 | 저장·전송 | 이벤트와 Turn 상태를 같은 트랜잭션으로 먼저 저장한 뒤 전송 |
@@ -285,7 +362,13 @@ data: {"turnId":"053c6b82-78e8-4b9c-9879-f1a7d193ef47","status":"COMPLETED","mes
 
 ---
 
-### 7.4 `PUT /v1/chat/conversations/{conversationId}/turns/{turnId}/cancellation` (질문 취소)
+<a id="74-put-v1chatconversationsconversationidturnsturnidcancellation-질문-취소"></a>
+
+### 7.4 질문 취소
+
+```http
+PUT /v1/chat/conversations/{conversationId}/turns/{turnId}/cancellation
+```
 
 Request Body는 없습니다. 성공 응답은 `200 OK`와 `SuccessResponse<Turn>`입니다.
 
@@ -298,6 +381,8 @@ Request Body는 없습니다. 성공 응답은 `200 OK`와 `SuccessResponse<Turn
 | 취소 후 도착한 모델 결과 | 저장하지 않음 |
 
 취소가 먼저 확정된 경우의 예시입니다.
+
+#### 성공 응답 · 200 OK
 
 ```json
 {
@@ -342,19 +427,29 @@ FE의 로그인 실패·접근 권한 오류는 Backend가 각각 `401`·`403`�
 
 ---
 
-### 7.6 `POST /api/internal/v1/ai/profile/extract-and-pool` (수신자 비동기 프로파일링 웹훅)
+<a id="76-post-apiinternalv1aiprofileextract-and-pool-수신자-비동기-프로파일링-웹훅"></a>
+
+### 7.6 수신자 비동기 프로파일링 웹훅
+
+```http
+POST /api/internal/v1/ai/profile/extract-and-pool
+```
 
 * **통신 방향**: `Main Backend (Spring Boot)` ➔ `AI Backend (FastAPI)`
 * **인증**: `Authorization: Bearer <serviceToken>`
 * **엔드포인트 설명**: 수신자의 취향/리뷰가 변경될 때 즉각적으로(Push) 호출되며, AI는 분석 완료를 기다리지 않고 즉시 `202 Accepted`를 반환하고 백그라운드에서 분석을 진행합니다.
 
-#### 📤 Request Body 예시
+#### 요청 예시
+
 ```json
 {
   "recipientUserId": 9871,
   "sourceVersion": 3,
   "dislikedCategories": [
-    { "categoryId": 12, "categoryName": "캠핑용품" }
+    {
+      "categoryId": 12,
+      "categoryName": "캠핑용품"
+    }
   ],
   "giftPreference": "실용적인 생활용품을 좋아하고 화려한 디자인보다 미니멀한 스타일을 선호합니다.",
   "reviews": [
@@ -369,7 +464,8 @@ FE의 로그인 실패·접근 권한 오류는 Backend가 각각 `401`·`403`�
 }
 ```
 
-#### 📥 Response Body (`202 Accepted`)
+#### 성공 응답 (`202 Accepted`)
+
 ```json
 {
   "message": "프로파일 분석이 시작되었습니다.",
@@ -383,7 +479,13 @@ FE의 로그인 실패·접근 권한 오류는 Backend가 각각 `401`·`403`�
 
 ---
 
-### 7.7 `GET /internal/v1/ai/products/export` (상품 전체 export)
+<a id="77-get-internalv1aiproductsexport-상품-전체-export"></a>
+
+### 7.7 상품 전체 export
+
+```http
+GET /internal/v1/ai/products/export
+```
 
 * **API 제공**: `Backend`
 * **호출 주체**: `AI 상품 색인 Worker`
@@ -391,7 +493,7 @@ FE의 로그인 실패·접근 권한 오류는 Backend가 각각 `401`·`403`�
 * **설명**: AI가 검색 색인을 갱신하고 싶을 때 Backend에서 전체 상품 목록을 받습니다. 호출 주기는 API 계약에 고정하지 않으며, 채팅 요청마다 호출하지 않습니다.
 * **Request Body·Query**: 없음
 
-#### Request
+#### 요청
 
 ```http
 GET /internal/v1/ai/products/export
@@ -450,12 +552,19 @@ Backend는 한 read-only transaction에서 같은 시점의 전체 목록을 반
 
 ---
 
-### 7.8 `GET /api/internal/v1/ai/health` (서빙 헬스체크)
+<a id="78-get-apiinternalv1aihealth-서빙-헬스체크"></a>
+
+### 7.8 서빙 헬스체크
+
+```http
+GET /api/internal/v1/ai/health
+```
 
 * **통신 방향**: `Main BE` / `K8s Probe` ➔ `AI Backend`
 * **엔드포인트 설명**: AI 서버 자체의 프로세스와 대화·검색 저장소(`ai_chat`, `ai_search`) 접근 상태를 병렬 점검합니다. 이 이름만으로 별도 DB 인스턴스 두 개를 요구하지 않으며, 실제 연결 구성은 배포 명세를 따릅니다.
 
-#### 📥 Response Body (`200 OK`)
+#### 성공 응답 (`200 OK`)
+
 ```json
 {
   "message": "서빙 상태를 조회했습니다.",
@@ -479,18 +588,31 @@ Backend는 한 read-only transaction에서 같은 시점의 전체 목록을 반
 
 ---
 
-### 7.10 `POST /api/internal/v1/recipients/{recipientUserId}/profile-cache` (30개 추천풀 콜백 저장)
+<a id="710-post-apiinternalv1recipientsrecipientuseridprofile-cache-30개-추천풀-콜백-저장"></a>
+
+### 7.10 30개 추천풀 콜백 저장
+
+```http
+POST /api/internal/v1/recipients/{recipientUserId}/profile-cache
+```
 
 * **통신 방향**: `AI Backend (Worker)` ➔ `Main Backend (Spring Boot)`
 * **엔드포인트 설명**: 7.6의 백그라운드 처리가 끝난 후, 산출된 Top 30 추천 풀을 백엔드 DB에 전달하여 캐싱합니다.
 
-#### 📤 Request Body
+#### 요청 예시
+
 ```json
 {
   "sourceVersion": 3,
   "profileStatus": "COMPLETED",
-  "preferredTags": ["실용적인", "생활용품", "미니멀"],
-  "dislikedTags": ["캠핑용품"],
+  "preferredTags": [
+    "실용적인",
+    "생활용품",
+    "미니멀"
+  ],
+  "dislikedTags": [
+    "캠핑용품"
+  ],
   "recommendedProducts": [
     {
       "productId": 101,
@@ -499,13 +621,20 @@ Backend는 한 read-only transaction에서 같은 시점의 전체 목록을 반
       "similarityScore": 0.912
     }
   ],
-  "profileEmbedding": [0.0125, -0.0452, 0.0318, 0.0091, -0.0211]
+  "profileEmbedding": [
+    0.0125,
+    -0.0452,
+    0.0318,
+    0.0091,
+    -0.0211
+  ]
 }
 ```
 
 위 JSON은 상품 1개와 벡터 원소 5개만 표시한 축약 예시입니다. 실제 추천풀 개수와 embedding 차원을 뜻하지 않습니다. 벡터의 전체 차원은 선택한 모델의 `d`를 따르며, 모델·차원과 Backend의 벡터 사용·저장 계약은 별도 확정 대상입니다.
 
-#### 📥 Response Body (`200 OK`)
+#### 성공 응답 (`200 OK`)
+
 ```json
 {
   "message": "프로파일 캐시가 성공적으로 저장되었습니다.",
@@ -519,9 +648,12 @@ Backend는 한 read-only transaction에서 같은 시점의 전체 목록을 반
 
 ---
 
-### 이전 수정 이력 (당시 계약 기준)
+## 이전 수정 이력
 
 아래 코멘트의 이전 필드명·응답 형식은 변경 경위이며 현행 규칙이 아닙니다. 현재 연동에는 위 본문의 2026-09-08 camelCase 개정을 적용합니다.
+
+<details>
+<summary>이전 계약과 수정 경위 펼치기</summary>
 
 ### 채팅·export 계약 복원 코멘트 — 2026-09-07 / Dylan
 
@@ -558,3 +690,5 @@ Backend는 한 read-only transaction에서 같은 시점의 전체 목록을 반
 7.6~7.10이 URL부터 시작해 7.1~7.5(이름만)와 형식이 달랐습니다. 이름만 남기도록 맞췄습니다. **7.6 앵커에 `수신자-`가 빠져 있어 목차에서 눌러도 이동하지 않던 것을 함께 고쳤습니다.**
 
 **손대지 않은 범위**: 채팅(7.1~7.5), §2 공통 식별자·데이터 모델, §3의 채팅 오류 블록, 7.7 상품 export, 7.9 검색 모듈. 위 코멘트가 복원한 계약은 그대로입니다.
+
+</details>
