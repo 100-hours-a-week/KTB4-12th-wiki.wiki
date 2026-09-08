@@ -62,7 +62,7 @@ Backend는 AI의 성공 응답을 다시 감싸지 않고 한 번만 전달합�
 
 ### 공통 응답 필드
 
-아래 경로는 일반 HTTP 성공 응답의 `data`를 기준으로 합니다. SSE `turn.finished`에서는 `data.` 접두사 없이 Turn 필드를 읽습니다. `선택` 필드는 없을 수 있으며, `조건부` 필드는 지정된 상태 규칙을 따릅니다.
+아래 Turn·Block 경로는 일반 HTTP Turn 응답을 기준으로 합니다. Conversation 복구 응답에서는 `data.` 대신 `data.turns[].`를, SSE `turn.finished`에서는 `data.` 접두사 없이 읽습니다. `선택` 필드는 없을 수 있으며, `조건부` 필드는 지정된 상태 규칙을 따릅니다.
 
 | 모델 | 응답 필드 | 타입 | 포함 | 의미·제약 |
 |---|---|---|---|---|
@@ -75,9 +75,12 @@ Backend는 AI의 성공 응답을 다시 감싸지 않고 한 번만 전달합�
 | Turn | `data.blocks` | Block[] | 필수 | AI 답변. 카드 없이 완료 가능 |
 | Turn | `data.lastEventId` | integer | 필수 | 마지막 저장 이벤트 ID, 0 이상 |
 | Turn | `data.error.message` | string | 조건부 | `FAILED`이면 필수. 그 외 상태에서 `error` 미포함 |
-| TextBlock | `type`, `text` | string | 필수 | `type: "text"`, 생성한 답변 텍스트 |
-| CardsBlock | `type`, `products` | string, ProductReference[] | 필수 | `type: "cards"`. Turn당 최대 1개, 상품 1~3개 |
-| ProductReference | `productId`, `reason` | integer, string | 필수 | 안전한 양의 정수 ID, 카드 내 중복 불가. 이유는 trim 후 1~200자 |
+| TextBlock | `data.blocks[].type` | string | 필수 | `"text"` |
+| TextBlock | `data.blocks[].text` | string | 필수 | 생성한 답변 텍스트 |
+| CardsBlock | `data.blocks[].type` | string | 필수 | `"cards"`. Turn당 카드 블록 최대 1개 |
+| CardsBlock | `data.blocks[].products` | ProductReference[] | 필수 | 상품 1~3개 |
+| ProductReference | `data.blocks[].products[].productId` | integer | 필수 | 안전한 양의 정수 ID, 카드 내 중복 불가 |
+| ProductReference | `data.blocks[].products[].reason` | string | 필수 | 추천 이유. trim 후 1~200자 |
 
 <a id="12-공통-데이터-모델-typescript-definition"></a>
 
@@ -305,6 +308,8 @@ Content-Type: application/json
 
 `202`는 접수 완료입니다. 이후 답변은 SSE로 받고, 이미 종료된 같은 Turn의 재요청은 저장된 결과를 반환합니다.
 
+HTTP `200`은 저장된 Turn 조회가 성공했다는 뜻입니다. 답변 생성 결과는 `data.status`로 판단합니다. `FAILED` Turn도 HTTP `200`으로 조회되며, 생성 실패 안내는 `data.error.message`에 있습니다. 종료된 Turn을 다시 생성하려면 새 Turn UUID를 사용합니다.
+
 ---
 
 ### 2.3 저장형 SSE 이벤트 스트림 (Stored SSE Streaming)
@@ -346,7 +351,7 @@ X-Accel-Buffering: no
 | `progress` | `{"message": string}` | 0회 이상 발행. 에이전트 단계 변경 시 안내 문구 전체 교체 |
 | `answer.delta` | `{"delta": string}` | 0회 이상 발행. 생성 텍스트의 증분. 마지막 텍스트 블록에 실시간 누적 |
 | `cards` | `{"products": ProductReference[]}` | 0~1회 발행. 답변 결론부의 추천 상품 배열 전달 |
-| `turn.finished` | `Turn (Full Object)` | **반드시 마지막에 1회 발행**. 최종 완료된 전체 Turn 모델 전달 후 연결 종료 |
+| `turn.finished` | `Turn (Full Object)` | **Turn당 마지막에 1회 저장**. `COMPLETED`, `CANCELLED`, `FAILED` 중 최종 상태의 전체 Turn 전달 후 연결 종료. 재연결 시 저장 이벤트 재생 가능 |
 
 #### 응답 예시
 
@@ -381,7 +386,61 @@ data: {"turnId":"053c6b82-78e8-4b9c-9879-f1a7d193ef47","status":"COMPLETED","mes
 
 * `afterEventId`가 현재 턴의 `lastEventId`보다 크면 `409 Conflict`를 반환합니다.
 * 이미 종료된 턴에 대해 `afterEventId=0`으로 요청 시, 저장된 1번 이벤트부터 마지막 이벤트까지 즉시 재생한 후 정상 종료합니다.
+* 이미 종료된 턴에서 `afterEventId=lastEventId`이면 재생할 이벤트 없이 연결을 종료합니다. `turn.finished`를 새로 만들지 않습니다.
 * Keep-alive 핑은 SSE 코멘트(`: keep-alive\n\n`)로 전송하며 이벤트 ID를 소비하지 않습니다.
+
+#### 종료 상태 읽기
+
+SSE 연결의 HTTP `200`이나 `turn.finished` 수신만으로 답변 생성 성공을 판단하지 않습니다. 최종 Turn 전체를 반영한 뒤 `status`를 확인합니다.
+
+| `status` | 해석·표시 |
+|---|---|
+| `COMPLETED` | 답변 생성 완료. 카드가 없어도 정상 완료일 수 있음 |
+| `CANCELLED` | 취소 확정. 취소 시점까지 저장된 부분 `blocks` 보존 |
+| `FAILED` | 생성 실패. `error.message`로 실패 안내 |
+
+<details>
+<summary>검증 서버에서 확인한 실패·카드 없는 완료 예시</summary>
+
+서로 다른 Turn의 종료 이벤트만 발췌했습니다. 앞선 이벤트는 생략했으며, `id`는 각 Turn에 실제 저장된 값입니다.
+
+**생성 실패의 종료 이벤트**
+
+```text
+id: 2
+event: turn.finished
+data: {"turnId":"760c85a2-1116-4c30-b0e3-e394e018bd88","status":"FAILED","message":"후배 졸업선물 8만원 이하로 추천해줘","blocks":[],"lastEventId":2,"error":{"message":"답변을 만들지 못했습니다. 다시 시도해 주세요."}}
+```
+
+**같은 Turn UUID·질문으로 재요청한 HTTP `200` 응답**
+
+```json
+{
+  "message": "질문 상태를 조회했습니다.",
+  "data": {
+    "turnId": "760c85a2-1116-4c30-b0e3-e394e018bd88",
+    "status": "FAILED",
+    "message": "후배 졸업선물 8만원 이하로 추천해줘",
+    "blocks": [],
+    "lastEventId": 2,
+    "error": {
+      "message": "답변을 만들지 못했습니다. 다시 시도해 주세요."
+    }
+  }
+}
+```
+
+**카드 없는 정상 완료의 종료 이벤트**
+
+```text
+id: 6
+event: turn.finished
+data: {"turnId":"463a6c46-1f61-41ac-a55e-02d2e3e4bbf2","status":"COMPLETED","message":"후배 졸업선물 8만원 이하로 추천해줘","blocks":[{"type":"text","text":"조건에 맞는 상품을 찾지 못했어요. 예산이나 원하는 종류를 조금 더 알려주세요."}],"lastEventId":6}
+```
+
+두 경우 모두 종료 후 취소 요청은 기존 Turn을 HTTP `200`으로 반환하며, `afterEventId=lastEventId` 스트림은 추가 이벤트 없이 끝납니다. 로컬 검증 서버의 응답 예시이며 상대 팀의 구현·배포 상태를 뜻하지 않습니다.
+
+</details>
 
 ---
 
@@ -439,6 +498,8 @@ Authorization: Bearer <service_token>
 3. 취소 이후 모델이나 도구로부터 지연 도착한 결과는 DB에 저장되지 않고 폐기됩니다.
 4. 완료·취소·실패 중 먼저 커밋된 종료 상태를 유지합니다. 이미 `COMPLETED`, `CANCELLED`, `FAILED`이면 기존 Turn을 반환합니다.
 5. 취소 커밋은 이후 결과의 저장을 막지만 외부 모델 프로세스의 즉시 종료를 보장하지 않습니다. 실행 중단 요청과 별개로 Worker는 쓰기 전에 Turn 상태와 유효한 lease를 검사합니다.
+
+취소 API의 HTTP `200`만으로 `CANCELLED`를 표시하지 않습니다. 응답의 `data.status`가 최종 상태이며, 먼저 완료·실패했다면 `COMPLETED`·`FAILED`일 수 있습니다.
 
 ---
 

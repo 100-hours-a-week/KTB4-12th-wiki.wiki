@@ -124,7 +124,7 @@ Backend는 AI의 성공 응답을 다시 감싸지 않고 한 번만 전달합�
 
 ### 공통 응답 필드
 
-아래 경로는 일반 HTTP 성공 응답의 `data`를 기준으로 합니다. SSE `turn.finished`에서는 `data.` 접두사 없이 Turn 필드를 읽습니다. `선택` 필드는 없을 수 있으며, `조건부` 필드는 지정된 상태 규칙을 따릅니다.
+아래 Turn·Block 경로는 일반 HTTP Turn 응답을 기준으로 합니다. Conversation 복구 응답에서는 `data.` 대신 `data.turns[].`를, SSE `turn.finished`에서는 `data.` 접두사 없이 읽습니다. `선택` 필드는 없을 수 있으며, `조건부` 필드는 지정된 상태 규칙을 따릅니다.
 
 | 모델 | 응답 필드 | 타입 | 포함 | 의미·제약 |
 |---|---|---|---|---|
@@ -137,9 +137,12 @@ Backend는 AI의 성공 응답을 다시 감싸지 않고 한 번만 전달합�
 | Turn | `data.blocks` | Block[] | 필수 | AI 답변. 카드 없이 완료 가능 |
 | Turn | `data.lastEventId` | integer | 필수 | 마지막 저장 이벤트 ID, 0 이상 |
 | Turn | `data.error.message` | string | 조건부 | `FAILED`이면 필수. 그 외 상태에서 `error` 미포함 |
-| TextBlock | `type`, `text` | string | 필수 | `type: "text"`, 생성한 답변 텍스트 |
-| CardsBlock | `type`, `products` | string, ProductReference[] | 필수 | `type: "cards"`. Turn당 최대 1개, 상품 1~3개 |
-| ProductReference | `productId`, `reason` | integer, string | 필수 | 안전한 양의 정수 ID, 카드 내 중복 불가. 이유는 trim 후 1~200자 |
+| TextBlock | `data.blocks[].type` | string | 필수 | `"text"` |
+| TextBlock | `data.blocks[].text` | string | 필수 | 생성한 답변 텍스트 |
+| CardsBlock | `data.blocks[].type` | string | 필수 | `"cards"`. Turn당 카드 블록 최대 1개 |
+| CardsBlock | `data.blocks[].products` | ProductReference[] | 필수 | 상품 1~3개 |
+| ProductReference | `data.blocks[].products[].productId` | integer | 필수 | 안전한 양의 정수 ID, 카드 내 중복 불가 |
+| ProductReference | `data.blocks[].products[].reason` | string | 필수 | 추천 이유. trim 후 1~200자 |
 
 ### 성공 응답 모델
 
@@ -407,7 +410,7 @@ Backend가 임의의 `turn.finished` 이벤트를 만들지는 않습니다. 종
 | `progress` | `{message}` | 진행 문구 전체 교체 |
 | `answer.delta` | `{delta}` | text block이 없으면 만들고, 있으면 마지막 text block에 이어 붙임 |
 | `cards` | `{products:[{productId,reason}]}` | 상품 카드 참조 추가 |
-| `turn.finished` | 최종 `Turn` | Turn 전체 교체 후 스트림 종료 |
+| `turn.finished` | 최종 `Turn` | Turn 전체 교체 후 스트림 종료. `status`로 완료·취소·실패 구분 |
 
 ```text
 id: 3
@@ -434,6 +437,28 @@ SSE event ID가 없거나 data를 해석할 수 없으면 다음 순서로 복�
 2. 해당 Turn을 `response.data.turns[]`의 최신 값으로 교체합니다.
 3. Turn이 종료 상태면 스트림을 끝냅니다.
 4. Turn이 `PROCESSING`이면 복구한 `lastEventId`로 SSE에 다시 연결합니다.
+
+### 종료 상태와 재시도 판단
+
+HTTP 성공과 답변 생성 성공은 별도로 판단합니다. 종료된 Turn의 조회·동일 요청 재시도·취소는 HTTP `200`이어도 `data.status`가 `FAILED`일 수 있습니다. SSE도 `turn.finished` 안의 `status`로 결과를 읽습니다.
+
+| 최종 `status` | FE 처리 |
+|---|---|
+| `COMPLETED` | 최종 `blocks` 반영. 카드가 없어도 정상 완료일 수 있음 |
+| `CANCELLED` | 취소 확정 표시와 저장된 부분 `blocks` 보존 |
+| `FAILED` | Turn의 `error.message`로 실패 안내. HTTP 오류의 `error.code`와 구분 |
+
+취소 요청의 HTTP `200`만으로 화면을 `CANCELLED`로 바꾸지 않습니다. 먼저 완료·실패가 확정됐다면 반환된 `COMPLETED`·`FAILED`를 유지합니다.
+
+| 상황 | 다음 요청·처리 |
+|---|---|
+| 질문 PUT 응답을 받지 못함 | 같은 Conversation·Turn UUID와 같은 질문으로 PUT 재시도. `202`이면 처리 중, `200`이면 저장된 종료 결과 반영 |
+| 정상 SSE 연결 단절 | 마지막으로 반영한 ID를 `afterEventId`로 보내 재연결 |
+| 이벤트 ID 누락·data 해석 실패 | 위 복구 절차에 따라 Conversation PUT → `data.turns[]` 교체 → `PROCESSING`일 때만 복구한 `lastEventId`로 재연결 |
+| 종료된 Turn에서 `afterEventId=lastEventId` | 추가 이벤트 없이 스트림 종료. 새 `turn.finished`를 기다리지 않음 |
+| 종료된 답변을 다시 생성하고 싶음 | 새 Turn UUID로 질문 PUT. 같은 UUID 재요청은 저장 결과 조회 |
+
+실패·카드 없는 완료의 HTTP/SSE 예시는 [AI 백엔드 채팅 API 명세서](https://github.com/100-hours-a-week/KTB4-12th-wiki/wiki/AI-백엔드-채팅-API-명세서#종료-상태-읽기)에서 확인합니다.
 
 ### 상품 카드 표시
 

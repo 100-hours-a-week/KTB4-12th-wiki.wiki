@@ -8,7 +8,7 @@
 | 현재 연동 범위 | 채팅 7.1~7.5, 상품 export 7.7 |
 | 설계 검토 항목 | Worker 분리, 프로파일링 7.6·7.10. 채택·구현 완료를 뜻하지 않음 |
 
-채팅 상세는 [[AI 백엔드 채팅 API 명세서]], FE·Backend 전달본은 AI Wiki 홈의 `풀스택 AI 기능 연동 명세 v1`에서 확인합니다. 기존 문서에서 참조하는 **7.x 번호는 유지**합니다.
+채팅 상세는 [[AI 백엔드 채팅 API 명세서]], FE·Backend 전달본은 [AI Wiki 홈의 연동 명세](AI-Wiki#연동-명세)에서 확인합니다. 기존 문서에서 참조하는 **7.x 번호는 유지**합니다.
 
 ## 빠른 찾기
 
@@ -31,13 +31,13 @@
 
 ## 1. 시스템 전체 아키텍처 및 역할 분장
 
-현재 풀스택 구현 대상은 `풀스택 AI 기능 연동 명세 v1` (AI Wiki 홈의 연동 명세 링크)의 채팅·상품 export입니다. 아래 Worker 분리와 7.6·7.10 프로파일링·추천풀 흐름은 설계 검토 항목이며 이번 표기 통일로 도입을 확정하지 않습니다.
+현재 풀스택 구현 대상은 [AI Wiki 홈의 연동 명세](AI-Wiki#연동-명세)에 있는 채팅·상품 export입니다. 아래 Worker 분리와 7.6·7.10 프로파일링·추천풀 흐름은 설계 검토 항목이며 이번 표기 통일로 도입을 확정하지 않습니다.
 
 <details>
 <summary>전체 설계 다이어그램 보기</summary>
 
 - **AI PostgreSQL 전면 도입**: Redis를 배제하고 AI 전용 PostgreSQL(`ai_chat` 대화 상태/작업 큐, `ai_search` 상품 벡터 검색)로 단일화
-- **CQRS 상품 정본/복제본 분리**: Backend는 상품 정본 관리 및 `GET /export` 제공, AI는 로컬 pgvector에서 검색
+- **CQRS 상품 정본/복제본 분리**: Backend는 상품 정본 관리 및 `GET /internal/v1/ai/products/export` 제공, AI는 로컬 pgvector에서 검색
 - **FE 주도 멱등성 보장**: `PUT` 메서드 및 FE 생성 UUID v4 기반 네트워크 재시도 안전성 확보
 - **저장형 SSE (Stored SSE)**: `afterEventId` 커서 기반 무손실 재생 및 `Block` 기반 구조화 응답
 
@@ -87,7 +87,7 @@ flowchart TB
     AIChatDB -->|"저장 이벤트 조회 / SSE 재생"| AICtrl
     AIAgent -->|"로컬 벡터 검색 (HTTP 왕복 없음)"| AISearchDB
 
-    IndexWorker -->|"전체 목록 수신<br/>GET /products/export"| ProductExport
+    IndexWorker -->|"전체 목록 수신<br/>GET /internal/v1/ai/products/export"| ProductExport
     IndexWorker --> Embedding
     IndexWorker --> AISearchDB
 
@@ -197,7 +197,7 @@ type ProductReference = { productId: number; reason: string };
 |---|---|---|---|
 | 7.1 | 대화 생성·복구 | Backend → AI | `201/200`, Conversation |
 | 7.2 | 질문 접수 | Backend → AI | `202/200`, Turn |
-| 7.3 | 저장형 SSE | Backend → AI → Backend 중계 | `200`, SSE 이벤트 |
+| 7.3 | 저장형 SSE | Backend → AI (응답은 FE로 중계) | `200`, SSE 이벤트 |
 | 7.4 | 취소 | Backend → AI | `200`, Turn |
 | 7.5 | 채팅 오류·복구 규칙 | 공통 규칙, 별도 endpoint 아님 | HTTP 오류·SSE 복구 |
 | 7.6 | 프로파일링 접수 | Backend → AI, 설계 검토 | `202`, 접수 상태 예시 |
@@ -431,6 +431,8 @@ FE의 로그인 실패·접근 권한 오류는 Backend가 각각 `401`·`403`�
 
 ### 7.6 수신자 비동기 프로파일링 웹훅
 
+> 설계 검토용입니다. 현재 채팅·상품 export 연동의 구현 대상에는 포함하지 않습니다.
+
 ```http
 POST /api/internal/v1/ai/profile/extract-and-pool
 ```
@@ -591,6 +593,8 @@ GET /api/internal/v1/ai/health
 <a id="710-post-apiinternalv1recipientsrecipientuseridprofile-cache-30개-추천풀-콜백-저장"></a>
 
 ### 7.10 30개 추천풀 콜백 저장
+
+> 설계 검토용입니다. 현재 채팅·상품 export 연동의 구현 대상에는 포함하지 않습니다.
 
 ```http
 POST /api/internal/v1/recipients/{recipientUserId}/profile-cache
