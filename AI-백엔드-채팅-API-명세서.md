@@ -6,23 +6,23 @@
 | 계약 기준일 | 2026-09-08, camelCase |
 | 담당 | Dylan (AI Engineering) |
 | 호출 방향 | Backend → AI. FE는 Backend 공개 API 호출 |
-| 범위 | 대화 생성·복구, 질문 접수, 저장형 SSE, 취소 |
+| 범위 | 대화 생성·복구, 질문 접수·상태 조회, 답변 이벤트 구독·재생, 답변 생성 취소 |
 
 ## 빠른 찾기
 
 - [공통 규격](#1-공통-규격)
-- [대화 세션 생성 및 복구 (Conversation)](#21-대화-세션-생성-및-복구-conversation)
-- [질문 접수 및 턴 생성 (Turn Submission)](#22-질문-접수-및-턴-생성-turn-submission)
-- [저장형 SSE 이벤트 스트림 (Stored SSE Streaming)](#23-저장형-sse-이벤트-스트림-stored-sse-streaming)
-- [질문 생성 취소 (Cancellation)](#24-질문-생성-취소-cancellation)
+- [대화 생성·복구](#21-대화-생성복구)
+- [질문 접수·상태 조회](#22-질문-접수상태-조회)
+- [답변 이벤트 구독·재생](#23-답변-이벤트-구독재생)
+- [답변 생성 취소](#24-답변-생성-취소)
 - [HTTP 오류](#3-http-에러-코드-매핑-요약)
 
 | 기능 | Method | Base Path 뒤 경로 | 성공 응답 |
 |---|---|---|---|
 | 대화 생성·복구 | `PUT` | `/{conversationId}` | `201` 또는 `200`, Conversation |
-| 질문 접수 | `PUT` | `/{conversationId}/turns/{turnId}` | `202` 또는 `200`, Turn |
-| SSE | `GET` | `/{conversationId}/turns/{turnId}/events` | `200`, 이벤트 스트림 |
-| 취소 | `PUT` | `/{conversationId}/turns/{turnId}/cancellation` | `200`, Turn |
+| 질문 접수·상태 조회 | `PUT` | `/{conversationId}/turns/{turnId}` | `202` 또는 `200`, Turn |
+| 답변 이벤트 구독·재생 | `GET` | `/{conversationId}/turns/{turnId}/events` | `200`, 이벤트 스트림 |
+| 답변 생성 취소 | `PUT` | `/{conversationId}/turns/{turnId}/cancellation` | `200`, Turn |
 
 Base Path는 `/v1/chat/conversations`입니다. 표의 Conversation·Turn은 일반 HTTP 응답의 `data`에 담깁니다.
 
@@ -161,7 +161,9 @@ export interface ErrorResponse {
 
 각 항목은 **요청 → 요청 필드 → 응답 → 처리 규칙** 순서입니다. 공통 인증·오류는 위 규격과 [HTTP 오류](#3-http-에러-코드-매핑-요약)를 함께 적용합니다. 필수는 요청에 반드시 포함, 선택은 생략 가능을 뜻합니다.
 
-### 2.1 대화 세션 생성 및 복구 (Conversation)
+<a id="21-대화-세션-생성-및-복구-conversation"></a>
+
+### 2.1 대화 생성·복구
 
 대화 세션을 신규 생성하거나, 기존 세션의 상태 및 전체 턴 이력을 복구합니다.
 
@@ -252,9 +254,11 @@ Content-Type: application/json
 
 ---
 
-### 2.2 질문 접수 및 턴 생성 (Turn Submission)
+<a id="22-질문-접수-및-턴-생성-turn-submission"></a>
 
-사용자 질의를 접수하고, 턴 상태(`PROCESSING`) 및 작업(`turn_jobs`)을 등록합니다.
+### 2.2 질문 접수·상태 조회
+
+새 질문이면 턴 상태(`PROCESSING`)와 작업(`turn_jobs`)을 등록합니다. 같은 Turn UUID와 같은 질문으로 재요청하면 기존 Turn 상태를 반환합니다.
 
 #### 요청
 
@@ -312,9 +316,11 @@ HTTP `200`은 저장된 Turn 조회가 성공했다는 뜻입니다. 답변 생�
 
 ---
 
-### 2.3 저장형 SSE 이벤트 스트림 (Stored SSE Streaming)
+<a id="23-저장형-sse-이벤트-스트림-stored-sse-streaming"></a>
 
-특정 턴의 생성 과정(진행 알림, 텍스트 스트리밍 청크, 상품 카드, 종료 스냅샷)을 실시간으로 수신합니다.
+### 2.3 답변 이벤트 구독·재생
+
+특정 턴의 진행 알림, 답변 텍스트, 상품 카드, 종료 스냅샷을 SSE로 받습니다. `afterEventId` 이후의 저장 이벤트부터 재생하고, 처리 중인 Turn이면 새 이벤트도 이어서 수신합니다.
 
 #### 요청
 
@@ -444,7 +450,9 @@ data: {"turnId":"463a6c46-1f61-41ac-a55e-02d2e3e4bbf2","status":"COMPLETED","mes
 
 ---
 
-### 2.4 질문 생성 취소 (Cancellation)
+<a id="24-질문-생성-취소-cancellation"></a>
+
+### 2.4 답변 생성 취소
 
 처리 중인 턴의 취소를 확정하고 이후 모델·도구 결과가 반영되지 않도록 합니다. 외부 추론·검색 호출의 실제 중단은 해당 Adapter가 지원하는 범위에서 요청합니다.
 

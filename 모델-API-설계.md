@@ -17,9 +17,9 @@
 3. [오류 응답 적용 범위](#3-오류-응답-적용-범위)
 4. [엔드포인트 상세 명세 (7.1 ~ 7.10)](#4-엔드포인트-상세-명세-71--710)
    - [7.1 대화 생성·복구](#71-put-v1chatconversationsconversationid-대화-생성복구)
-   - [7.2 질문 접수](#72-put-v1chatconversationsconversationidturnsturnid-질문-접수)
-   - [7.3 저장형 SSE](#73-get-v1chatconversationsconversationidturnsturnidevents-저장형-sse)
-   - [7.4 질문 취소](#74-put-v1chatconversationsconversationidturnsturnidcancellation-질문-취소)
+   - [7.2 질문 접수·상태 조회](#72-질문-접수상태-조회)
+   - [7.3 답변 이벤트 구독·재생](#73-답변-이벤트-구독재생)
+   - [7.4 답변 생성 취소](#74-답변-생성-취소)
    - [7.5 채팅 오류와 복구](#75-채팅-오류와-복구)
    - [7.6 수신자 비동기 프로파일링 웹훅](#76-post-apiinternalv1aiprofileextract-and-pool-수신자-비동기-프로파일링-웹훅)
    - [7.7 상품 전체 export](#77-get-internalv1aiproductsexport-상품-전체-export)
@@ -196,9 +196,9 @@ type ProductReference = { productId: number; reason: string };
 | 번호 | 항목 | 호출 방향·실행 위치 | 응답·형식 |
 |---|---|---|---|
 | 7.1 | 대화 생성·복구 | Backend → AI | `201/200`, Conversation |
-| 7.2 | 질문 접수 | Backend → AI | `202/200`, Turn |
-| 7.3 | 저장형 SSE | Backend → AI (응답은 FE로 중계) | `200`, SSE 이벤트 |
-| 7.4 | 취소 | Backend → AI | `200`, Turn |
+| 7.2 | 질문 접수·상태 조회 | Backend → AI | `202/200`, Turn |
+| 7.3 | 답변 이벤트 구독·재생 | Backend → AI (응답은 FE로 중계) | `200`, SSE 이벤트 |
+| 7.4 | 답변 생성 취소 | Backend → AI | `200`, Turn |
 | 7.5 | 채팅 오류·복구 규칙 | 공통 규칙, 별도 endpoint 아님 | HTTP 오류·SSE 복구 |
 | 7.6 | 프로파일링 접수 | Backend → AI, 설계 검토 | `202`, 접수 상태 예시 |
 | 7.7 | 상품 export | AI → Backend | `200`, 전체 상품 목록 |
@@ -264,7 +264,9 @@ FE 요청 Body는 `{"recipientUserId":42}`이며, Backend가 확인한 발신자
 
 <a id="72-put-v1chatconversationsconversationidturnsturnid-질문-접수"></a>
 
-### 7.2 질문 접수
+<a id="72-질문-접수"></a>
+
+### 7.2 질문 접수·상태 조회
 
 ```http
 PUT /v1/chat/conversations/{conversationId}/turns/{turnId}
@@ -306,7 +308,9 @@ Turn과 실행 Job을 한 트랜잭션으로 저장한 뒤 응답합니다. 같�
 
 <a id="73-get-v1chatconversationsconversationidturnsturnidevents-저장형-sse"></a>
 
-### 7.3 저장형 SSE
+<a id="73-저장형-sse"></a>
+
+### 7.3 답변 이벤트 구독·재생
 
 ```http
 GET /v1/chat/conversations/{conversationId}/turns/{turnId}/events
@@ -364,7 +368,9 @@ data: {"turnId":"053c6b82-78e8-4b9c-9879-f1a7d193ef47","status":"COMPLETED","mes
 
 <a id="74-put-v1chatconversationsconversationidturnsturnidcancellation-질문-취소"></a>
 
-### 7.4 질문 취소
+<a id="74-질문-취소"></a>
+
+### 7.4 답변 생성 취소
 
 ```http
 PUT /v1/chat/conversations/{conversationId}/turns/{turnId}/cancellation

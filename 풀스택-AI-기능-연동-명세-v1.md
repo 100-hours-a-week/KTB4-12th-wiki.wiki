@@ -27,10 +27,10 @@ AI 채팅 연동과 상품 export는 이 문서를 기준으로 합니다. 로�
 
 | 호출 주체 | Method | Backend endpoint | 용도 |
 |---|---|---|---|
-| FE | `PUT` | `/api/v1/recommendations/conversations/{conversationId}` | 채팅방 생성·복구 |
-| FE | `PUT` | `/api/v1/recommendations/conversations/{conversationId}/turns/{turnId}` | 질문 접수 |
-| FE | `GET` | `/api/v1/recommendations/conversations/{conversationId}/turns/{turnId}/events` | 답변 SSE |
-| FE | `PUT` | `/api/v1/recommendations/conversations/{conversationId}/turns/{turnId}/cancellation` | 질문 취소 |
+| FE | `PUT` | `/api/v1/recommendations/conversations/{conversationId}` | 대화 생성·복구 |
+| FE | `PUT` | `/api/v1/recommendations/conversations/{conversationId}/turns/{turnId}` | 질문 접수·상태 조회 |
+| FE | `GET` | `/api/v1/recommendations/conversations/{conversationId}/turns/{turnId}/events` | 답변 이벤트 구독·재생 |
+| FE | `PUT` | `/api/v1/recommendations/conversations/{conversationId}/turns/{turnId}/cancellation` | 답변 생성 취소 |
 | AI | `GET` | `/internal/v1/ai/products/export` | 전체 상품 동기화 |
 
 Backend는 위 API와 함께 AI의 `/v1/chat` API를 호출하는 연동 코드를 둡니다. 채팅 실행과 SSE 이벤트 생성은 AI가 담당합니다.
@@ -45,9 +45,9 @@ sequenceDiagram
     participant BE as Backend
     participant AI
 
-    FE->>BE: 채팅방 생성·복구
+    FE->>BE: 대화 생성·복구
     BE->>BE: 사용자 확인, binding 저장
-    BE->>AI: 채팅방 생성·복구
+    BE->>AI: 대화 생성·복구
     AI-->>BE: {message, data: Conversation}
     BE-->>FE: {message, data: Conversation}
     FE->>BE: 질문 접수
@@ -206,7 +206,7 @@ HTTP 오류 응답은 아래 형식입니다. `message`는 안내, `error.code`�
 
 ## 3. Backend가 제공하는 채팅 API
 
-네 API 모두 로그인 Access Token을 확인합니다. 채팅방 생성·복구 API는 binding을 만들거나 기존 값을 확인하고, 나머지 세 API는 로그인 사용자가 binding DB의 `sender_id`인지 확인합니다.
+네 API 모두 로그인 Access Token을 확인합니다. 대화 생성·복구 API는 binding을 만들거나 기존 값을 확인하고, 나머지 세 API는 로그인 사용자가 binding DB의 `sender_id`인지 확인합니다.
 
 | HTTP | 공통 오류 |
 |---:|---|
@@ -218,7 +218,9 @@ HTTP 오류 응답은 아래 형식입니다. `message`는 안내, `error.code`�
 | `429` | 요청 제한. 같은 UUID로 재시도 가능 |
 | `503` | AI 연결·인증·처리 실패. 같은 UUID로 재시도 가능 |
 
-### 3.1 Backend 제공 · 채팅방 생성·복구
+<a id="31-backend-제공--채팅방-생성복구"></a>
+
+### 3.1 Backend 제공 · 대화 생성·복구
 
 #### 요청
 
@@ -261,7 +263,9 @@ Backend는 기존 정책으로 사용자를 확인한 뒤 Conversation binding�
 
 이 API가 만료된 Conversation에 대해 `404`를 반환하면 FE는 이전 UUID를 다시 쓰지 않고 새 `conversationId`로 새 대화를 시작합니다.
 
-### 3.2 Backend 제공 · 질문 접수
+<a id="32-backend-제공--질문-접수"></a>
+
+### 3.2 Backend 제공 · 질문 접수·상태 조회
 
 #### 요청
 
@@ -305,7 +309,9 @@ Content-Type: application/json
 }
 ```
 
-### 3.3 Backend 제공 · 답변 스트림
+<a id="33-backend-제공--답변-스트림"></a>
+
+### 3.3 Backend 제공 · 답변 이벤트 구독·재생
 
 #### 요청
 
@@ -335,7 +341,9 @@ Cache-Control: no-store, no-transform
 X-Accel-Buffering: no
 ```
 
-### 3.4 Backend 제공 · 질문 취소
+<a id="34-backend-제공--질문-취소"></a>
+
+### 3.4 Backend 제공 · 답변 생성 취소
 
 #### 요청
 
@@ -380,10 +388,10 @@ Authorization: Bearer <login_access_token>
 
 | Backend 공개 API | AI endpoint | Backend 처리 | AI 성공 응답 |
 |---|---|---|---|
-| Conversation PUT | `PUT /v1/chat/conversations/{conversationId}` | 로그인 ID를 `senderUserId`로 추가하고 `{senderUserId, recipientUserId}` 전달 | `201` 또는 `200` + `SuccessResponse<Conversation>` |
-| Turn PUT | `PUT /v1/chat/conversations/{conversationId}/turns/{turnId}` | Conversation binding 확인 후 `{message}` 전달 | `202` 또는 `200` + `SuccessResponse<Turn>` |
-| Events GET | `GET /v1/chat/conversations/{conversationId}/turns/{turnId}/events` | 생략된 cursor를 `0`으로 바꾸고 `afterEventId` 전달 | `200` SSE |
-| Cancellation PUT | `PUT /v1/chat/conversations/{conversationId}/turns/{turnId}/cancellation` | Conversation binding 확인 후 Body 없이 호출 | `200` + `SuccessResponse<Turn>` |
+| 대화 생성·복구 | `PUT /v1/chat/conversations/{conversationId}` | 로그인 ID를 `senderUserId`로 추가하고 `{senderUserId, recipientUserId}` 전달 | `201` 또는 `200` + `SuccessResponse<Conversation>` |
+| 질문 접수·상태 조회 | `PUT /v1/chat/conversations/{conversationId}/turns/{turnId}` | Conversation binding 확인 후 `{message}` 전달 | `202` 또는 `200` + `SuccessResponse<Turn>` |
+| 답변 이벤트 구독·재생 | `GET /v1/chat/conversations/{conversationId}/turns/{turnId}/events` | 생략된 cursor를 `0`으로 바꾸고 `afterEventId` 전달 | `200` SSE |
+| 답변 생성 취소 | `PUT /v1/chat/conversations/{conversationId}/turns/{turnId}/cancellation` | Conversation binding 확인 후 Body 없이 호출 | `200` + `SuccessResponse<Turn>` |
 
 AI가 `turnId`가 해당 Conversation에 속하는지 확인합니다. Backend는 Turn을 별도로 저장하지 않습니다.
 
