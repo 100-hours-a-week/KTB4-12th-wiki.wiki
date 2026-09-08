@@ -95,7 +95,7 @@ sequenceDiagram
 | `recipientUserId` | 안전한 양의 정수 | FE 입력 | 선물을 받을 사용자 ID, Backend가 확인 |
 | `productId` | 안전한 양의 정수 | Backend | 상품 ID |
 | `categoryId` | 안전한 양의 정수 | Backend | 카테고리 ID |
-| `message` | 문자열 | FE | trim 후 1~200자 |
+| `message` | 문자열 | FE | trim 후 1자 이상 200자 이하 |
 | `afterEventId` | 0 이상 정수 | FE | 마지막으로 반영한 SSE event ID, 생략하면 `0` |
 
 JSON 필드는 `camelCase`를 사용합니다. 정의하지 않은 요청 필드는 허용하지 않습니다.
@@ -132,7 +132,7 @@ Backend는 AI의 성공 응답을 다시 감싸지 않고 한 번만 전달합�
 | Conversation | `data.turns` | Turn[] | 필수 | 대화의 Turn 목록. 새 대화는 `[]` |
 | Turn | `data.turnId` | string | 필수 | UUID v4 |
 | Turn | `data.status` | string | 필수 | `PROCESSING`, `COMPLETED`, `CANCELLED`, `FAILED` |
-| Turn | `data.message` | string | 필수 | 사용자 질문. trim 후 1~200자 |
+| Turn | `data.message` | string | 필수 | 사용자 질문. trim 후 1자 이상 200자 이하 |
 | Turn | `data.progressMessage` | string | 선택 | 처리 중 안내. 종료 상태에서는 미포함 |
 | Turn | `data.blocks` | Block[] | 필수 | AI 답변. 카드 없이 완료 가능 |
 | Turn | `data.lastEventId` | integer | 필수 | 마지막 저장 이벤트 ID, 0 이상 |
@@ -140,9 +140,9 @@ Backend는 AI의 성공 응답을 다시 감싸지 않고 한 번만 전달합�
 | TextBlock | `data.blocks[].type` | string | 필수 | `"text"` |
 | TextBlock | `data.blocks[].text` | string | 필수 | 생성한 답변 텍스트 |
 | CardsBlock | `data.blocks[].type` | string | 필수 | `"cards"`. Turn당 카드 블록 최대 1개 |
-| CardsBlock | `data.blocks[].products` | ProductReference[] | 필수 | 상품 1~3개 |
+| CardsBlock | `data.blocks[].products` | ProductReference[] | 필수 | 상품 1개 이상 3개 이하 |
 | ProductReference | `data.blocks[].products[].productId` | integer | 필수 | 안전한 양의 정수 ID, 카드 내 중복 불가 |
-| ProductReference | `data.blocks[].products[].reason` | string | 필수 | 추천 이유. trim 후 1~200자 |
+| ProductReference | `data.blocks[].products[].reason` | string | 필수 | 추천 이유. trim 후 1자 이상 200자 이하 |
 
 ### 성공 응답 모델
 
@@ -181,7 +181,14 @@ type ProductReference = {
 
 `Turn.message`는 사용자가 보낸 질문 원문입니다. AI 답변은 `blocks`, 처리 중 안내 문구는 `progressMessage`에 들어갑니다.
 
-채팅 API의 성공 응답 본문은 `SuccessResponse<Conversation>` 또는 `SuccessResponse<Turn>`입니다. 카드 block은 Turn 하나에 최대 1개이고, 상품은 1~3개입니다. 같은 카드 안에서는 `productId`가 중복될 수 없습니다. `reason`은 trim 후 1~200자입니다.
+채팅 API의 일반 HTTP 성공 응답 본문은 `SuccessResponse<Conversation>` 또는 `SuccessResponse<Turn>`입니다. SSE는 이벤트별 data 형식을 사용하며, `turn.finished`의 data는 응답 봉투 없이 최종 `Turn`을 담습니다.
+
+카드 block의 제약은 다음과 같습니다.
+
+- Turn 하나에 카드 block은 최대 1개입니다.
+- 카드 하나의 상품 수는 1개 이상 3개 이하입니다.
+- 같은 카드 안에서는 `productId`가 중복될 수 없습니다.
+- `reason`은 앞뒤 공백을 제거한 후 1자 이상 200자 이하입니다.
 
 | `status` | 의미 | 필드 규칙 |
 |---|---|---|
@@ -283,7 +290,7 @@ Content-Type: application/json
 |---|---|---|---|---|
 | Path | `conversationId` | string | 필수 | UUID v4, 채팅방 ID |
 | Path | `turnId` | string | 필수 | UUID v4, FE가 생성한 질문 ID |
-| Body | `message` | string | 필수 | trim 후 1~200자 |
+| Body | `message` | string | 필수 | trim 후 1자 이상 200자 이하 |
 
 #### 응답
 
@@ -429,7 +436,7 @@ data: {"products":[{"productId":1203,"reason":"예산과 용도에 맞아요."}]
 | 상황·항목 | 처리 규칙 |
 |---|---|
 | event ID | Turn마다 1부터 연속 증가 |
-| 정상 이벤트 순서 | `progress`와 `answer.delta`는 0회 이상, `cards`는 0~1회, 마지막 `turn.finished`는 1회 |
+| 정상 이벤트 순서 | `progress`와 `answer.delta`는 0회 이상, `cards`는 최대 1회, 마지막 `turn.finished`는 1회 |
 | `cards` 이후 | `answer.delta`를 더 보내지 않음 |
 | `turn.finished` 이후 | 이벤트를 더 만들지 않음 |
 | keep-alive comment | event ID를 소비하지 않음 |
@@ -470,7 +477,7 @@ HTTP 성공과 답변 생성 성공은 별도로 판단합니다. 종료된 Turn
 
 ### 상품 카드 표시
 
-채팅은 `{productId, reason}`만 반환합니다. FE는 카드의 상품 1~3개에 대해 기존 `GET /products/{productId}`를 호출하고 `response.data.product`를 읽습니다. 실제 서비스의 공통 URL prefix는 Backend 라우팅 설정을 따릅니다.
+채팅은 `{productId, reason}`만 반환합니다. FE는 카드에 포함된 각 상품에 대해 기존 `GET /products/{productId}`를 호출하고 `response.data.product`를 읽습니다. 실제 서비스의 공통 URL prefix는 Backend 라우팅 설정을 따릅니다.
 
 | 카드에 필요한 값 | 기존 상품 상세의 camelCase 필드 |
 |---|---|
