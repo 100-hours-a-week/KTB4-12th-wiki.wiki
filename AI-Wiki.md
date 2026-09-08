@@ -28,6 +28,7 @@
 <br />
 
 ## 연동 명세
+- [[풀스택 AI 기능 연동 명세 v1]] — FE·Backend 전달용 채팅·SSE·상품 export 명세
 - [[AI 백엔드 채팅 API 명세서]]
 
 <br />
