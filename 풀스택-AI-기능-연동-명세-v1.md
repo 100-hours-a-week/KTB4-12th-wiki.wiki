@@ -85,9 +85,8 @@ sequenceDiagram
 
 ### ID와 입력
 
-**질문 길이 개정 · 2026-09-09**: `message`는 앞뒤 공백 제거 후 **1자 이상 1,000자 이하**입니다. 추천 이유 `reason`은 기존 **1자 이상 200자 이하**, 최종 카드 상품 수는 최대 3개를 유지합니다. 길이는 Unicode code point 수로 판정합니다. FE에서는 trim한 문자열을 `Array.from(text).length`로 세어 JavaScript의 UTF-16 길이와 혼동하지 않습니다. 자동 자르기로 다른 질문을 만들지 않고 초과 입력은 400으로 거절합니다.
 
-AI 문서·로컬 검증 서버에 반영한 개정이며 FE·Backend 배포 완료를 뜻하지 않습니다. FE 입력 검증과 Backend DTO 길이 제한도 함께 1,000자로 맞춰야 합니다. AI 운영 DB에서 질문을 VARCHAR(200)으로 만들었다면 컬럼 확장을 먼저 적용합니다. 경로·UUID 재사용·상태·SSE 형식은 유지합니다.
+
 
 숫자 ID는 FE의 JavaScript에서도 안전하게 다룰 수 있도록 `1..9007199254740991` 범위만 사용합니다.
 
@@ -103,6 +102,26 @@ AI 문서·로컬 검증 서버에 반영한 개정이며 FE·Backend 배포 완
 | `afterEventId` | 0 이상 정수 | FE | 마지막으로 반영한 SSE event ID, 생략하면 `0` |
 
 JSON 필드는 `camelCase`를 사용합니다. 정의하지 않은 요청 필드는 허용하지 않습니다.
+
+#### 입력 처리
+
+| 항목 | 규칙 |
+|---|---|
+| 길이 | `message`: trim 후 1자 이상 1,000자 이하. `reason`: 1자 이상 200자 이하. 카드 상품은 최대 3개 |
+| 계산 기준 | Unicode code point 수. FE는 trim한 문자열에 `Array.from(text).length` 적용 |
+| 초과 입력 | 자동으로 자르지 않고 HTTP `400` 반환 |
+
+<details>
+<summary>적용 안내 · 질문 길이 변경 (2026-09-09)</summary>
+
+| 항목 | 규칙 |
+|---|---|
+| 반영 완료 | AI 문서·로컬 검증 서버. FE·Backend 배포 완료를 뜻하지 않음 |
+| FE·Backend | 입력 검증과 DTO 제한을 1,000자로 맞춤 |
+| AI 운영 DB | 기존 질문 컬럼이 VARCHAR(200)이면 상한 활성화 전에 확장 |
+| 유지 사항 | 경로·UUID 재사용·상태·SSE 형식 유지 |
+
+</details>
 
 ### 연동 표기와 응답 규칙
 
@@ -500,12 +519,17 @@ HTTP 성공과 답변 생성 성공은 별도로 판단합니다. 종료된 Turn
 
 ### 404와 이벤트 누락의 복구 순서
 
-- Turn 접수·이벤트 구독·취소에서 404를 받았다는 이유만으로 대화를 새로 만들지 않습니다. 우선 **같은 conversationId·사용자 조합으로 Conversation PUT**을 호출합니다.
-- 복구된 `turns`에 대상 Turn이 있으면 그 상태를 반영합니다. PROCESSING일 때만 `lastEventId` 이후를 구독하고, 종료 상태면 추가 생성하지 않습니다.
-- 대화는 있지만 대상 Turn이 없고 기존 질문 접수를 복구하려는 경우, **원래 turnId·message**로 접수 PUT을 다시 보냅니다. 취소만 하려던 요청에서 새 질문을 자동 생성하지 않습니다.
-- Conversation PUT 자체가 만료 등으로 404이면 기존 ID 재사용을 중단합니다. 새 질문을 보낼 때 새 conversationId를 생성합니다.
-- SSE의 중복 ID는 무시하되 다음 ID가 연속되지 않으면 해당 payload를 적용하지 않고 Conversation PUT으로 복구합니다. 네트워크 chunk 하나가 SSE 프레임 하나라는 보장은 없으므로 UTF-8 디코딩과 프레임 경계 처리를 끝낸 뒤 ID를 검사합니다.
-- 재연결은 간격을 늘려 시도하고 화면 이탈·사용자 취소 시 재연결 루프를 중단합니다. 연결 재시도 중에도 같은 Turn UUID를 유지합니다.
+| 발생 상황 | 처리 순서 |
+|---|---|
+| Turn 접수·이벤트 구독·취소에서 404 | 새 대화를 만들기 전에 같은 conversationId·사용자 조합으로 Conversation PUT |
+| 복구된 대화에 대상 Turn이 있음 | 현재 상태 반영. PROCESSING이면 lastEventId 이후 구독, 종료 상태면 추가 생성 없음 |
+| 대화는 있고 대상 Turn은 없음 | 기존 질문 접수 복구일 때만 원래 turnId·message로 PUT 재요청. 취소 요청에서 질문 자동 생성 금지 |
+| Conversation PUT 자체가 만료 등으로 404 | 기존 ID 재사용 중단. 새 질문을 보낼 때 새 conversationId 생성 |
+| SSE 중복 ID | 무시 |
+| 다음 SSE ID가 불연속 | 해당 payload를 적용하지 않고 Conversation PUT으로 복구 |
+| 재연결 | 간격을 늘려 재시도, 같은 Turn UUID 유지. 화면 이탈·사용자 취소 시 루프 중단 |
+
+> **SSE 파싱**: 네트워크 chunk와 SSE 프레임은 일치하지 않을 수 있습니다. UTF-8 디코딩과 프레임 경계 처리를 마친 뒤 ID를 검사합니다.
 
 ## 6. 상품 전체 동기화
 

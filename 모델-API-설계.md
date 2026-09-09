@@ -155,7 +155,13 @@ SSE data와 Turn 내부 `error`에는 이 봉투를 적용하지 않습니다.
 
 #### 출력 스키마
 
-아래 Turn·Block 경로는 일반 HTTP Turn 응답을 기준으로 합니다. Conversation 복구 응답에서는 `data.` 대신 `data.turns[].`를, SSE `turn.finished`에서는 `data.` 접두사 없이 읽습니다. `선택` 필드는 없을 수 있으며, `조건부` 필드는 지정된 상태 규칙을 따릅니다.
+| 응답 위치 | 아래 필드표 읽는 방법 |
+|---|---|
+| 일반 HTTP Turn 응답 | `data.` 경로 그대로 사용 |
+| Conversation 복구 | Turn·Block의 `data.`를 `data.turns[].`로 변경 |
+| SSE `turn.finished` | Turn·Block의 `data.` 접두사 없이 사용 |
+
+> **포함 규칙**: 선택 필드는 생략 가능하며 조건부 필드는 상태 규칙을 따릅니다. Nullable N인 필드는 있을 때 null을 보내지 않습니다. 빈 `blocks`·`turns`는 `[]`입니다.
 
 | 모델 | 응답 필드 | 타입 | 포함 | Nullable | 의미·제약 |
 |---|---|---|---|---|---|
@@ -177,6 +183,8 @@ SSE data와 Turn 내부 `error`에는 이 봉투를 적용하지 않습니다.
 | ProductReference | `data.blocks[].products[].reason` | string | 필수 | N | 추천 이유. trim 후 1자 이상 200자 이하 |
 
 
+#### 상태별 포함 규칙
+
 | Turn.status | progressMessage | error | blocks |
 |---|---|---|---|
 | PROCESSING | 선택 | 미포함 | 빈 배열 또는 저장된 답변 |
@@ -184,7 +192,7 @@ SSE data와 Turn 내부 `error`에는 이 봉투를 적용하지 않습니다.
 | CANCELLED | 미포함 | 미포함 | 취소 전 저장한 부분 답변 보존 |
 | FAILED | 미포함 | `{message: string}` 필수 | 실패 시점에 저장된 답변 |
 
-`Nullable: N`은 필드가 있을 때 `null`을 보내지 않는다는 뜻입니다. 선택 필드의 값이 없으면 키를 생략합니다. `blocks`와 `turns`의 빈 값은 `[]`입니다.
+
 
 
 <details>
@@ -217,11 +225,7 @@ type ProductReference = { productId: number; reason: string };
 
 </details>
 
-- `message`는 사용자 질문, `blocks`는 AI 답변, `progressMessage`는 처리 중 안내입니다.
-- CardsBlock은 Turn당 최대 1개이며 상품은 1개 이상 3개 이하, 같은 카드 안의 `productId`는 중복될 수 없습니다. 카드 없이 완료될 수도 있습니다.
-- `COMPLETED`, `CANCELLED`, `FAILED`에는 `progressMessage`를 포함하지 않습니다. `error`는 `FAILED`일 때만 필수로 포함합니다.
-- `turn.finished`와 Conversation 복구 응답은 같은 Turn 모델을 사용합니다.
-- 상품 카드에는 `productId`, `reason`만 저장·전송합니다. FE는 기존 Backend 상품 API에서 최신 상품명·가격·이미지·판매 상태를 조회하고, 조회 실패·판매 불가 상품은 카드에서 제외합니다.
+> **상품 카드 표시**: AI는 `productId`·`reason`만 저장·전송합니다. FE는 기존 Backend 상품 API에서 최신 상품명·가격·이미지·판매 상태를 조회하고, 조회 실패·판매 불가 상품은 제외합니다.
 
 ---
 
@@ -288,7 +292,7 @@ type ProductReference = { productId: number; reason: string };
 PUT /v1/chat/conversations/{conversationId}
 ```
 
-#### 입력 스키마
+#### 요청 스키마
 
 | 위치 | 필드 | 타입 | 필수 | Nullable | 기본값·제약 |
 |---|---|---|---|---|---|
@@ -298,23 +302,15 @@ PUT /v1/chat/conversations/{conversationId}
 | Body | `senderUserId` | integer | 필수 | N | 안전한 양의 정수; Backend가 로그인 사용자에서 주입 |
 | Body | `recipientUserId` | integer | 필수 | N | 안전한 양의 정수; 수신자의 users.id |
 
-Query는 없습니다. FE의 공개 요청에는 `recipientUserId`만 담고 로그인 Bearer 토큰을 사용합니다. `senderUserId`와 서비스 토큰은 Backend가 구성합니다. 동일 리소스를 복구·재요청하므로 PUT을 사용합니다.
+#### 요청 구성
 
-출력 필드는 [공통 채팅 응답 모델](#22-채팅-응답-모델), 오류는 [채팅 오류와 복구](#75-채팅-오류와-복구)를 따릅니다.
+| 항목 | 규칙 |
+|---|---|
+| Query | 없음 |
+| FE 요청 | Body는 `{"recipientUserId":42}`. 로그인 Bearer 토큰 사용 |
+| Backend 구성 | 확인한 senderUserId와 서비스 토큰을 추가해 AI 호출 |
 
-
-채팅 endpoint의 호출 주체는 **Backend → AI**입니다. 모든 요청에 `Authorization: Bearer <service_token>`을 사용하며 로그인 토큰은 AI에 전달하지 않습니다. FE는 Backend의 공개 API만 호출합니다.
-
-| 기능 | FE → Backend 공개 경로 | Backend → AI 내부 경로 |
-|---|---|---|
-| 생성·복구 | `PUT /api/v1/recommendations/conversations/{conversationId}` | `PUT /v1/chat/conversations/{conversationId}` |
-| 질문 접수 | `PUT /api/v1/recommendations/conversations/{conversationId}/turns/{turnId}` | `PUT /v1/chat/conversations/{conversationId}/turns/{turnId}` |
-| 답변 스트림 | `GET /api/v1/recommendations/conversations/{conversationId}/turns/{turnId}/events` | `GET /v1/chat/conversations/{conversationId}/turns/{turnId}/events` |
-| 취소 | `PUT /api/v1/recommendations/conversations/{conversationId}/turns/{turnId}/cancellation` | `PUT /v1/chat/conversations/{conversationId}/turns/{turnId}/cancellation` |
-
-Backend는 공개 API에서 로그인과 Conversation 소유권을 확인합니다. 생성·복구 때 binding을 저장·commit한 뒤 AI를 호출하며, AI 호출이 실패해도 binding은 유지합니다. 이후 요청에서는 로그인 사용자가 binding의 발신자인지 확인하고, AI는 Turn의 Conversation 소속을 확인합니다.
-
-FE 요청 Body는 `{"recipientUserId":42}`이며, Backend가 확인한 발신자 ID를 추가해 AI에 전달합니다.
+> **참조**: [공통 응답 모델](#22-채팅-응답-모델) · [오류·복구 규칙](#75-채팅-오류와-복구)
 
 #### 요청 예시
 
@@ -325,15 +321,17 @@ FE 요청 Body는 `{"recipientUserId":42}`이며, Backend가 확인한 발신자
 }
 ```
 
+#### 응답 규칙
+
 | HTTP | 조건·응답 |
 |---|---|
 | `201` | 새 Conversation 생성, `SuccessResponse<Conversation>` 반환 |
 | `200` | 같은 UUID·발신자·수신자의 재요청, 현재 전체 `SuccessResponse<Conversation>` 반환 |
 | `409` | 같은 UUID에 다른 사용자 조합이 저장됨 |
 
-새 대화의 응답 예시이며, 복구 시에는 저장된 Turn 목록을 반환합니다.
+> **복구 응답**: 동일 모델로 저장된 Turn 목록을 반환합니다.
 
-#### 성공 응답 · 201 Created
+#### 응답 예시 · 201 Created
 
 ```json
 {
@@ -382,7 +380,30 @@ FE 요청 Body는 `{"recipientUserId":42}`이며, Backend가 확인한 발신자
 
 </details>
 
-복구도 이 PUT을 사용하므로 별도 Conversation GET은 제공하지 않습니다. Conversation PUT 자체가 만료로 `404`이면 새 UUID로 대화를 시작합니다. 다른 endpoint의 `404` 복구 순서는 7.5를 따릅니다.
+#### 처리 규칙
+
+| 항목 | 규칙 |
+|---|---|
+| 인증·소유권 | Backend가 로그인과 Conversation 소유권 확인 |
+| 생성·복구 | binding 저장·commit 후 AI 호출. AI 호출 실패에도 binding 유지 |
+| 이후 요청 | Backend는 로그인 사용자와 binding의 발신자 일치 확인. AI는 Turn의 Conversation 소속 확인 |
+| Method | 동일 리소스의 생성·복구·재요청이므로 PUT 사용 |
+
+<details>
+<summary>공개·내부 경로 비교</summary>
+
+채팅 endpoint의 호출 주체는 **Backend → AI**입니다. 모든 요청에 `Authorization: Bearer <service_token>`을 사용하며 로그인 토큰은 AI에 전달하지 않습니다. FE는 Backend의 공개 API만 호출합니다.
+
+| 기능 | FE → Backend 공개 경로 | Backend → AI 내부 경로 |
+|---|---|---|
+| 생성·복구 | `PUT /api/v1/recommendations/conversations/{conversationId}` | `PUT /v1/chat/conversations/{conversationId}` |
+| 질문 접수 | `PUT /api/v1/recommendations/conversations/{conversationId}/turns/{turnId}` | `PUT /v1/chat/conversations/{conversationId}/turns/{turnId}` |
+| 답변 스트림 | `GET /api/v1/recommendations/conversations/{conversationId}/turns/{turnId}/events` | `GET /v1/chat/conversations/{conversationId}/turns/{turnId}/events` |
+| 취소 | `PUT /api/v1/recommendations/conversations/{conversationId}/turns/{turnId}/cancellation` | `PUT /v1/chat/conversations/{conversationId}/turns/{turnId}/cancellation` |
+
+</details>
+
+> **복구 경로**: 별도 Conversation GET은 없습니다. Conversation PUT 자체가 만료로 404이면 새 UUID를 사용하고, 다른 endpoint의 404는 [7.5 복구 규칙](#75-채팅-오류와-복구)을 따릅니다.
 
 ---
 
@@ -392,15 +413,11 @@ FE 요청 Body는 `{"recipientUserId":42}`이며, Backend가 확인한 발신자
 
 ### 7.2 질문 접수·상태 조회
 
-**질문 길이 개정 · 2026-09-09**: `message`는 앞뒤 공백 제거 후 **1자 이상 1,000자 이하**입니다. 추천 이유 `reason`은 기존 **1자 이상 200자 이하**, 최종 카드 상품 수는 최대 3개를 유지합니다. 길이는 Unicode code point 수로 판정합니다. FE에서는 trim한 문자열을 `Array.from(text).length`로 세어 JavaScript의 UTF-16 길이와 혼동하지 않습니다. 자동 자르기로 다른 질문을 만들지 않고 초과 입력은 400으로 거절합니다.
-
-AI 문서·로컬 검증 서버에 반영한 개정이며 FE·Backend 배포 완료를 뜻하지 않습니다. FE 입력 검증과 Backend DTO 길이 제한도 함께 1,000자로 맞춰야 합니다. AI 운영 DB에서 질문을 VARCHAR(200)으로 만들었다면 컬럼 확장을 먼저 적용합니다. 경로·UUID 재사용·상태·SSE 형식은 유지합니다.
-
 ```http
 PUT /v1/chat/conversations/{conversationId}/turns/{turnId}
 ```
 
-#### 입력 스키마
+#### 요청 스키마
 
 | 위치 | 필드 | 타입 | 필수 | Nullable | 기본값·제약 |
 |---|---|---|---|---|---|
@@ -410,12 +427,17 @@ PUT /v1/chat/conversations/{conversationId}/turns/{turnId}
 | Path | `turnId` | string | 필수 | N | UUID v4; 같은 질문 재시도 시 동일 값 |
 | Body | `message` | string | 필수 | N | trim 후 1부터 1,000자; 기본값 없음 |
 
-Query는 없습니다. UUID로 작업 중복 생성을 막으므로 PUT을 사용하며, 202는 생성 완료가 아닌 접수 완료를 뜻합니다.
+> **Query**: 없음. `202`는 접수 완료이며 답변 생성 완료가 아닙니다.
 
-출력 필드는 [공통 채팅 응답 모델](#22-채팅-응답-모델), 오류는 [채팅 오류와 복구](#75-채팅-오류와-복구)를 따릅니다.
+> **참조**: [공통 응답 모델](#22-채팅-응답-모델) · [오류·복구 규칙](#75-채팅-오류와-복구)
 
+#### 입력 처리
 
-Turn과 실행 Job을 한 트랜잭션으로 저장한 뒤 응답합니다. 같은 UUID의 재요청은 작업을 중복 생성하지 않습니다.
+| 항목 | 규칙 |
+|---|---|
+| 길이 | `message`: trim 후 1자 이상 1,000자 이하. `reason`: 1자 이상 200자 이하. 카드 상품은 최대 3개 |
+| 계산 기준 | Unicode code point 수. FE는 trim한 문자열에 `Array.from(text).length` 적용 |
+| 초과 입력 | 자동으로 자르지 않고 HTTP `400` 반환 |
 
 #### 요청 예시
 
@@ -425,13 +447,15 @@ Turn과 실행 Job을 한 트랜잭션으로 저장한 뒤 응답합니다. 같�
 }
 ```
 
+#### 응답 규칙
+
 | HTTP | 조건·응답 |
 |---|---|
 | `202` | 신규 또는 아직 처리 중인 같은 요청, `SuccessResponse<Turn>` 반환 |
 | `200` | 같은 요청이 이미 완료·취소·실패함, `SuccessResponse<Turn>` 반환 |
 | `409` | 같은 ID에 다른 질문 또는 같은 대화의 다른 Turn이 처리 중 |
 
-#### 성공 응답 · 202 Accepted
+#### 응답 예시 · 202 Accepted
 
 ```json
 {
@@ -447,6 +471,25 @@ Turn과 실행 Job을 한 트랜잭션으로 저장한 뒤 응답합니다. 같�
 }
 ```
 
+#### 처리 규칙
+
+| 항목 | 규칙 |
+|---|---|
+| 접수 | Turn과 실행 Job을 같은 트랜잭션으로 저장한 뒤 응답 |
+| 멱등성 | UUID로 작업 중복 생성을 막는 PUT. 동일 UUID의 재요청은 기존 작업 사용 |
+
+<details>
+<summary>적용 안내 · 질문 길이 변경 (2026-09-09)</summary>
+
+| 항목 | 규칙 |
+|---|---|
+| 반영 완료 | AI 문서·로컬 검증 서버. FE·Backend 배포 완료를 뜻하지 않음 |
+| FE·Backend | 입력 검증과 DTO 제한을 1,000자로 맞춤 |
+| AI 운영 DB | 기존 질문 컬럼이 VARCHAR(200)이면 상한 활성화 전에 확장 |
+| 유지 사항 | 경로·UUID 재사용·상태·SSE 형식 유지 |
+
+</details>
+
 ---
 
 <a id="73-get-v1chatconversationsconversationidturnsturnidevents-저장형-sse"></a>
@@ -459,7 +502,7 @@ Turn과 실행 Job을 한 트랜잭션으로 저장한 뒤 응답합니다. 같�
 GET /v1/chat/conversations/{conversationId}/turns/{turnId}/events
 ```
 
-#### 입력 스키마
+#### 요청 스키마
 
 | 위치 | 필드 | 타입 | 필수 | Nullable | 기본값·제약 |
 |---|---|---|---|---|---|
@@ -469,12 +512,19 @@ GET /v1/chat/conversations/{conversationId}/turns/{turnId}/events
 | Path | `turnId` | string | 필수 | N | UUID v4; 해당 Conversation 소속 |
 | Query | `afterEventId` | integer | 선택 | N | 생략 시 0; 0부터 현재 lastEventId까지, 초과 시 409 |
 
-Body는 없습니다. 저장된 이벤트를 조회하므로 GET을 사용합니다. Query 값은 URL에서 정수의 문자열 표현으로 전송하며 생략과 `null` 문자열은 다릅니다.
+#### 요청 구성
 
-출력 필드는 [공통 채팅 응답 모델](#22-채팅-응답-모델), 오류는 [채팅 오류와 복구](#75-채팅-오류와-복구)를 따릅니다.
+| 항목 | 규칙 |
+|---|---|
+| Body | 없음 |
+| Method | 저장된 이벤트 조회이므로 GET |
+| Query 표현 | 정수를 URL 문자열로 전송. 생략과 `null` 문자열은 다름 |
 
+> **참조**: [공통 응답 모델](#22-채팅-응답-모델) · [오류·복구 규칙](#75-채팅-오류와-복구)
 
-Backend가 AI에 연결하고 저장된 이벤트를 FE에 버퍼링·변환 없이 중계합니다. FE는 로그인 Bearer header를 넣을 수 있는 `fetch`·`ReadableStream`을 사용합니다.
+> **연결 방식**: FE는 로그인 Bearer header를 넣는 `fetch`·`ReadableStream`을 사용합니다. Backend는 AI의 저장 이벤트를 버퍼링·변환 없이 중계합니다.
+
+#### 응답 헤더
 
 ```http
 Content-Type: text/event-stream
@@ -534,9 +584,7 @@ data: {"turnId":"053c6b82-78e8-4b9c-9879-f1a7d193ef47","status":"COMPLETED","mes
 | 연결 단절 | 생성 취소가 아님. AI는 작업을 계속하며 이벤트 저장 |
 | Backend 역할 | AI 이벤트만 중계. 종료 이벤트를 임의로 만들지 않음 |
 
-이미 종료된 Turn에서 `afterEventId=lastEventId`이면 추가 이벤트 없이 연결을 종료합니다. `turn.finished`를 새로 만들지 않습니다. HTTP 200은 스트림 연결 성공이며 생성 결과는 최종 Turn의 `status`로 판단합니다.
-
-`progress`는 안내 문구 전체 교체, `answer.delta`는 마지막 text block에 이어 붙이기, `cards`는 상품 참조 추가, `turn.finished`는 최종 Turn 전체 교체 후 연결 종료로 처리합니다.
+> **종료 판단**: HTTP 200은 연결 성공입니다. 생성 결과는 최종 Turn의 `status`를 확인합니다. 종료된 Turn에서 `afterEventId=lastEventId`이면 추가 이벤트 없이 연결을 닫고 `turn.finished`를 새로 만들지 않습니다.
 
 ---
 
@@ -593,7 +641,7 @@ data: {"turnId":"463a6c46-1f61-41ac-a55e-02d2e3e4bbf2","status":"COMPLETED","mes
 PUT /v1/chat/conversations/{conversationId}/turns/{turnId}/cancellation
 ```
 
-#### 입력 스키마
+#### 요청 스키마
 
 | 위치 | 필드 | 타입 | 필수 | Nullable | 기본값·제약 |
 |---|---|---|---|---|---|
@@ -601,12 +649,13 @@ PUT /v1/chat/conversations/{conversationId}/turns/{turnId}/cancellation
 | Path | `conversationId` | string | 필수 | N | UUID v4 |
 | Path | `turnId` | string | 필수 | N | UUID v4; 해당 Conversation 소속 |
 
-Query·Body는 없습니다. 반복 요청해도 종료 상태를 유지하는 취소 리소스이므로 PUT을 사용합니다.
+> **요청 구성**: Query·Body 없음. 반복 요청에도 종료 상태를 유지하는 취소 리소스이므로 PUT을 사용합니다.
 
-출력 필드는 [공통 채팅 응답 모델](#22-채팅-응답-모델), 오류는 [채팅 오류와 복구](#75-채팅-오류와-복구)를 따릅니다.
+> **참조**: [공통 응답 모델](#22-채팅-응답-모델) · [오류·복구 규칙](#75-채팅-오류와-복구)
 
+#### 응답·처리 규칙
 
-Request Body는 없습니다. 성공 응답은 `200 OK`와 `SuccessResponse<Turn>`입니다.
+`200 OK` · `SuccessResponse<Turn>`
 
 | 상황 | 처리 |
 |---|---|
@@ -616,9 +665,7 @@ Request Body는 없습니다. 성공 응답은 `200 OK`와 `SuccessResponse<Turn
 | 취소 전 저장한 답변 | 부분 blocks 유지 |
 | 취소 후 도착한 모델 결과 | 저장하지 않음 |
 
-취소가 먼저 확정된 경우의 예시입니다.
-
-#### 성공 응답 · 200 OK
+#### 응답 예시 · 200 OK (취소 확정)
 
 ```json
 {
@@ -644,7 +691,7 @@ Request Body는 없습니다. 성공 응답은 `200 OK`와 `SuccessResponse<Turn
 
 #### 오류 코드와 호출자 처리
 
-HTTP 오류 스키마는 §2의 봉투 표를 따릅니다. 다음 코드는 **AI 로컬 검증 서버의 현재 매핑**입니다. 공개 Backend·상품 export의 동일 코드 사용이나 배포 완료를 뜻하지 않습니다. 기존 연동에서 상세 code가 확정되지 않은 부분은 아래처럼 확인 대상으로 남기며 새 세부 코드를 임의로 추가하지 않습니다.
+> **적용 범위**: 아래 code는 AI 로컬 검증 서버의 매핑입니다. 공개 Backend·export의 동일 코드 사용이나 배포 완료를 뜻하지 않습니다. HTTP 오류 본문은 공통 봉투를 따릅니다.
 
 | AI HTTP | 검증 서버 code | 적용 조건 | 호출자 처리 |
 |---|---|---|---|
@@ -662,7 +709,7 @@ HTTP 오류 스키마는 §2의 봉투 표를 따릅니다. 다음 코드는 **A
 | 질문 접수: 다른 Turn 처리 중 | Conversation PUT으로 상태 복구 후 기존 Turn 종료 확인 |
 | 이벤트 조회: cursor가 lastEventId 초과 | Conversation PUT으로 복구한 lastEventId 사용 |
 
-`CONFLICT` 하나로 질문 접수의 두 원인을 구별할 수는 없습니다. 이 경우 대화를 복구해 상태를 확인합니다. 원인별 세부 code와 공개 응답 code 매핑은 FE·Backend와 별도 확정할 항목입니다. `message` 문자열 비교로 분기하지 않습니다.
+> **409 분기**: `CONFLICT`만으로 두 접수 충돌을 구별할 수 없으면 대화를 복구해 상태를 확인합니다. `message` 문자열로 분기하지 않습니다. 세부 code·공개 응답 매핑은 FE·Backend와 확정해야 합니다.
 
 **입력 오류 예시 · 400**
 
@@ -670,29 +717,35 @@ HTTP 오류 스키마는 §2의 봉투 표를 따릅니다. 다음 코드는 **A
 {"message":"요청 형식이나 값이 올바르지 않습니다.","error":{"code":"INVALID_REQUEST","traceId":"b213ceca-c231-4f10-bff5-cc67b4737213"}}
 ```
 
-HTTP 200으로 FAILED Turn을 조회한 경우는 위 HTTP 오류가 아닙니다. `data.status`와 `data.error.message`를 읽습니다. 종료된 Turn은 새 UUID로만 다시 실행합니다.
+#### 상태 판단과 중계
 
-
-AI의 그 밖의 5xx·연결 실패·timeout도 공개 API에서는 503입니다. SSE 응답 시작 후 upstream이 끊기면 연결만 종료하며 Backend가 오류·종료 이벤트를 만들지 않습니다.
-
-FE의 로그인 실패·접근 권한 오류는 Backend가 각각 `401`·`403`으로 처리합니다.
-
-정상 연결 단절에서는 마지막으로 반영한 ID를 `afterEventId`로 재전송합니다. ID 누락·불연속·data 해석 실패이면 아래 전체 상태 복구를 사용합니다. 종료된 Turn은 같은 UUID로 재실행되지 않으며 새 실행은 사용자 의도에 따라 새 Turn UUID로 접수합니다.
+| 항목 | 규칙 |
+|---|---|
+| HTTP 200 + FAILED | HTTP 오류가 아님. `data.status`·`data.error.message`로 판단 |
+| AI 5xx·연결 실패·timeout | 공개 API에서는 503 |
+| SSE 시작 후 upstream 단절 | 연결만 종료. Backend가 오류·종료 이벤트를 만들지 않음 |
+| FE 로그인·권한 오류 | Backend가 각각 401·403 처리 |
+| 정상 연결 단절 | 마지막 반영 ID를 afterEventId로 전송 |
+| ID 누락·불연속·data 해석 실패 | 아래 전체 상태 복구 적용 |
+| 종료 Turn 재실행 | 사용자 의도에 따른 새 실행에는 새 Turn UUID 사용 |
 
 #### 404와 이벤트 누락의 복구 순서
 
-- Turn 접수·이벤트 구독·취소에서 404를 받았다는 이유만으로 대화를 새로 만들지 않습니다. 우선 **같은 conversationId·사용자 조합으로 Conversation PUT**을 호출합니다.
-- 복구된 `turns`에 대상 Turn이 있으면 그 상태를 반영합니다. PROCESSING일 때만 `lastEventId` 이후를 구독하고, 종료 상태면 추가 생성하지 않습니다.
-- 대화는 있지만 대상 Turn이 없고 기존 질문 접수를 복구하려는 경우, **원래 turnId·message**로 접수 PUT을 다시 보냅니다. 취소만 하려던 요청에서 새 질문을 자동 생성하지 않습니다.
-- Conversation PUT 자체가 만료 등으로 404이면 기존 ID 재사용을 중단합니다. 새 질문을 보낼 때 새 conversationId를 생성합니다.
-- SSE의 중복 ID는 무시하되 다음 ID가 연속되지 않으면 해당 payload를 적용하지 않고 Conversation PUT으로 복구합니다. 네트워크 chunk 하나가 SSE 프레임 하나라는 보장은 없으므로 UTF-8 디코딩과 프레임 경계 처리를 끝낸 뒤 ID를 검사합니다.
-- 재연결은 간격을 늘려 시도하고 화면 이탈·사용자 취소 시 재연결 루프를 중단합니다. 연결 재시도 중에도 같은 Turn UUID를 유지합니다.
+| 발생 상황 | 처리 순서 |
+|---|---|
+| Turn 접수·이벤트 구독·취소에서 404 | 새 대화를 만들기 전에 같은 conversationId·사용자 조합으로 Conversation PUT |
+| 복구된 대화에 대상 Turn이 있음 | 현재 상태 반영. PROCESSING이면 lastEventId 이후 구독, 종료 상태면 추가 생성 없음 |
+| 대화는 있고 대상 Turn은 없음 | 기존 질문 접수 복구일 때만 원래 turnId·message로 PUT 재요청. 취소 요청에서 질문 자동 생성 금지 |
+| Conversation PUT 자체가 만료 등으로 404 | 기존 ID 재사용 중단. 새 질문을 보낼 때 새 conversationId 생성 |
+| SSE 중복 ID | 무시 |
+| 다음 SSE ID가 불연속 | 해당 payload를 적용하지 않고 Conversation PUT으로 복구 |
+| 재연결 | 간격을 늘려 재시도, 같은 Turn UUID 유지. 화면 이탈·사용자 취소 시 루프 중단 |
 
+> **SSE 파싱**: 네트워크 chunk와 SSE 프레임은 일치하지 않을 수 있습니다. UTF-8 디코딩과 프레임 경계 처리를 마친 뒤 ID를 검사합니다.
 
 ---
 
 <a id="76-post-apiinternalv1aiprofileextract-and-pool-수신자-비동기-프로파일링-웹훅"></a>
-
 
 ### 7.6 수신자 비동기 프로파일링 웹훅
 
@@ -929,7 +982,15 @@ AI는 `COMPLETED`가 아니면 프로필 없이 평소대로 검색만으로 답
 
 ### 7.9 상품 전체 export
 
-#### 입력 스키마
+```http
+GET /internal/v1/ai/products/export
+```
+
+| 제공 | 호출 | 인증 |
+|---|---|---|
+| Backend | AI 상품 색인 Worker (개발자 수동 실행) | 서비스 Bearer 토큰 |
+
+#### 요청 스키마
 
 | 위치 | 필드 | 타입 | 필수 | Nullable | 값·규칙 |
 |---|---|---|---|---|---|
@@ -939,29 +1000,7 @@ AI는 `COMPLETED`가 아니면 프로필 없이 평소대로 검색만으로 답
 | Query | 없음 | — | — | — | 페이지·필터 파라미터 없음 |
 | Body | 없음 | — | — | — | GET 요청 본문 없음 |
 
-상품 원본을 변경하지 않는 조회이므로 GET을 사용합니다. 전체 목록을 한 번에 받아 삭제된 ID까지 판단하므로 현재 계약에 페이지네이션은 없습니다. 호출 사이 데이터가 바뀌면 응답은 달라질 수 있습니다.
-
-```http
-GET /internal/v1/ai/products/export
-```
-
-* **API 제공**: `Backend`
-* **호출 주체**: `AI 상품 색인 Worker` — **AI팀 개발자가 수동으로 실행합니다**
-* **인증**: `Authorization: Bearer <service_token>`
-* **설명**: AI가 검색 색인을 갱신하고 싶을 때 Backend에서 전체 상품 목록을 받습니다. 호출 주기는 API 계약에 고정하지 않으며, 채팅 요청마다 호출하지 않습니다.
-* **Request Body·Query**: 없음
-
-> **🤝 호출 시점은 운영 약속으로 정합니다 (코드 아님)**
->
-> 상품은 배포 시점에만 바뀌므로 AI는 주기적 폴링을 하지 않고, **Backend가 AI에게 변경을 통지하는 API도 두지 않습니다.** 대신 다음 순서로 진행합니다.
->
-> 1. **BE 개발자가 상품 데이터를 업데이트·배포하면 AI팀 개발자에게 사람이 직접 알려줍니다** (슬랙·회의 등). 시스템 호출이 아니며 Backend에 개발할 코드가 없습니다.
-> 2. 연락을 받은 **AI팀 개발자가 상품 색인 Worker를 수동 실행**하고, Worker가 이 엔드포인트를 호출해 전체 목록을 받아 색인을 교체합니다.
-> 3. 색인 실행 후 **AI팀이 색인 결과를 확인**합니다. 확인 절차는 AI 내부 규격 소관이며 Backend가 할 일은 없습니다.
->
-> **연락이 누락되면 AI는 낡은 상품 목록으로 계속 추천하게 되므로**, 이 통지는 배포 절차에 포함되어야 합니다.
-
-#### 요청
+#### 요청 예시
 
 ```http
 GET /internal/v1/ai/products/export
@@ -969,7 +1008,43 @@ Authorization: Bearer <service_token>
 Accept: application/json
 ```
 
-#### 성공 응답
+#### 응답 스키마 · 200 OK
+
+> **모델**: `SuccessResponse<ProductExport>`. 최상위 `message`·`data`는 공통 HTTP 봉투를 따릅니다. 아래 키는 모두 포함하며, `description` 값이 없으면 `null`을 반환합니다. null 허용과 키의 필수 여부는 별개입니다.
+
+| 응답 필드 | 타입 | 포함 | Nullable | 원본·계산 | 설명 |
+|---|---|---|---|---|---|
+| `data.generatedAt` | UTC ISO 8601 | 필수 | N | Backend 생성 시각 | 목록을 만든 시각 |
+| `data.products` | array | 필수 | N | 동일 스냅샷의 일관 읽기 결과 | 동기화 대상 전체 상품 |
+| `data.products[].productId` | 안전한 양의 정수 | 필수 | N | `products.id` | 상품 ID |
+| `data.products[].name` | 문자열 | 필수 | N | `products.name` | 상품명 |
+| `data.products[].brand` | 문자열 | 필수 | N | `products.brand` | 브랜드명 |
+| `data.products[].description` | 문자열 또는 `null` | 필수 | Y | `products.description` | 상품 설명 |
+| `data.products[].categoryId` | 안전한 양의 정수 | 필수 | N | `products.category_id` | 카테고리 ID |
+| `data.products[].categoryName` | 문자열 | 필수 | N | `categories.name` | 카테고리명 |
+| `data.products[].price` | 0 이상 정수 | 필수 | N | `products.price` | 현재 가격 |
+| `data.products[].available` | boolean | 필수 | N | `products.quantity > 0` | 현재 판매·추천 가능 여부 |
+| `data.products[].updatedAt` | UTC ISO 8601 | 필수 | N | 상품과 카테고리 DB 컬럼 `updated_at` 중 늦은 값 | 검색 내용이나 판매 가능 상태가 마지막으로 바뀐 시각 |
+
+#### 반환·처리 규칙
+
+| 항목 | 규칙 |
+|---|---|
+| 반환 범위 | 삭제되지 않고 카테고리가 유효한 전체 상품. `productId` 오름차순 |
+| 삭제 제외 | `products.deleted_at` 또는 `categories.deleted_at`이 있는 행 제외 |
+| 품절 | 재고 0인 상품도 `available: false`로 포함 |
+| 빈 목록 | `200`, `data.products: []` |
+| 조회 일관성 | 상품·카테고리 JOIN의 단일 일관 읽기 또는 동일 스냅샷을 유지하는 트랜잭션 |
+| 여러 SELECT | read-only만으로 같은 시점이 보장되지 않음. 실제 DB의 격리 수준·스냅샷 범위 확인 |
+| 가격·재고 | export 시점의 값. 이후 변경될 수 있으며 결제·재고 확보의 근거가 아님 |
+| 현재 상품 표시 | FE는 기존 Backend 상품 API의 현재 상세 모델로 카드 표시. 최종 선물 검증은 Backend 담당 |
+| 동기화 지연 | 수동 동기화 사이에는 검색 후보가 오래될 수 있음 |
+| 호출 시점 | AI가 결정. API 계약에 주기를 고정하지 않으며 채팅마다 호출하지 않음 |
+| 책임 | Backend에 별도 scheduler 요구 없음. embedding·검색 색인은 AI 내부 책임 |
+
+#### 응답 예시
+
+예시는 상품 1건이며 실제 응답은 위 조건의 전체 목록입니다.
 
 ```json
 {
@@ -993,41 +1068,24 @@ Accept: application/json
 }
 ```
 
-예시는 필드 설명을 위해 상품 1건만 표시합니다. 실제 `data.products` 배열에는 삭제되지 않고 카테고리가 유효한 전체 상품이 `productId` 오름차순으로 들어갑니다. 재고가 없는 상품도 `available: false`로 포함합니다.
+<details>
+<summary>추가 응답 예시 · 빈 목록 / 설명 없음·품절</summary>
 
-`price`·`available`은 **export 스냅샷 시점의 값**입니다. 동기화 이후 가격·재고가 바뀔 수 있으므로 결제·재고 확보의 근거가 아닙니다. FE는 기존 Backend 상품 API의 현재 상세 모델에 따라 카드를 표시하고, 선물 처리 시 최종 검증은 Backend가 수행합니다. 수동 동기화만 운영하면 그 사이의 검색 후보는 오래될 수 있습니다.
-
-#### 출력 스키마 · 200 OK
-
-모델은 `SuccessResponse<ProductExport>`입니다. 최상위 `message`·`data`는 공통 HTTP 봉투를 따릅니다. 아래 키는 모든 상품 원소에 포함합니다. `description` 값이 없으면 키를 생략하지 않고 `null`을 반환합니다. 값의 null 허용과 키의 필수 여부는 별개입니다.
-
-| 응답 필드 | 타입 | 포함 | Nullable | 원본·계산 | 설명 |
-|---|---|---|---|---|---|
-| `data.generatedAt` | UTC ISO 8601 | 필수 | N | Backend 생성 시각 | 목록을 만든 시각 |
-| `data.products` | array | 필수 | N | 동일 스냅샷의 일관 읽기 결과 | 동기화 대상 전체 상품 |
-| `data.products[].productId` | 안전한 양의 정수 | 필수 | N | `products.id` | 상품 ID |
-| `data.products[].name` | 문자열 | 필수 | N | `products.name` | 상품명 |
-| `data.products[].brand` | 문자열 | 필수 | N | `products.brand` | 브랜드명 |
-| `data.products[].description` | 문자열 또는 `null` | 필수 | Y | `products.description` | 상품 설명 |
-| `data.products[].categoryId` | 안전한 양의 정수 | 필수 | N | `products.category_id` | 카테고리 ID |
-| `data.products[].categoryName` | 문자열 | 필수 | N | `categories.name` | 카테고리명 |
-| `data.products[].price` | 0 이상 정수 | 필수 | N | `products.price` | 현재 가격 |
-| `data.products[].available` | boolean | 필수 | N | `products.quantity > 0` | 현재 판매·추천 가능 여부 |
-| `data.products[].updatedAt` | UTC ISO 8601 | 필수 | N | 상품과 카테고리 DB 컬럼 `updated_at` 중 늦은 값 | 검색 내용이나 판매 가능 상태가 마지막으로 바뀐 시각 |
-
-**확인할 계약 세부값**: `description`은 null 허용, 그 외 현재 명시 타입은 표와 같습니다. 현행 `brand`는 문자열입니다. 원본 브랜드가 없는 상품의 처리 정책과 가격의 통화·단위·상한은 Backend와 확인해야 합니다. 그 확인 전 임의로 nullable 계약으로 넓히거나 필수 키를 생략하지 않습니다. 예시만으로 새 제약을 도입하지 않습니다. 날짜·시각은 기존 UTC ISO 8601(`Z`)을 유지합니다.
-
-**빈 목록 예시 · 200**
+**빈 목록 · 200**
 
 ```json
 {"message":"상품 목록을 조회했습니다.","data":{"generatedAt":"2026-09-09T07:00:00Z","products":[]}}
 ```
 
-**설명 없음·품절 상품 예시 · data.products의 원소**
+**설명 없음·품절 · products 원소**
 
 ```json
 {"productId":1203,"name":"데일리 텀블러","brand":"브랜드명","description":null,"categoryId":12,"categoryName":"리빙","price":79000,"available":false,"updatedAt":"2026-09-09T06:00:00Z"}
 ```
+
+</details>
+
+#### 오류·재시도
 
 | HTTP | 의미 |
 |:---:|:---|
@@ -1036,11 +1094,43 @@ Accept: application/json
 | `403` | 서비스 접근 권한 없음 |
 | `5xx` | Backend 또는 상품 DB 오류 |
 
-export의 HTTP 오류는 공통 `{message, error: {code, traceId}}` 봉투를 사용합니다. 401·403은 서비스 인증·접근 권한을 확인하고, 5xx·통신 실패 시 AI는 기존 색인을 유지한 뒤 재시도합니다. Backend export의 구체적인 `error.code` 목록은 별도 확인 대상이며 채팅 검증 서버 코드를 그대로 적용하지 않습니다.
+| 항목 | 처리 |
+|---|---|
+| 오류 본문 | `{message, error: {code, traceId}}` |
+| 401·403 | 서비스 인증·접근 권한 확인 |
+| 5xx·통신 실패 | 기존 AI 색인 유지 후 재시도 |
+| 상세 error.code | Backend export의 목록은 확인 대상. 채팅 검증 서버 코드를 그대로 적용하지 않음 |
 
-전체 응답은 상품·카테고리를 JOIN한 단일 일관 읽기 또는 동일 스냅샷을 유지하는 트랜잭션으로 구성합니다. read-only 설정만으로 여러 SELECT가 같은 시점을 읽는 것은 보장되지 않습니다. 여러 쿼리를 사용하면 실제 DB의 격리 수준과 스냅샷 범위를 확인해야 합니다. `products.deleted_at` 또는 `categories.deleted_at`이 있는 행은 제외합니다. 호출 시점은 AI가 결정하며 Backend에 별도 scheduler를 요구하지 않습니다. embedding과 검색 색인 처리는 AI 내부 책임입니다.
+#### 확인이 필요한 값
 
----
+| 항목 | 현재 규칙·확인 범위 |
+|---|---|
+| 브랜드 | 현행 `brand`는 문자열. 원본 브랜드가 없는 상품의 처리 정책은 Backend 확인 필요 |
+| 가격 | 통화·단위·상한은 Backend 확인 필요 |
+| 미확정값 처리 | 확인 전에 nullable 계약으로 넓히거나 필수 키를 생략하지 않음. 예시만으로 새 제약을 도입하지 않음 |
+| 날짜·시각 | 기존 UTC ISO 8601(`Z`) 유지 |
+
+<details>
+<summary>운영 약속 · 호출 연락과 수동 실행</summary>
+
+> **🤝 호출 시점은 운영 약속으로 정합니다 (코드 아님)**
+>
+> 상품은 배포 시점에만 바뀌므로 AI는 주기적 폴링을 하지 않고, **Backend가 AI에게 변경을 통지하는 API도 두지 않습니다.** 대신 다음 순서로 진행합니다.
+>
+> 1. **BE 개발자가 상품 데이터를 업데이트·배포하면 AI팀 개발자에게 사람이 직접 알려줍니다** (슬랙·회의 등). 시스템 호출이 아니며 Backend에 개발할 코드가 없습니다.
+> 2. 연락을 받은 **AI팀 개발자가 상품 색인 Worker를 수동 실행**하고, Worker가 이 엔드포인트를 호출해 전체 목록을 받아 색인을 교체합니다.
+> 3. 색인 실행 후 **AI팀이 색인 결과를 확인**합니다. 확인 절차는 AI 내부 규격 소관이며 Backend가 할 일은 없습니다.
+>
+> **연락이 누락되면 AI는 낡은 상품 목록으로 계속 추천하게 되므로**, 이 통지는 배포 절차에 포함되어야 합니다.
+
+</details>
+
+<details>
+<summary>설계 참고 · GET과 전체 목록</summary>
+
+상품 원본을 변경하지 않는 조회이므로 GET을 사용합니다. 전체 목록으로 삭제된 ID까지 판단하므로 현재 계약에 페이지네이션은 없습니다. 호출 사이 데이터가 바뀌면 응답은 달라질 수 있습니다.
+
+</details>
 
 ---
 
