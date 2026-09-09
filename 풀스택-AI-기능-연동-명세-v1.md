@@ -446,7 +446,7 @@ data: {"products":[{"productId":1203,"reason":"예산과 용도에 맞아요."}]
 
 `afterEventId`는 `0`부터 현재 `lastEventId`까지만 허용합니다. 더 큰 값은 `409`입니다.
 
-SSE event ID가 없거나 data를 해석할 수 없으면 다음 순서로 복구합니다.
+SSE event ID가 없거나 다음 ID가 불연속이거나 data를 해석할 수 없으면 다음 순서로 복구합니다.
 
 1. Conversation 생성·복구 API로 전체 상태를 다시 받습니다.
 2. 해당 Turn을 `response.data.turns[]`의 최신 값으로 교체합니다.
@@ -493,6 +493,15 @@ HTTP 성공과 답변 생성 성공은 별도로 판단합니다. 종료된 Turn
 현재 목록 응답의 `price`·`thumbnailUrl`과 상세 응답의 `unitPrice`·`images`는 서로 다른 모델입니다. 상세의 `salesStatus`, `isGiftable`, `available`이나 상품 ID 일괄 조회 Query를 가정하지 않습니다. export의 `available`은 AI 동기화용 별도 계약입니다.
 
 이 매핑은 [팀 상품·카테고리 API 명세](https://github.com/100-hours-a-week/KTB4-12th-wiki/wiki/상품·카테고리-API)를 읽고 우리 연동 문서에 반영한 것입니다. 상대 팀 문서는 수정하지 않습니다. 친구 선택 시 `data.friends[].userId`를 `recipientUserId`로 전달하고, `friendId`는 전달하지 않습니다.
+
+### 404와 이벤트 누락의 복구 순서
+
+- Turn 접수·이벤트 구독·취소에서 404를 받았다는 이유만으로 대화를 새로 만들지 않습니다. 우선 **같은 conversationId·사용자 조합으로 Conversation PUT**을 호출합니다.
+- 복구된 `turns`에 대상 Turn이 있으면 그 상태를 반영합니다. PROCESSING일 때만 `lastEventId` 이후를 구독하고, 종료 상태면 추가 생성하지 않습니다.
+- 대화는 있지만 대상 Turn이 없고 기존 질문 접수를 복구하려는 경우, **원래 turnId·message**로 접수 PUT을 다시 보냅니다. 취소만 하려던 요청에서 새 질문을 자동 생성하지 않습니다.
+- Conversation PUT 자체가 만료 등으로 404이면 기존 ID 재사용을 중단합니다. 새 질문을 보낼 때 새 conversationId를 생성합니다.
+- SSE의 중복 ID는 무시하되 다음 ID가 연속되지 않으면 해당 payload를 적용하지 않고 Conversation PUT으로 복구합니다. 네트워크 chunk 하나가 SSE 프레임 하나라는 보장은 없으므로 UTF-8 디코딩과 프레임 경계 처리를 끝낸 뒤 ID를 검사합니다.
+- 재연결은 간격을 늘려 시도하고 화면 이탈·사용자 취소 시 재연결 루프를 중단합니다. 연결 재시도 중에도 같은 Turn UUID를 유지합니다.
 
 ## 6. 상품 전체 동기화
 
@@ -552,10 +561,12 @@ JSON 예시는 원소 1개만 표시합니다. 실제 응답에는 조건에 맞
 
 #### 응답 필드
 
+export의 아래 필드는 키를 모두 포함합니다. `description`은 값이 없으면 `null`이며 키를 생략하지 않습니다. `brand`는 현행 문자열 계약을 따르고, 원본 값이 없는 상품의 처리 정책은 Backend 확인 대상입니다.
+
 | 응답 필드 | 타입 | 원본·계산 | 설명 |
 |---|---|---|---|
 | `data.generatedAt` | UTC ISO 8601 | Backend 생성 시각 | 목록을 만든 시각 |
-| `data.products` | array | 한 read-only transaction의 결과 | 동기화 대상 전체 상품 |
+| `data.products` | array | 동일 스냅샷의 일관 읽기 결과 | 동기화 대상 전체 상품 |
 | `data.products[].productId` | 안전한 양의 정수 | `products.id` | 상품 ID |
 | `data.products[].name` | 문자열 | `products.name` | 상품명 |
 | `data.products[].brand` | 문자열 | `products.brand` | 브랜드명 |
@@ -568,7 +579,7 @@ JSON 예시는 원소 1개만 표시합니다. 실제 응답에는 조건에 맞
 
 | 처리 | 기준 |
 |---|---|
-| 조회 일관성 | read-only transaction 하나에서 같은 시점의 데이터 조회 |
+| 조회 일관성 | 단일 일관 읽기 또는 동일 스냅샷을 유지하는 트랜잭션; read-only만으로는 불충분 |
 | 제외 대상 | `products.deleted_at` 또는 `categories.deleted_at`이 있는 행 |
 | 재고 0 | 목록에는 포함하고 `available: false` 반환 |
 | 정렬 | `productId` 오름차순 |

@@ -70,7 +70,7 @@ Backend는 AI의 성공 응답을 다시 감싸지 않고 한 번만 전달합�
 | Conversation | `data.turns` | Turn[] | 필수 | 대화의 Turn 목록. 새 대화는 `[]` |
 | Turn | `data.turnId` | string | 필수 | UUID v4 |
 | Turn | `data.status` | string | 필수 | `PROCESSING`, `COMPLETED`, `CANCELLED`, `FAILED` |
-| Turn | `data.message` | string | 필수 | 사용자 질문. trim 후 1~200자 |
+| Turn | `data.message` | string | 필수 | 사용자 질문. trim 후 1자 이상 200자 이하 |
 | Turn | `data.progressMessage` | string | 선택 | 처리 중 안내. 종료 상태에서는 미포함 |
 | Turn | `data.blocks` | Block[] | 필수 | AI 답변. 카드 없이 완료 가능 |
 | Turn | `data.lastEventId` | integer | 필수 | 마지막 저장 이벤트 ID, 0 이상 |
@@ -78,9 +78,9 @@ Backend는 AI의 성공 응답을 다시 감싸지 않고 한 번만 전달합�
 | TextBlock | `data.blocks[].type` | string | 필수 | `"text"` |
 | TextBlock | `data.blocks[].text` | string | 필수 | 생성한 답변 텍스트 |
 | CardsBlock | `data.blocks[].type` | string | 필수 | `"cards"`. Turn당 카드 블록 최대 1개 |
-| CardsBlock | `data.blocks[].products` | ProductReference[] | 필수 | 상품 1~3개 |
+| CardsBlock | `data.blocks[].products` | ProductReference[] | 필수 | 상품 1개 이상 3개 이하 |
 | ProductReference | `data.blocks[].products[].productId` | integer | 필수 | 안전한 양의 정수 ID, 카드 내 중복 불가 |
-| ProductReference | `data.blocks[].products[].reason` | string | 필수 | 추천 이유. trim 후 1~200자 |
+| ProductReference | `data.blocks[].products[].reason` | string | 필수 | 추천 이유. trim 후 1자 이상 200자 이하 |
 
 <a id="12-공통-데이터-모델-typescript-definition"></a>
 
@@ -105,7 +105,7 @@ export interface Conversation {
 export interface Turn {
   turnId: string; // UUID v4
   status: "PROCESSING" | "COMPLETED" | "CANCELLED" | "FAILED"; // 턴 진행 상태
-  message: string; // 사용자 질문 원문 (1~200자)
+  message: string; // 사용자 질문 원문 (1자 이상 200자 이하)
   progressMessage?: string; // 처리 중 안내 문구 (PROCESSING 시에만 노출)
   blocks: Block[]; // AI 답변 블록 배열
   lastEventId: number; // 마지막 발행된 SSE 이벤트 번호
@@ -132,7 +132,7 @@ export interface CardsBlock {
 /** 추천 상품 참조 규격 */
 export interface ProductReference {
   productId: number; // 메인 백엔드 상품 ID (1..9007199254740991)
-  reason: string; // AI 추천 사유 (1~200자)
+  reason: string; // AI 추천 사유 (1자 이상 200자 이하)
 }
 
 /** 표준 에러 응답 규격 */
@@ -153,7 +153,7 @@ export interface ErrorResponse {
 
 1. **식별자 형식**: `conversationId`, `turnId`는 36자리 소문자 UUID v4 규격을 따릅니다.
 2. **멱등성(Idempotency)**: 모든 턴 생성 및 취소는 `PUT` 메서드를 사용하여 네트워크 재시도 시에도 중복 작업 생성이 발생하지 않습니다.
-3. **카드 블록 제약**: 한 턴 내 `CardsBlock`은 최대 1개이며, 내부에 1~3개의 `productId`를 가집니다. 동일 카드 블록 내 중복 `productId`는 허용되지 않습니다.
+3. **카드 블록 제약**: 한 턴 내 `CardsBlock`은 최대 1개이며, 내부에 1개 이상 3개 이하의 `productId`를 가집니다. 동일 카드 블록 내 중복 `productId`는 허용되지 않습니다.
 4. **저장형 SSE 원자성**: 모든 SSE 이벤트는 AI 내부 DB(`ai_chat.turn_events`)에 커밋된 후 스트림으로 전송됩니다.
 5. **동시 턴 제한**: 단일 대화(`conversationId`) 내에서 이전 턴이 `PROCESSING` 상태인 동안에는 새로운 턴을 생성할 수 없습니다 (`409 Conflict`).
 
@@ -280,7 +280,7 @@ Content-Type: application/json
 |---|---|---|---|---|
 | Path | `conversationId` | string | 필수 | UUID v4, 대화 ID |
 | Path | `turnId` | string | 필수 | UUID v4, 질문 ID |
-| Body | `message` | string | 필수 | trim 후 1~200자 |
+| Body | `message` | string | 필수 | trim 후 1자 이상 200자 이하 |
 
 #### 응답
 
@@ -346,7 +346,6 @@ Accept: text/event-stream
 HTTP/1.1 200 OK
 Content-Type: text/event-stream
 Cache-Control: no-store, no-transform
-Connection: keep-alive
 X-Accel-Buffering: no
 ```
 
@@ -356,7 +355,7 @@ X-Accel-Buffering: no
 |:---|:---|:---|
 | `progress` | `{"message": string}` | 0회 이상 발행. 에이전트 단계 변경 시 안내 문구 전체 교체 |
 | `answer.delta` | `{"delta": string}` | 0회 이상 발행. 생성 텍스트의 증분. 마지막 텍스트 블록에 실시간 누적 |
-| `cards` | `{"products": ProductReference[]}` | 0~1회 발행. 답변 결론부의 추천 상품 배열 전달 |
+| `cards` | `{"products": ProductReference[]}` | 0회 또는 1회 발행. 답변 결론부의 추천 상품 배열 전달 |
 | `turn.finished` | `Turn (Full Object)` | **Turn당 마지막에 1회 저장**. `COMPLETED`, `CANCELLED`, `FAILED` 중 최종 상태의 전체 Turn 전달 후 연결 종료. 재연결 시 저장 이벤트 재생 가능 |
 
 #### 응답 예시
@@ -533,10 +532,19 @@ HTTP 오류 본문은 모든 상태에서 같은 형식을 사용합니다. 아�
 
 | HTTP | 원인 |
 |---|---|
-| **`400 Bad Request`** | UUID 규격 위반, 필수 본문 필드 누락, 메시지 길이(1~200자) 제약 위반 |
+| **`400 Bad Request`** | UUID 규격 위반, 필수 본문 필드 누락, 메시지 길이(1자 이상 200자 이하) 제약 위반 |
 | **`401 Unauthorized`** | 서비스 토큰 누락 또는 유효하지 않은 토큰 |
 | **`404 Not Found`** | 존재하지 않는 `conversationId` 또는 `turnId` |
 | **`409 Conflict`** | 동일 UUID 내 사용자 불일치, 이전 턴 미종료 상태에서 새 턴 요청, 비정상 `afterEventId` 커서 |
 | **`429 Too Many Requests`** | 시스템 처리 한도 초과 |
 | **`500 Internal Server Error`** | AI 내부 로직 예외 또는 런타임 오류 |
 | **`503 Service Unavailable`** | 모델 서빙 엔진 일시 장애 또는 DB 연결 불가 |
+
+### 404와 이벤트 누락의 복구 순서
+
+- Turn 접수·이벤트 구독·취소에서 404를 받았다는 이유만으로 대화를 새로 만들지 않습니다. 우선 **같은 conversationId·사용자 조합으로 Conversation PUT**을 호출합니다.
+- 복구된 `turns`에 대상 Turn이 있으면 그 상태를 반영합니다. PROCESSING일 때만 `lastEventId` 이후를 구독하고, 종료 상태면 추가 생성하지 않습니다.
+- 대화는 있지만 대상 Turn이 없고 기존 질문 접수를 복구하려는 경우, **원래 turnId·message**로 접수 PUT을 다시 보냅니다. 취소만 하려던 요청에서 새 질문을 자동 생성하지 않습니다.
+- Conversation PUT 자체가 만료 등으로 404이면 기존 ID 재사용을 중단합니다. 새 질문을 보낼 때 새 conversationId를 생성합니다.
+- SSE의 중복 ID는 무시하되 다음 ID가 연속되지 않으면 해당 payload를 적용하지 않고 Conversation PUT으로 복구합니다. 네트워크 chunk 하나가 SSE 프레임 하나라는 보장은 없으므로 UTF-8 디코딩과 프레임 경계 처리를 끝낸 뒤 ID를 검사합니다.
+- 재연결은 간격을 늘려 시도하고 화면 이탈·사용자 취소 시 재연결 루프를 중단합니다. 연결 재시도 중에도 같은 Turn UUID를 유지합니다.
