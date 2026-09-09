@@ -2,36 +2,37 @@
 
 | 항목 | 내용 |
 |---|---|
-| 문서 버전 | `v3.1.1` — 형식 정리, API 계약 변경 없음 |
-| 계약 기준일 | 2026-09-08, camelCase |
-| 문서 역할 | 연동 API 개요와 내부 설계 참고 |
-| 현재 연동 범위 | 채팅 7.1~7.5, 상품 export 7.7 |
-| 설계 검토 항목 | Worker 분리, 프로파일링 7.6·7.10. 채택·구현 완료를 뜻하지 않음 |
+| 문서 버전 | `v3.2.1` — gitwiki `v3.1.1`(camelCase 개정) 기준, 프로파일링 계열 재설계 반영 |
+| 계약 기준일 | 2026-09-09, camelCase |
+| 문서 역할 | AI ↔ Backend 연동 계약. 상대편이 호출하거나 상대편이 지켜야 할 것만 담습니다 |
+| 상태 | 확정 gitwiki에 아직 반영(교체)하지 않은 **다음 버전 후보** |
 
-채팅 상세는 [[AI 백엔드 채팅 API 명세서]], FE·Backend 전달본은 [AI Wiki 홈의 연동 명세](AI-Wiki#연동-명세)에서 확인합니다. 기존 문서에서 참조하는 **7.x 번호는 유지**합니다.
+무엇을 왜 바꿨는지는 문서 맨 아래 **AI 파트 변경 코멘트**에 정리했습니다.
+
+---
 
 ## 빠른 찾기
 
 1. [시스템 전체 아키텍처 및 역할 분장](#1-시스템-전체-아키텍처-및-역할-분장)
 2. [공통 식별자 및 데이터 모델 규격](#2-공통-식별자-및-데이터-모델-규격)
 3. [오류 응답 적용 범위](#3-오류-응답-적용-범위)
-4. [엔드포인트 상세 명세 (7.1 ~ 7.10)](#4-엔드포인트-상세-명세-71--710)
-   - [7.1 대화 생성·복구](#71-put-v1chatconversationsconversationid-대화-생성복구)
+4. [엔드포인트 상세 명세 (7.1 ~ 7.9)](#4-엔드포인트-상세-명세-71--79)
+   - [7.1 대화 생성·복구](#71-대화-생성복구)
    - [7.2 질문 접수·상태 조회](#72-질문-접수상태-조회)
    - [7.3 답변 이벤트 구독·재생](#73-답변-이벤트-구독재생)
    - [7.4 답변 생성 취소](#74-답변-생성-취소)
    - [7.5 채팅 오류와 복구](#75-채팅-오류와-복구)
-   - [7.6 수신자 비동기 프로파일링 웹훅](#76-post-apiinternalv1aiprofileextract-and-pool-수신자-비동기-프로파일링-웹훅)
-   - [7.7 상품 전체 export](#77-get-internalv1aiproductsexport-상품-전체-export)
-   - [7.8 서빙 헬스체크](#78-get-apiinternalv1aihealth-서빙-헬스체크)
-   - [7.9 로컬 pgvector 검색 모듈](#79-ai-로컬-pgvector-검색-엔진-모듈-내부-검색)
-   - [7.10 30개 추천풀 콜백 저장](#710-post-apiinternalv1recipientsrecipientuseridprofile-cache-30개-추천풀-콜백-저장)
+   - [7.6 수신자 비동기 프로파일링 웹훅](#76-수신자-비동기-프로파일링-웹훅)
+   - [7.7 30개 추천풀 콜백 저장](#77-30개-추천풀-콜백-저장)
+   - [7.8 수신자 프로필 캐시 조회](#78-수신자-프로필-캐시-조회)
+   - [7.9 상품 전체 export](#79-상품-전체-export)
 
 ---
 
+
 ## 1. 시스템 전체 아키텍처 및 역할 분장
 
-현재 풀스택 구현 대상은 [AI Wiki 홈의 연동 명세](AI-Wiki#연동-명세)에 있는 채팅·상품 export입니다. 아래 Worker 분리와 7.6·7.10 프로파일링·추천풀 흐름은 설계 검토 항목이며 이번 표기 통일로 도입을 확정하지 않습니다.
+현재 풀스택 구현 대상은 채팅과 상품 export이며, 프로파일링 계열(7.6~7.8)은 BE팀에 개발을 요청한 항목입니다.
 
 <details>
 <summary>전체 설계 다이어그램 보기</summary>
@@ -48,7 +49,7 @@ flowchart TB
     end
 
     subgraph BELayer["🏢 메인 백엔드 계층 (Main BE — 정본 및 비즈니스)"]
-        Gateway["API Gateway / Rate Limiter<br/>• 1분 3회 쿼터 제한"]
+        Gateway["API Gateway / Rate Limiter"]
         ServingEngine["1차 추천 서빙 엔진<br/>• 사전 계산 풀 즉시 서빙"]
         ProductExport["상품 전체 Export API<br/>GET /internal/v1/ai/products/export"]
         BE_DB[("🗄️ Backend 메인 DB<br/>(Backend 배포 명세 기준)<br/>• users, products, categories<br/>• recipient_profile_caches<br/>• ai_chat_conversation_bindings")]
@@ -60,7 +61,7 @@ flowchart TB
         Gatekeeper["Gatekeeper 가드레일<br/>(유해/잡담/개인정보 차단)"]
         LLM["Model-Agnostic LLM Engine<br/>(토큰 스트리밍)"]
         Embedding["Embedding Engine<br/>(Dense Vector · 차원 d)"]
-        IndexWorker["⚙️ 상품 색인 Worker<br/>(Hash 비교 후 색인 교체)"]
+        IndexWorker["⚙️ 상품 색인 Worker<br/>(AI팀 개발자가 수동 실행)"]
 
         subgraph AIDB["AI 데이터 저장소"]
             AIChatDB[("대화 상태 저장소 (ai_chat)<br/>• conversations, turns<br/>• turn_events, turn_jobs")]
@@ -87,16 +88,18 @@ flowchart TB
     AIChatDB -->|"저장 이벤트 조회 / SSE 재생"| AICtrl
     AIAgent -->|"로컬 벡터 검색 (HTTP 왕복 없음)"| AISearchDB
 
-    IndexWorker -->|"전체 목록 수신<br/>GET /internal/v1/ai/products/export"| ProductExport
+    IndexWorker -->|"전체 목록 수신 (수동 호출)<br/>GET /internal/v1/ai/products/export"| ProductExport
     IndexWorker --> Embedding
     IndexWorker --> AISearchDB
 
-    AICtrl -->|"비동기 추천풀 콜백<br/>POST /profile-cache"| Gateway
+    AICtrl -->|"비동기 추천풀 콜백<br/>POST /profile"| Gateway
+    AIAgent -->|"수신자 프로필 조회 (도구 호출)<br/>GET /profile"| Gateway
 ```
 
 </details>
 
 ---
+
 
 ## 2. 공통 식별자 및 데이터 모델 규격
 
@@ -110,6 +113,7 @@ flowchart TB
 | `senderUserId` | 안전한 양의 정수 | BE가 로그인 사용자에서 확인해 AI 요청에 추가 |
 | `recipientUserId` | 안전한 양의 정수 | FE 입력, BE가 기존 접근 정책으로 확인 |
 | `productId`, `categoryId` | 안전한 양의 정수 | Backend 상품·카테고리 ID |
+| `sourceVersion` | 0 이상 정수 | 수신자의 선물 취향·비선호 카테고리·리뷰가 **등록·수정될 때마다** Backend가 1씩 증가. API 호출 횟수와 무관하며, 등록 데이터가 없는 신규 수신자는 `0` (§2.3 `NONE`과 대응) |
 | `message` | trim 후 1~200자 | 사용자 질문 원문 |
 | `reason` | trim 후 1~200자 | 상품 추천 이유 |
 
@@ -134,6 +138,7 @@ Backend는 AI의 성공 응답을 다시 감싸지 않고 한 번만 전달합�
 이 개정은 이전 snake_case 클라이언트와 호환되지 않습니다. 구 필드와 신 필드를 동시에 보내거나 구 Query를 무시해 `0`으로 처리하지 않습니다. FE·Backend·AI의 요청 작성, 응답 파싱, 저장된 SSE JSON을 함께 전환해야 합니다. DB 컬럼 변경이나 상대 팀 구현·배포 완료를 뜻하지 않습니다.
 
 </details>
+
 
 ### 2.2 채팅 응답 모델
 
@@ -175,6 +180,25 @@ type ProductReference = { productId: number; reason: string };
 
 ---
 
+
+### 2.3 프로파일 상태 모델 — `profileStatus`
+
+`profileStatus`는 7.6 응답·7.7 요청/응답·7.8 응답에 등장하고, Backend의 `recipient_profile_caches`에 저장됩니다. **§2.2의 `Turn.status`와는 완전히 다른 필드이므로 혼동하지 마세요.**
+
+| 값 | 세팅 주체·시점 |
+|---|---|
+| `NONE` | **Backend**. 분석할 리뷰·태그가 하나도 없는 콜드스타트 수신자의 기본값 (이때 `sourceVersion`은 `0`) |
+| `PENDING` | **AI**가 7.6 응답(`202`)으로 전달, Backend가 저장 |
+| `COMPLETED` | **AI**가 7.7 콜백으로 전달, Backend가 저장 |
+| `FAILED` | **Backend가 자체 판단**. `PENDING`이면서 **처리 대기 중인 수정이 없는 상태**(디바운스 시각이 비어 있음)로 일정 시간(제안: 10분, 조정 가능) 이상 지속되면 Backend가 세팅 |
+
+> **디바운스 대기 중을 `FAILED`로 판정하지 않는 이유**: 7.6은 마지막 변경 후 1시간이 지나야 호출되므로, 분석이 취소·유실된 뒤 다음 호출까지 `PENDING`이 한 시간 넘게 유지될 수 있습니다. 이때는 실패가 아니라 **다음 분석을 기다리는 정상 상태**이므로, 처리 대기 중인 수정이 남아 있으면 타임아웃을 적용하지 않습니다. 적용하면 정상 대기 구간이 "분석 실패"로 표시됩니다.
+>
+> **`FAILED`를 AI가 보내지 않는 이유**: AI 내부 설계상 프로파일링 분석이 실패하면 최대 4회 재시도 후 **7.7을 호출하지 않고 조용히 종료**합니다. 실패 모드가 네 가지(LLM 실패·프로세스 중단·요청 미도달·콜백 실패)라 전용 상태값 하나로는 어느 경우인지 구분되지 않기 때문입니다. 이후 수신자가 취향을 다시 바꾸면 7.6의 디바운스 흐름을 타고 자연히 `PENDING`으로 돌아갑니다.
+
+---
+
+
 ## 3. 오류 응답 적용 범위
 
 일반 HTTP 오류는 모든 연동 API에 동일한 봉투를 사용합니다. HTTP 상태·재시도 규칙은 각 endpoint를 따릅니다. SSE 연결이 시작되기 전의 오류에도 이 형식을 사용합니다. 이미 시작된 스트림과 Turn의 생성 실패 상태는 2절의 SSE 규칙을 따릅니다.
@@ -191,7 +215,8 @@ type ProductReference = { productId: number; reason: string };
 
 ---
 
-## 4. 엔드포인트 상세 명세 (7.1 ~ 7.10)
+
+## 4. 엔드포인트 상세 명세 (7.1 ~ 7.9)
 
 | 번호 | 항목 | 호출 방향·실행 위치 | 응답·형식 |
 |---|---|---|---|
@@ -200,15 +225,17 @@ type ProductReference = { productId: number; reason: string };
 | 7.3 | 답변 이벤트 구독·재생 | Backend → AI (응답은 FE로 중계) | `200`, SSE 이벤트 |
 | 7.4 | 답변 생성 취소 | Backend → AI | `200`, Turn |
 | 7.5 | 채팅 오류·복구 규칙 | 공통 규칙, 별도 endpoint 아님 | HTTP 오류·SSE 복구 |
-| 7.6 | 프로파일링 접수 | Backend → AI, 설계 검토 | `202`, 접수 상태 예시 |
-| 7.7 | 상품 export | AI → Backend | `200`, 전체 상품 목록 |
-| 7.8 | 헬스체크 | Backend·Probe → AI | `200`, 상태 예시 |
-| 7.9 | 검색 모듈 | AI 내부 함수, HTTP endpoint 아님 | 내부 검색 모델 |
-| 7.10 | 프로파일 캐시 콜백 | AI → Backend, 설계 검토 | `200`, 저장 결과 예시 |
+| 7.6 | 프로파일링 접수 | Backend → AI | `202`, 접수 상태 |
+| 7.7 | 추천풀 콜백 저장 | AI → Backend | `200`, 저장 결과 |
+| 7.8 | 수신자 프로필 조회 | AI → Backend (Agent 도구) | `200`, 저장된 프로필 |
+| 7.9 | 상품 전체 export | AI → Backend | `200`, 전체 상품 목록 |
 
-일반 HTTP 성공 응답은 `{message, data}`이며 표의 모델은 `data` 안 값입니다. SSE는 별도 이벤트 형식입니다. 설계 검토 항목의 JSON은 검토용 예시이며, 예시만으로 필수 필드·제약이 확정되는 것은 아닙니다.
+일반 HTTP 성공 응답은 `{message, data}`이며 표의 모델은 `data` 안 값입니다. SSE는 별도 이벤트 형식입니다.
 
-<a id="71-put-v1chatconversationsconversationid-대화-생성복구"></a>
+> **gitwiki v3.1.1과의 차이**: gitwiki는 7.6·7.10을 *설계 검토 항목*으로 분류하고 헬스체크(구 7.8)·검색 모듈(구 7.9)을 포함합니다. 이 버전은 프로파일링 계열을 **BE팀에 개발 요청한 확정 대상**으로 다루고, 계약이 아닌 두 절을 제외했습니다. 자세한 내용은 맨 아래 코멘트를 보세요.
+
+---
+
 
 ### 7.1 대화 생성·복구
 
@@ -435,9 +462,8 @@ FE의 로그인 실패·접근 권한 오류는 Backend가 각각 `401`·`403`�
 
 <a id="76-post-apiinternalv1aiprofileextract-and-pool-수신자-비동기-프로파일링-웹훅"></a>
 
-### 7.6 수신자 비동기 프로파일링 웹훅
 
-> 설계 검토용입니다. 현재 채팅·상품 export 연동의 구현 대상에는 포함하지 않습니다.
+### 7.6 수신자 비동기 프로파일링 웹훅
 
 ```http
 POST /api/internal/v1/ai/profile/extract-and-pool
@@ -445,7 +471,11 @@ POST /api/internal/v1/ai/profile/extract-and-pool
 
 * **통신 방향**: `Main Backend (Spring Boot)` ➔ `AI Backend (FastAPI)`
 * **인증**: `Authorization: Bearer <serviceToken>`
-* **엔드포인트 설명**: 수신자의 취향/리뷰가 변경될 때 즉각적으로(Push) 호출되며, AI는 분석 완료를 기다리지 않고 즉시 `202 Accepted`를 반환하고 백그라운드에서 분석을 진행합니다.
+* **엔드포인트 설명**: Backend는 수신자의 취향·리뷰 변경을 **즉시 호출하지 않고 모아둡니다.** 해당 수신자의 **마지막 변경 시각으로부터 1시간**이 지나면 그 시점까지의 최신 상태로 이 웹훅을 호출합니다. 그 사이 추가 변경이 있으면 대기 시간이 그 변경 시각 기준으로 다시 연장되며, **구간 시작(최초 미반영 변경) 시각으로부터 6시간**이 지나면 추가 변경 여부와 무관하게 강제로 한 번 호출합니다(디바운스 + 최대 대기 상한). AI는 분석 완료를 기다리지 않고 즉시 `202 Accepted`를 반환하고 백그라운드에서 분석을 진행합니다.
+
+  여러 번의 수정이 한 호출로 합쳐지면, 그 사이 올라간 중간 `sourceVersion`은 AI에 전달되지 않고 **호출 시점의 최신 값 하나만** 실립니다.
+
+> **`reviews` 필드 규칙**: 작성일 **최신순으로 최대 10개**만 포함합니다. 페이로드 크기와 LLM 컨텍스트 과부하를 막기 위한 상한이며, 최근 리뷰일수록 현재 취향을 더 잘 반영한다고 보기 때문입니다. 각 항목은 `productId`·`rating`·`reviewText`만 담습니다 — 상품명·카테고리명은 AI가 이미 로컬 상품 카탈로그(7.9로 받아둔 사본)를 갖고 있어 `productId`로 조인해 알아낼 수 있으므로 중복으로 보내지 않습니다.
 
 #### 요청 예시
 
@@ -463,14 +493,25 @@ POST /api/internal/v1/ai/profile/extract-and-pool
   "reviews": [
     {
       "productId": 1001,
-      "productName": "무선 충전기",
-      "categoryName": "전자기기",
       "rating": 5,
       "reviewText": "매우 만족합니다."
     }
   ]
 }
 ```
+
+| 요청 필드 | 타입 | 필수 | 설명 |
+|:---|:---|:---:|:---|
+| `recipientUserId` | 안전한 양의 정수 | ✅ | 분석 대상 수신자 |
+| `sourceVersion` | 0 이상 정수 | ✅ | 호출 시점의 최신 값. 등록 데이터가 없으면 `0` |
+| `dislikedCategories` | 배열 | ✅ | 없으면 빈 배열 |
+| `dislikedCategories[].categoryId` | 안전한 양의 정수 | ✅ | 감점 대상 판정 키 |
+| `dislikedCategories[].categoryName` | 문자열 | ✅ | LLM이 의미를 이해하는 용도 |
+| `giftPreference` | 문자열 또는 `null` | ✅ | 사용자가 입력한 취향 자유 텍스트 |
+| `reviews` | 배열, **최대 10개** | ✅ | 작성일 최신순. 없으면 빈 배열 |
+| `reviews[].productId` | 안전한 양의 정수 | ✅ | 상품 ID |
+| `reviews[].rating` | 정수 `1`~`5` | ✅ | 평점 |
+| `reviews[].reviewText` | 문자열 | ✅ | 리뷰 본문 |
 
 #### 성공 응답 (`202 Accepted`)
 
@@ -485,21 +526,195 @@ POST /api/internal/v1/ai/profile/extract-and-pool
 }
 ```
 
+| 응답 필드 | 타입 | 설명 |
+|:---|:---|:---|
+| `data.recipientUserId` | 안전한 양의 정수 | 요청의 값을 그대로 반환 |
+| `data.sourceVersion` | 0 이상 정수 | 요청의 값을 그대로 반환. AI는 이 값을 바꾸지 않습니다 |
+| `data.profileStatus` | 문자열 | 이 응답에서는 **항상 `"PENDING"`** (§2.3) |
+
+| HTTP | 의미 |
+|:---:|:---|
+| `202` | 접수 완료. 분석은 백그라운드에서 진행 |
+| `400` | 필수 필드 누락·타입 오류 |
+| `401` · `403` | 서비스 토큰 오류 · 접근 권한 없음 |
+| `5xx` | AI 서버 오류. Backend는 다음 주기에 재시도 |
+
+`profileStatus`의 전체 값 정의와 세팅 주체는 §2.3을 따릅니다. **분석이 실패해도 AI는 이 엔드포인트나 7.7로 `FAILED`를 보내지 않습니다** — Backend가 `PENDING` 지속 시간으로 판정합니다(§2.3).
+
+#### 🔒 분석 진행 중 갱신 잠금 (Backend 책임)
+
+이 웹훅을 호출한 뒤 7.7 콜백이 돌아오기 전(`profileStatus = PENDING`)에도 사용자는 같은 수신자의 취향·리뷰를 계속 수정할 수 있습니다. **잠금 없이 처리하면 그 수정이 유실됩니다.**
+
+| 시각 | 벌어지는 일 |
+|---|---|
+| T1 | Backend가 `sourceVersion = 5`로 이 웹훅 호출 |
+| T2 | 분석 중 사용자가 취향 수정 → `sourceVersion = 6`, 디바운스 시각 재기록 |
+| T3 | T1 호출이 성공해 Backend가 디바운스 시각을 무조건 초기화 |
+
+T3의 초기화가 T2의 기록을 덮어써서 그 수정이 대기 목록에서 사라집니다. 뒤늦게 도착하는 7.7 콜백 자체는 정상 저장되지만(§7.7 검증 규칙), **그 결과는 T2의 수정을 반영하지 않은 것**입니다. 재호출 근거가 사라지면 **T2의 수정은 영영 분석되지 않습니다.**
+
+Backend는 다음을 지켜야 합니다.
+
+1. `PENDING` 구간에 들어오는 해당 수신자의 취향·비선호·리뷰 갱신은 **해당 행을 `SELECT ... FOR UPDATE`로 잠근 뒤** 처리합니다. 사용자의 수정을 막는 것이 아니라 순서를 직렬화하는 목적입니다.
+2. 호출 성공 후 디바운스 시각을 초기화할 때는 **무조건 `NULL`로 밀지 않고, "호출 직전에 읽었던 값과 현재 값이 같을 때만" 초기화**하는 조건부 갱신을 사용합니다.
+3. 이렇게 하면 진행 중이던 분석 결과는 7.7에 **정상 저장되어 낭비되지 않고**, 살아남은 디바운스 시각 덕분에 **다음 주기에 새 `sourceVersion`으로 이 웹훅이 다시 호출**되어 최신 수정까지 반영됩니다.
+
 ---
 
-<a id="77-get-internalv1aiproductsexport-상품-전체-export"></a>
 
-### 7.7 상품 전체 export
+### 7.7 30개 추천풀 콜백 저장
+
+```http
+POST /api/internal/v1/recipients/{recipientUserId}/profile
+```
+
+* **통신 방향**: `AI Backend (Worker)` ➔ `Main Backend (Spring Boot)`
+* **인증**: `Authorization: Bearer <serviceToken>`
+* **엔드포인트 설명**: 7.6의 백그라운드 처리가 끝난 후, 산출된 Top 30 추천 풀의 ID 목록을 Backend DB로 밀어넣어 캐싱합니다.
+
+**필드 규칙**: `profileEmbedding`은 두지 않고, 추천 상품은 `recommendedProductIds`(정수 ID 배열)로만 전달하며, 요청 본문에 `recipientUserId`를 포함합니다.
+
+#### 요청 예시
+
+```json
+{
+  "recipientUserId": 9871,
+  "sourceVersion": 3,
+  "profileStatus": "COMPLETED",
+  "preferredTags": ["실용적인", "생활용품", "미니멀"],
+  "dislikedTags": ["캠핑용품"],
+  "recommendedProductIds": [101, 205, 318]
+}
+```
+
+| 요청 필드 | 타입 | 필수 | 설명 |
+|:---|:---|:---:|:---|
+| `recipientUserId` | 안전한 양의 정수 | ✅ | URL path의 `{recipientUserId}`와 **반드시 일치** |
+| `sourceVersion` | 0 이상 정수 | ✅ | 7.6 요청 때 받은 값을 그대로 반환 |
+| `profileStatus` | 문자열 | ✅ | 이 콜백에서는 **항상 `"COMPLETED"`** (§2.3) |
+| `preferredTags` | 문자열 배열 | ✅ | 선호 태그. 없으면 빈 배열 |
+| `dislikedTags` | 문자열 배열 | ✅ | 비선호 태그. 없으면 빈 배열 |
+| `recommendedProductIds` | 정수 배열, **최대 30개** | ✅ | 추천 상품 ID. **배열 순서가 곧 추천 순위**입니다 |
+
+> **검증 규칙**: 본문의 `recipientUserId`는 URL path의 `{recipientUserId}`와 **반드시 일치**해야 합니다. 불일치 시 `400`과 함께 §3 오류 봉투로 `code: "RECIPIENT_ID_MISMATCH"`를 반환합니다.
+>
+> Backend는 이 결과가 **이미 저장된 것보다 새로운 분석인지** 확인한 뒤 저장하며, **낡은 결과가 최신 결과를 덮어쓰는 경우(순서 역전)에만** `409`로 거부합니다. 예를 들어 `v6` 결과가 먼저 저장된 뒤 `v5` 결과가 뒤늦게 도착하면 거부합니다.
+>
+> **분석 도중 사용자가 취향을 고쳤다는 것만으로는 거부하지 않습니다.** 그 결과도 지금 저장된 것보다는 새로우므로 저장합니다 — 완성된 분석을 버리지 않기 위해서입니다. 바뀐 취향은 다음 7.6 호출에서 다시 분석됩니다.
+>
+> 판정에 쓰는 컬럼과 비교 방식은 **Backend 구현 사항**입니다.
+>
+> **AI 동작**: `409`를 받으면 재시도하지 않고 결과를 폐기합니다.
+
+#### 성공 응답 (`200 OK`)
+
+```json
+{
+  "message": "수신자 프로필이 성공적으로 저장되었습니다.",
+  "data": {
+    "recipientUserId": 9871,
+    "sourceVersion": 3,
+    "profileStatus": "COMPLETED"
+  }
+}
+```
+
+| HTTP | 의미 |
+|:---:|:---|
+| `200` | 저장 완료 |
+| `400` | Body와 path의 `recipientUserId` 불일치 (`RECIPIENT_ID_MISMATCH`) |
+| `409` | 순서 역전 — 이미 더 최신 결과가 저장돼 있음. AI는 재시도하지 않고 결과를 폐기 |
+| `401` · `403` | 서비스 토큰 오류 · 접근 권한 없음 |
+| `5xx` | Backend 오류. AI가 최대 3회 재시도 후 로그·메트릭만 남기고 종료 |
+
+이 콜백의 `profileStatus`는 항상 `"COMPLETED"`입니다. 7.6 응답의 `PENDING`과 짝을 이뤄 프로파일링 생애주기를 표현하며, 전체 값 정의는 §2.3을 따릅니다.
+
+---
+
+### 7.8 수신자 프로필 캐시 조회
+
+```http
+GET /api/internal/v1/recipients/{recipientUserId}/profile
+```
+
+* **통신 방향**: `AI Backend (Agent Tool)` ➔ `Main Backend (Spring Boot)`
+* **인증**: `Authorization: Bearer <serviceToken>`
+* **엔드포인트 설명**: 7.7로 저장해둔 수신자 프로필을 AI가 읽어갑니다. **7.7과 같은 경로에 메서드만 다른 형태**입니다.
+* **Request Body·Query**: 없음 — `recipientUserId`만 path로 전달합니다.
+
+**AI Agent가 대화 도중 필요한 시점에 이 엔드포인트를 도구(Tool)로 호출**합니다.
+
+> **보안 규칙 (AI 내부)**: `recipientUserId`는 **LLM이 생성하는 도구 인자로 노출하지 않습니다.** 대화 세션에 바인딩된 값을 서버 측에서 주입하며, 모델이 임의의 ID를 지어내 타인의 프로필을 조회하는 것을 원천 차단합니다.
+
+#### 성공 응답 (`200 OK`)
+
+`data`는 7.7 요청 본문과 **같은 스키마**입니다.
+
+```json
+{
+  "message": "수신자 프로필을 조회했습니다.",
+  "data": {
+    "recipientUserId": 9871,
+    "sourceVersion": 3,
+    "profileStatus": "COMPLETED",
+    "preferredTags": ["실용적인", "생활용품", "미니멀"],
+    "dislikedTags": ["캠핑용품"],
+    "recommendedProductIds": [101, 205, 318]
+  }
+}
+```
+
+| 응답 필드 | 타입 | 설명 |
+|:---|:---|:---|
+| `data.recipientUserId` | 안전한 양의 정수 | 조회한 수신자 ID |
+| `data.sourceVersion` | 0 이상 정수 | **저장된 프로필이 만들어진 버전**입니다. 현재 취향 데이터의 버전이 아닙니다 |
+| `data.profileStatus` | 문자열 | `NONE`/`PENDING`/`COMPLETED`/`FAILED` (§2.3) |
+| `data.preferredTags` | 문자열 배열 | `COMPLETED`가 아니면 빈 배열 |
+| `data.dislikedTags` | 문자열 배열 | `COMPLETED`가 아니면 빈 배열 |
+| `data.recommendedProductIds` | 정수 배열, 최대 30개 | `COMPLETED`가 아니면 빈 배열 |
+
+> **`404`를 반환하지 마세요.** 캐시가 없거나 분석 전이어도 **항상 `200`**으로 응답하고 `profileStatus`로 상태를 구분합니다. `404`는 AI 쪽에서 도구 호출 실패로 처리되어 대화 흐름이 끊깁니다.
+
+| 상황 | 응답 |
+|---|---|
+| 분석 완료 | `profileStatus: "COMPLETED"` + 태그·상품 ID 채움 |
+| 분석 중 | `profileStatus: "PENDING"`, 태그·상품 ID는 빈 배열 |
+| 아직 분석된 적 없음 | `profileStatus: "NONE"`, `sourceVersion: 0`, 빈 배열 |
+| 분석 실패 (§2.3 타임아웃 판정) | `profileStatus: "FAILED"`, 빈 배열 |
+| 해당 행 자체가 없음 | 위 "아직 분석된 적 없음"과 같은 형태로 정규화해 반환 |
+
+| HTTP | 의미 |
+|:---:|:---|
+| `200` | **항상 이 값입니다.** 캐시 유무·분석 상태는 `profileStatus`로 구분 |
+| `401` · `403` | 서비스 토큰 오류 · 접근 권한 없음 |
+| `5xx` | Backend 오류 |
+
+AI는 `COMPLETED`가 아니면 프로필 없이 평소대로 검색만으로 답변을 진행합니다.
+
+---
+
+
+### 7.9 상품 전체 export
 
 ```http
 GET /internal/v1/ai/products/export
 ```
 
 * **API 제공**: `Backend`
-* **호출 주체**: `AI 상품 색인 Worker`
+* **호출 주체**: `AI 상품 색인 Worker` — **AI팀 개발자가 수동으로 실행합니다**
 * **인증**: `Authorization: Bearer <service_token>`
 * **설명**: AI가 검색 색인을 갱신하고 싶을 때 Backend에서 전체 상품 목록을 받습니다. 호출 주기는 API 계약에 고정하지 않으며, 채팅 요청마다 호출하지 않습니다.
 * **Request Body·Query**: 없음
+
+> **🤝 호출 시점은 운영 약속으로 정합니다 (코드 아님)**
+>
+> 상품은 배포 시점에만 바뀌므로 AI는 주기적 폴링을 하지 않고, **Backend가 AI에게 변경을 통지하는 API도 두지 않습니다.** 대신 다음 순서로 진행합니다.
+>
+> 1. **BE 개발자가 상품 데이터를 업데이트·배포하면 AI팀 개발자에게 사람이 직접 알려줍니다** (슬랙·회의 등). 시스템 호출이 아니며 Backend에 개발할 코드가 없습니다.
+> 2. 연락을 받은 **AI팀 개발자가 상품 색인 Worker를 수동 실행**하고, Worker가 이 엔드포인트를 호출해 전체 목록을 받아 색인을 교체합니다.
+> 3. 색인 실행 후 **AI팀이 색인 결과를 확인**합니다. 확인 절차는 AI 내부 규격 소관이며 Backend가 할 일은 없습니다.
+>
+> **연락이 누락되면 AI는 낡은 상품 목록으로 계속 추천하게 되므로**, 이 통지는 배포 절차에 포함되어야 합니다.
 
 #### 요청
 
@@ -560,102 +775,6 @@ Backend는 한 read-only transaction에서 같은 시점의 전체 목록을 반
 
 ---
 
-<a id="78-get-apiinternalv1aihealth-서빙-헬스체크"></a>
-
-### 7.8 서빙 헬스체크
-
-```http
-GET /api/internal/v1/ai/health
-```
-
-* **통신 방향**: `Main BE` / `K8s Probe` ➔ `AI Backend`
-* **엔드포인트 설명**: AI 서버 자체의 프로세스와 대화·검색 저장소(`ai_chat`, `ai_search`) 접근 상태를 병렬 점검합니다. 이 이름만으로 별도 DB 인스턴스 두 개를 요구하지 않으며, 실제 연결 구성은 배포 명세를 따릅니다.
-
-#### 성공 응답 (`200 OK`)
-
-```json
-{
-  "message": "서빙 상태를 조회했습니다.",
-  "data": {
-    "status": "healthy",
-    "components": {
-      "llmEngine": "ok",
-      "embeddingEngine": "ok",
-      "aiChatDb": "ok",
-      "aiSearchDb": "ok"
-    }
-  }
-}
-```
-
----
-
-### 7.9 AI 로컬 pgvector 검색 엔진 모듈 (내부 검색)
-
-* **역할**: AI 에이전트 및 워커가 호출하는 **내부 로컬 쿼리 모듈**입니다. 네트워크 왕복(HTTP) 없이 자체 DB(`ai_search`)에서 즉각 유사도 검색을 수행합니다.
-
----
-
-<a id="710-post-apiinternalv1recipientsrecipientuseridprofile-cache-30개-추천풀-콜백-저장"></a>
-
-### 7.10 30개 추천풀 콜백 저장
-
-> 설계 검토용입니다. 현재 채팅·상품 export 연동의 구현 대상에는 포함하지 않습니다.
-
-```http
-POST /api/internal/v1/recipients/{recipientUserId}/profile-cache
-```
-
-* **통신 방향**: `AI Backend (Worker)` ➔ `Main Backend (Spring Boot)`
-* **엔드포인트 설명**: 7.6의 백그라운드 처리가 끝난 후, 산출된 Top 30 추천 풀을 백엔드 DB에 전달하여 캐싱합니다.
-
-#### 요청 예시
-
-```json
-{
-  "sourceVersion": 3,
-  "profileStatus": "COMPLETED",
-  "preferredTags": [
-    "실용적인",
-    "생활용품",
-    "미니멀"
-  ],
-  "dislikedTags": [
-    "캠핑용품"
-  ],
-  "recommendedProducts": [
-    {
-      "productId": 101,
-      "categoryId": 5,
-      "productName": "오로라 크리스탈 무드등 캔들워머",
-      "similarityScore": 0.912
-    }
-  ],
-  "profileEmbedding": [
-    0.0125,
-    -0.0452,
-    0.0318,
-    0.0091,
-    -0.0211
-  ]
-}
-```
-
-위 JSON은 상품 1개와 벡터 원소 5개만 표시한 축약 예시입니다. 실제 추천풀 개수와 embedding 차원을 뜻하지 않습니다. 벡터의 전체 차원은 선택한 모델의 `d`를 따르며, 모델·차원과 Backend의 벡터 사용·저장 계약은 별도 확정 대상입니다.
-
-#### 성공 응답 (`200 OK`)
-
-```json
-{
-  "message": "프로파일 캐시가 성공적으로 저장되었습니다.",
-  "data": {
-    "recipientUserId": 9871,
-    "sourceVersion": 3,
-    "profileStatus": "COMPLETED"
-  }
-}
-```
-
 ---
 
 ## 이전 수정 이력
@@ -673,32 +792,91 @@ POST /api/internal/v1/recipients/{recipientUserId}/profile-cache
 
 ---
 
-### 프로파일링·헬스체크·콜백 정리 코멘트 — 2026-09-08 / emet
-
-위 코멘트 이후 **7.6·7.8·7.10과 §1 다이어그램·목차**를 정리했습니다. 위 코멘트의 "프로파일링(7.6), 헬스체크(7.8), 추천풀 콜백(7.10)은 유지했습니다"는 작성 시점 기준이며, 아래가 그 이후의 변경입니다.
-
-**1. 오류·성공 응답에서 `timestamp` 제거 (§3, 7.6, 7.8, 7.10)**
-
-발생 시각은 HTTP `Date` 응답 헤더가 이미 전달하므로 본문 중복입니다. 채팅 명세(7.1~7.5)가 `{"error":{"message"}}`를 쓰므로, 불필요한 필드를 덜어 문서 안 오류 봉투 모양을 최대한 맞췄습니다. `code`는 유지합니다 — 이 엔드포인트들의 호출자는 사람이 아니라 Backend 서버이고, 재시도해야 하는 `5xx`와 결과를 폐기해야 하는 `409`를 사람이 읽는 `message` 문자열로는 구분할 수 없기 때문입니다.
-
-**2. 근거가 기록되지 않은 성능 수치 제거**
-
-`Zero-AI 10ms 초고속 서빙`(§1 서빙 엔진), `로컬 벡터 검색 (0ms 지연)`(§1 간선), `0.05초 내에 202 반환`(7.6), 헤더의 `초고속 검색` — 네 곳 모두 출처가 문서에 없습니다. 특히 `0ms`는 성립할 수 없는 값입니다. 측정 전 수치가 문서에 남으면 나중에 SLA로 굳습니다.
-
-> ⚠️ **확인 요청**: 이 중 **`Zero-AI 10ms`는 Main BE의 1차 추천 서빙 엔진** 설명이라 AI 파트 소유가 아닙니다. 실측값이나 목표치가 있으시면 근거와 함께 되살려 주세요. 근거가 없으면 그대로 두는 편이 좋겠습니다.
-
-**3. 벡터 차원 `1536d` → `차원 d` (§1 두 곳)**
-
-임베딩 모델이 아직 확정되지 않았는데 차원만 확정으로 표기돼 있었습니다. 모델이 정해지면 그때 숫자를 넣습니다.
-
-**4. 색인 워커 표기 정리 (§1)**
-
-`주기적 Polling & Hash 비교` → `Hash 비교 후 색인 교체`, 간선 라벨 `정기 동기화 폴링` → `전체 목록 수신`. **7.7 본문이 "호출 주기는 API 계약에 고정하지 않는다"고 하는데 다이어그램만 "정기 폴링"이라 서로 어긋나 있었습니다.** 7.7 본문은 손대지 않았습니다.
-
-**5. 목차 표기 통일**
-
-7.6~7.10이 URL부터 시작해 7.1~7.5(이름만)와 형식이 달랐습니다. 이름만 남기도록 맞췄습니다. **7.6 앵커에 `수신자-`가 빠져 있어 목차에서 눌러도 이동하지 않던 것을 함께 고쳤습니다.**
-
-**손대지 않은 범위**: 채팅(7.1~7.5), §2 공통 식별자·데이터 모델, §3의 채팅 오류 블록, 7.7 상품 export, 7.9 검색 모듈. 위 코멘트가 복원한 계약은 그대로입니다.
-
 </details>
+
+---
+
+### AI 파트 변경 코멘트 — 2026-09-09 / emet
+
+확정본 `모델API설계서_gitwiki.md`(**v3.1.1**) 대비 **바뀐 것만** 정리했습니다. 표기 규약(camelCase·`{message, data}` 봉투·`recipientUserId`)은 gitwiki v3.1.1을 그대로 따릅니다.
+
+## 1. 엔드포인트 구성 — 2개 제외, 1개 신설, 번호 재정렬
+
+| gitwiki v3.1.1 | 이 버전 | |
+|---|---|---|
+| 7.1 ~ 7.6 | 동일 | |
+| 7.7 상품 전체 export | **7.9** | 뒤로 이동 |
+| 7.8 서빙 헬스체크 | **제외** | 호출자 없음 |
+| 7.9 로컬 pgvector 검색 모듈 | **제외** | HTTP 엔드포인트 아님 |
+| 7.10 추천풀 콜백 저장 | **7.7** | |
+| — | **7.8 수신자 프로필 조회** | 신설 |
+
+**제외 이유**: 이 문서는 연동 계약이므로 **상대편이 호출하거나 상대편이 지켜야 할 것**만 담습니다. 구 7.8은 호출자가 없고(Backend는 호출하지 않으며 쿠버네티스는 이 프로젝트에서 쓰지 않습니다), 구 7.9는 AI 내부 파이썬 모듈이라 둘 다 계약이 아닙니다.
+
+**번호 순서**: 7.6 요청 → 7.7 콜백 → 7.8 조회로 프로파일링 생애주기가 이어지고, 같은 경로를 쓰는 7.7·7.8이 나란히 놓이며, 독립된 관심사인 상품 동기화가 맨 뒤로 갑니다.
+
+## 2. 7.6 프로파일링 웹훅
+
+| 항목 | gitwiki | 이 버전 |
+|---|---|---|
+| 호출 시점 | 취향·리뷰 변경 시 **즉시 Push** | **디바운스** — 마지막 변경 후 1시간, 구간 시작 후 6시간 상한 |
+| `reviews` 개수 | 제한 없음 | **최신순 최대 10개** |
+| `reviews` 항목 | `productId`·`productName`·`categoryName`·`rating`·`reviewText` | **`productId`·`rating`·`reviewText`** |
+| 분석 중 갱신 | 규정 없음 | **갱신 잠금 명세 신설** |
+| 필드·상태 코드 | 예시 JSON만 | **표로 명시** |
+
+**디바운스로 바꾼 이유**: 변경마다 즉시 호출하면 사용자가 짧은 시간에 여러 번 고칠 때마다 LLM 분석이 돌아 불필요한 AI 비용이 발생합니다.
+**리뷰 항목을 줄인 이유**: 상품명·카테고리명은 AI가 7.9로 받아둔 상품 카탈로그에서 `productId`로 알아낼 수 있어 중복입니다.
+**잠금이 필요한 이유**: 잠금 없이 디바운스 시각을 초기화하면, 분석이 도는 사이 들어온 수정이 덮여 **영영 분석되지 않습니다.**
+
+## 3. 7.7 추천풀 콜백 저장 (구 7.10)
+
+| 항목 | gitwiki | 이 버전 |
+|---|---|---|
+| 경로 끝 | `/profile-cache` | **`/profile`** |
+| `profileEmbedding` | 벡터 포함 | **삭제** |
+| 추천 상품 | `recommendedProducts` — 객체 배열(`productName`·`similarityScore` 포함) | **`recommendedProductIds`** — 정수 배열 |
+| 요청 `recipientUserId` | 없음 | **추가** + path 일치 검증 |
+| 저장 판정 | 규정 없음 | **순서 역전만 `409`** |
+| 필드·상태 코드 | 예시 JSON만 | **표로 명시** |
+
+**`profileEmbedding`을 뺀 이유**: Backend가 벡터 인덱스를 갖고 있지 않아 활용할 곳이 없습니다.
+**ID 배열로 줄인 이유**: 상품 상세는 Backend가 정본으로 갖고 있어 중복 전달입니다(7.2 카드 응답과 같은 CQRS 패턴). 유사도 점수도 담지 않으며 **배열 순서가 곧 순위**입니다.
+**요청에 `recipientUserId`를 넣은 이유**: URL 없이 본문만 보고도 로그·재시도 결과를 비교할 수 있게 하기 위해서입니다.
+
+## 4. 7.8 수신자 프로필 조회 — 신설
+
+`GET /api/internal/v1/recipients/{recipientUserId}/profile` (7.7과 같은 경로, 메서드만 다름)
+
+AI Agent가 대화 도중 **도구(Tool)로 호출**해 저장된 프로필을 직접 읽습니다. 캐시가 없거나 분석 전이어도 **항상 `200`**이며 `profileStatus`로 구분합니다 — `404`면 도구 호출 실패로 처리돼 대화가 끊기기 때문입니다.
+
+## 5. 7.9 상품 전체 export (구 7.7)
+
+경로·응답 규격은 **gitwiki와 동일**하고, **호출 시점만 운영 약속으로 명시**했습니다. 상품은 배포 때만 바뀌므로 폴링도, Backend가 보내는 통지 API도 두지 않고, **BE 개발자가 사람이 직접 알려주면 AI팀 개발자가 색인 작업을 수동 실행**합니다.
+
+> Push(Backend가 AI로 직접 전송)도 검토했으나, 두 배포 파이프라인이 서로 의존하게 되어(그 시점에 AI가 재시작 중이면 실패) 철회했습니다.
+
+## 6. §2 데이터 모델
+
+- **§2.1** — `sourceVersion` 행 추가. 취향·비선호·리뷰가 **등록·수정될 때마다** +1이며 **API 호출 횟수와 무관**합니다.
+- **§2.3 신설** — `profileStatus` 4단계(`NONE`/`PENDING`/`COMPLETED`/`FAILED`)와 세팅 주체.
+
+**`FAILED`만 Backend가 판정하는 이유**: AI는 분석 실패 시 재시도 후 콜백 없이 종료하므로, "`PENDING`인데 콜백이 오지 않는 상태"를 Backend가 타임아웃으로 보는 편이 정확합니다. 단 **디바운스 대기 중은 제외**해야 합니다 — 정상 대기가 실패로 표시됩니다.
+
+## 7. §1 다이어그램 · §4 개요표
+
+- Rate Limiter 노드에서 **`1분 3회 쿼터` 수치 삭제** — Backend가 FE를 제한하는 BE 자체 정책이라 이 계약의 범위가 아닙니다.
+- 색인 Worker 표기를 **`AI팀 개발자가 수동 실행`**으로 변경, 콜백 경로 `/profile-cache` → `/profile`, **7.8 도구 호출 간선 추가**.
+- §1 도입부와 §4 개요표의 *"설계 검토 항목"* 분류를 **BE 요청 대상**으로 갱신.
+
+## 미확정 값
+
+| 값 | 현재 표기 | 상태 |
+|---|---|---|
+| 디바운스 최대 대기 상한 | 6시간 | AI팀 제안값 — 팀 확정 필요 |
+| `FAILED` 판정 타임아웃 | 10분 | AI팀 제안값 — BE 운영 기준에 맞게 조정 가능 |
+
+## 참고
+
+- 이 문서는 **와이어에 오가는 계약**만 담습니다. AI 내부 동작과 Backend 구현 요청은 이 문서의 범위 밖입니다.
+- **확정 gitwiki는 수정 금지**라 손대지 않았으며, 이 설계서가 gitwiki를 교체할 때 함께 반영됩니다.
