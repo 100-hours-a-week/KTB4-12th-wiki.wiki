@@ -4,7 +4,7 @@
 |---|---|
 | 작성자 | Dylan |
 | 계약 기준일 | 2026-09-09, camelCase |
-| 문서 정리 | 2026-09-09, 질문 상한 200자 → 1,000자 |
+| 문서 정리 | 2026-09-09, 합의된 채팅 질문 상한 200자 복원 |
 | 대상 | FE·Backend 구현 담당자 |
 | 범위 | 채팅 API·SSE, Backend 상품 export와 DB 반영 요청 |
 
@@ -98,7 +98,7 @@ sequenceDiagram
 | `recipientUserId` | 안전한 양의 정수 | FE 입력 | 선물을 받을 사용자 ID, Backend가 확인 |
 | `productId` | 안전한 양의 정수 | Backend | 상품 ID |
 | `categoryId` | 안전한 양의 정수 | Backend | 카테고리 ID |
-| `message` | 문자열 | FE | trim 후 1자 이상 1,000자 이하 |
+| `message` | 문자열 | FE | trim 후 1자 이상 200자 이하 |
 | `afterEventId` | 0 이상 정수 | FE | 마지막으로 반영한 SSE event ID, 생략하면 `0` |
 
 JSON 필드는 `camelCase`를 사용합니다. 정의하지 않은 요청 필드는 허용하지 않습니다.
@@ -107,21 +107,9 @@ JSON 필드는 `camelCase`를 사용합니다. 정의하지 않은 요청 필드
 
 | 항목 | 규칙 |
 |---|---|
-| 길이 | `message`: trim 후 1자 이상 1,000자 이하. `reason`: 1자 이상 200자 이하. 카드 상품은 최대 3개 |
+| 길이 | `message`: trim 후 1자 이상 200자 이하. `reason`: 1자 이상 200자 이하. 카드 상품은 최대 3개 |
 | 계산 기준 | Unicode code point 수. FE는 trim한 문자열에 `Array.from(text).length` 적용 |
 | 초과 입력 | 자동으로 자르지 않고 HTTP `400` 반환 |
-
-<details>
-<summary>적용 안내 · 질문 길이 변경 (2026-09-09)</summary>
-
-| 항목 | 규칙 |
-|---|---|
-| 반영 완료 | AI 문서·로컬 검증 서버. FE·Backend 배포 완료를 뜻하지 않음 |
-| FE·Backend | 입력 검증과 DTO 제한을 1,000자로 맞춤 |
-| AI 운영 DB | 기존 질문 컬럼이 VARCHAR(200)이면 상한 활성화 전에 확장 |
-| 유지 사항 | 경로·UUID 재사용·상태·SSE 형식 유지 |
-
-</details>
 
 ### 연동 표기와 응답 규칙
 
@@ -155,7 +143,7 @@ Backend는 AI의 성공 응답을 다시 감싸지 않고 한 번만 전달합�
 | Conversation | `data.turns` | Turn[] | 필수 | 대화의 Turn 목록. 새 대화는 `[]` |
 | Turn | `data.turnId` | string | 필수 | UUID v4 |
 | Turn | `data.status` | string | 필수 | `PROCESSING`, `COMPLETED`, `CANCELLED`, `FAILED` |
-| Turn | `data.message` | string | 필수 | 사용자 질문. trim 후 1자 이상 1,000자 이하 |
+| Turn | `data.message` | string | 필수 | 사용자 질문. trim 후 1자 이상 200자 이하 |
 | Turn | `data.progressMessage` | string | 선택 | 처리 중 안내. 종료 상태에서는 미포함 |
 | Turn | `data.blocks` | Block[] | 필수 | AI 답변. 카드 없이 완료 가능 |
 | Turn | `data.lastEventId` | integer | 필수 | 마지막 저장 이벤트 ID, 0 이상 |
@@ -313,7 +301,7 @@ Content-Type: application/json
 |---|---|---|---|---|
 | Path | `conversationId` | string | 필수 | UUID v4, 채팅방 ID |
 | Path | `turnId` | string | 필수 | UUID v4, FE가 생성한 질문 ID |
-| Body | `message` | string | 필수 | trim 후 1자 이상 1,000자 이하 |
+| Body | `message` | string | 필수 | trim 후 1자 이상 200자 이하 |
 
 #### 응답
 

@@ -2,7 +2,7 @@
 
 | 항목 | 내용 |
 |---|---|
-| 문서 버전 | `v1.4.0` — 채팅 질문 상한 1,000자 |
+| 문서 버전 | `v1.4.1` — 합의된 채팅 질문 상한 200자 복원 |
 | 계약 기준일 | 2026-09-09, camelCase |
 | 담당 | Dylan (AI Engineering) |
 | 호출 방향 | Backend → AI. FE는 Backend 공개 API 호출 |
@@ -70,7 +70,7 @@ Backend는 AI의 성공 응답을 다시 감싸지 않고 한 번만 전달합�
 | Conversation | `data.turns` | Turn[] | 필수 | 대화의 Turn 목록. 새 대화는 `[]` |
 | Turn | `data.turnId` | string | 필수 | UUID v4 |
 | Turn | `data.status` | string | 필수 | `PROCESSING`, `COMPLETED`, `CANCELLED`, `FAILED` |
-| Turn | `data.message` | string | 필수 | 사용자 질문. trim 후 1자 이상 1,000자 이하 |
+| Turn | `data.message` | string | 필수 | 사용자 질문. trim 후 1자 이상 200자 이하 |
 | Turn | `data.progressMessage` | string | 선택 | 처리 중 안내. 종료 상태에서는 미포함 |
 | Turn | `data.blocks` | Block[] | 필수 | AI 답변. 카드 없이 완료 가능 |
 | Turn | `data.lastEventId` | integer | 필수 | 마지막 저장 이벤트 ID, 0 이상 |
@@ -105,7 +105,7 @@ export interface Conversation {
 export interface Turn {
   turnId: string; // UUID v4
   status: "PROCESSING" | "COMPLETED" | "CANCELLED" | "FAILED"; // 턴 진행 상태
-  message: string; // 사용자 질문 원문 (1자 이상 1,000자 이하)
+  message: string; // 사용자 질문 원문 (1자 이상 200자 이하)
   progressMessage?: string; // 처리 중 안내 문구 (PROCESSING 시에만 노출)
   blocks: Block[]; // AI 답변 블록 배열
   lastEventId: number; // 마지막 발행된 SSE 이벤트 번호
@@ -280,13 +280,13 @@ Content-Type: application/json
 |---|---|---|---|---|
 | Path | `conversationId` | string | 필수 | UUID v4, 대화 ID |
 | Path | `turnId` | string | 필수 | UUID v4, 질문 ID |
-| Body | `message` | string | 필수 | trim 후 1자 이상 1,000자 이하 |
+| Body | `message` | string | 필수 | trim 후 1자 이상 200자 이하 |
 
 #### 입력 처리
 
 | 항목 | 규칙 |
 |---|---|
-| 길이 | `message`: trim 후 1자 이상 1,000자 이하. `reason`: 1자 이상 200자 이하. 카드 상품은 최대 3개 |
+| 길이 | `message`: trim 후 1자 이상 200자 이하. `reason`: 1자 이상 200자 이하. 카드 상품은 최대 3개 |
 | 계산 기준 | Unicode code point 수. FE는 trim한 문자열에 `Array.from(text).length` 적용 |
 | 초과 입력 | 자동으로 자르지 않고 HTTP `400` 반환 |
 
@@ -321,18 +321,6 @@ Content-Type: application/json
 `202`는 접수 완료입니다. 이후 답변은 SSE로 받고, 이미 종료된 같은 Turn의 재요청은 저장된 결과를 반환합니다.
 
 HTTP `200`은 저장된 Turn 조회가 성공했다는 뜻입니다. 답변 생성 결과는 `data.status`로 판단합니다. `FAILED` Turn도 HTTP `200`으로 조회되며, 생성 실패 안내는 `data.error.message`에 있습니다. 종료된 Turn을 다시 생성하려면 새 Turn UUID를 사용합니다.
-
-<details>
-<summary>적용 안내 · 질문 길이 변경 (2026-09-09)</summary>
-
-| 항목 | 규칙 |
-|---|---|
-| 반영 완료 | AI 문서·로컬 검증 서버. FE·Backend 배포 완료를 뜻하지 않음 |
-| FE·Backend | 입력 검증과 DTO 제한을 1,000자로 맞춤 |
-| AI 운영 DB | 기존 질문 컬럼이 VARCHAR(200)이면 상한 활성화 전에 확장 |
-| 유지 사항 | 경로·UUID 재사용·상태·SSE 형식 유지 |
-
-</details>
 
 ---
 
@@ -552,7 +540,7 @@ HTTP 오류 본문은 모든 상태에서 같은 형식을 사용합니다. 아�
 
 | HTTP | 원인 |
 |---|---|
-| **`400 Bad Request`** | UUID 규격 위반, 필수 본문 필드 누락, 메시지 길이(1자 이상 1,000자 이하) 제약 위반 |
+| **`400 Bad Request`** | UUID 규격 위반, 필수 본문 필드 누락, 메시지 길이(1자 이상 200자 이하) 제약 위반 |
 | **`401 Unauthorized`** | 서비스 토큰 누락 또는 유효하지 않은 토큰 |
 | **`404 Not Found`** | 존재하지 않는 `conversationId` 또는 `turnId` |
 | **`409 Conflict`** | 동일 UUID 내 사용자 불일치, 이전 턴 미종료 상태에서 새 턴 요청, 비정상 `afterEventId` 커서 |

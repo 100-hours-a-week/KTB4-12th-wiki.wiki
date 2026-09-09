@@ -2,7 +2,7 @@
 
 | 항목 | 내용 |
 |---|---|
-| 문서 버전 | `v3.2.2` — 채팅 질문 상한 1,000자 반영 |
+| 문서 버전 | `v3.2.3` — 합의된 채팅 질문 상한 200자 복원 |
 | 계약 기준일 | 2026-09-09, camelCase |
 | 문서 역할 | AI ↔ Backend 연동 계약. 상대편이 호출하거나 상대편이 지켜야 할 것만 담습니다 |
 
@@ -113,7 +113,7 @@ flowchart TB
 | `recipientUserId` | 안전한 양의 정수 | FE 입력, BE가 기존 접근 정책으로 확인 |
 | `productId`, `categoryId` | 안전한 양의 정수 | Backend 상품·카테고리 ID |
 | `sourceVersion` | 0 이상 정수 | 수신자의 선물 취향·비선호 카테고리·리뷰가 **등록·수정될 때마다** Backend가 1씩 증가. API 호출 횟수와 무관하며, 등록 데이터가 없는 신규 수신자는 `0` (§2.3 `NONE`과 대응) |
-| `message` | trim 후 1자 이상 1,000자 이하 | 사용자 질문 원문 |
+| `message` | trim 후 1자 이상 200자 이하 | 사용자 질문 원문 |
 | `reason` | trim 후 1자 이상 200자 이하 | 상품 추천 이유 |
 
 ### 연동 표기와 응답 규칙
@@ -169,7 +169,7 @@ SSE data와 Turn 내부 `error`에는 이 봉투를 적용하지 않습니다.
 | Conversation | `data.turns` | Turn[] | 필수 | N | 대화의 Turn 목록. 새 대화는 `[]` |
 | Turn | `data.turnId` | string | 필수 | N | UUID v4 |
 | Turn | `data.status` | string | 필수 | N | `PROCESSING`, `COMPLETED`, `CANCELLED`, `FAILED` |
-| Turn | `data.message` | string | 필수 | N | 사용자 질문. trim 후 1자 이상 1,000자 이하 |
+| Turn | `data.message` | string | 필수 | N | 사용자 질문. trim 후 1자 이상 200자 이하 |
 | Turn | `data.progressMessage` | string | 선택 | N | 처리 중 안내. 종료 상태에서는 미포함 |
 | Turn | `data.blocks` | Block[] | 필수 | N | AI 답변. 카드 없이 완료 가능 |
 | Turn | `data.lastEventId` | integer | 필수 | N | 마지막 저장 이벤트 ID, 0 이상 |
@@ -425,7 +425,7 @@ PUT /v1/chat/conversations/{conversationId}/turns/{turnId}
 | Header | `Content-Type` | string | 필수 | N | `application/json` |
 | Path | `conversationId` | string | 필수 | N | UUID v4 |
 | Path | `turnId` | string | 필수 | N | UUID v4; 같은 질문 재시도 시 동일 값 |
-| Body | `message` | string | 필수 | N | trim 후 1부터 1,000자; 기본값 없음 |
+| Body | `message` | string | 필수 | N | trim 후 1부터 200자; 기본값 없음 |
 
 > **Query**: 없음. `202`는 접수 완료이며 답변 생성 완료가 아닙니다.
 
@@ -435,7 +435,7 @@ PUT /v1/chat/conversations/{conversationId}/turns/{turnId}
 
 | 항목 | 규칙 |
 |---|---|
-| 길이 | `message`: trim 후 1자 이상 1,000자 이하. `reason`: 1자 이상 200자 이하. 카드 상품은 최대 3개 |
+| 길이 | `message`: trim 후 1자 이상 200자 이하. `reason`: 1자 이상 200자 이하. 카드 상품은 최대 3개 |
 | 계산 기준 | Unicode code point 수. FE는 trim한 문자열에 `Array.from(text).length` 적용 |
 | 초과 입력 | 자동으로 자르지 않고 HTTP `400` 반환 |
 
@@ -477,18 +477,6 @@ PUT /v1/chat/conversations/{conversationId}/turns/{turnId}
 |---|---|
 | 접수 | Turn과 실행 Job을 같은 트랜잭션으로 저장한 뒤 응답 |
 | 멱등성 | UUID로 작업 중복 생성을 막는 PUT. 동일 UUID의 재요청은 기존 작업 사용 |
-
-<details>
-<summary>적용 안내 · 질문 길이 변경 (2026-09-09)</summary>
-
-| 항목 | 규칙 |
-|---|---|
-| 반영 완료 | AI 문서·로컬 검증 서버. FE·Backend 배포 완료를 뜻하지 않음 |
-| FE·Backend | 입력 검증과 DTO 제한을 1,000자로 맞춤 |
-| AI 운영 DB | 기존 질문 컬럼이 VARCHAR(200)이면 상한 활성화 전에 확장 |
-| 유지 사항 | 경로·UUID 재사용·상태·SSE 형식 유지 |
-
-</details>
 
 ---
 
