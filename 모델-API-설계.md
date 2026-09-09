@@ -2,7 +2,7 @@
 
 | 항목 | 내용 |
 |---|---|
-| 문서 버전 | `v3.2.1` camelCase 개정, 프로파일링 계열 재설계 반영 |
+| 문서 버전 | `v3.2.2` — 채팅 질문 상한 1,000자 반영 |
 | 계약 기준일 | 2026-09-09, camelCase |
 | 문서 역할 | AI ↔ Backend 연동 계약. 상대편이 호출하거나 상대편이 지켜야 할 것만 담습니다 |
 
@@ -113,7 +113,7 @@ flowchart TB
 | `recipientUserId` | 안전한 양의 정수 | FE 입력, BE가 기존 접근 정책으로 확인 |
 | `productId`, `categoryId` | 안전한 양의 정수 | Backend 상품·카테고리 ID |
 | `sourceVersion` | 0 이상 정수 | 수신자의 선물 취향·비선호 카테고리·리뷰가 **등록·수정될 때마다** Backend가 1씩 증가. API 호출 횟수와 무관하며, 등록 데이터가 없는 신규 수신자는 `0` (§2.3 `NONE`과 대응) |
-| `message` | trim 후 1자 이상 200자 이하 | 사용자 질문 원문 |
+| `message` | trim 후 1자 이상 1,000자 이하 | 사용자 질문 원문 |
 | `reason` | trim 후 1자 이상 200자 이하 | 상품 추천 이유 |
 
 ### 연동 표기와 응답 규칙
@@ -163,7 +163,7 @@ SSE data와 Turn 내부 `error`에는 이 봉투를 적용하지 않습니다.
 | Conversation | `data.turns` | Turn[] | 필수 | N | 대화의 Turn 목록. 새 대화는 `[]` |
 | Turn | `data.turnId` | string | 필수 | N | UUID v4 |
 | Turn | `data.status` | string | 필수 | N | `PROCESSING`, `COMPLETED`, `CANCELLED`, `FAILED` |
-| Turn | `data.message` | string | 필수 | N | 사용자 질문. trim 후 1자 이상 200자 이하 |
+| Turn | `data.message` | string | 필수 | N | 사용자 질문. trim 후 1자 이상 1,000자 이하 |
 | Turn | `data.progressMessage` | string | 선택 | N | 처리 중 안내. 종료 상태에서는 미포함 |
 | Turn | `data.blocks` | Block[] | 필수 | N | AI 답변. 카드 없이 완료 가능 |
 | Turn | `data.lastEventId` | integer | 필수 | N | 마지막 저장 이벤트 ID, 0 이상 |
@@ -392,6 +392,10 @@ FE 요청 Body는 `{"recipientUserId":42}`이며, Backend가 확인한 발신자
 
 ### 7.2 질문 접수·상태 조회
 
+**질문 길이 개정 · 2026-09-09**: `message`는 앞뒤 공백 제거 후 **1자 이상 1,000자 이하**입니다. 추천 이유 `reason`은 기존 **1자 이상 200자 이하**, 최종 카드 상품 수는 최대 3개를 유지합니다. 길이는 Unicode code point 수로 판정합니다. FE에서는 trim한 문자열을 `Array.from(text).length`로 세어 JavaScript의 UTF-16 길이와 혼동하지 않습니다. 자동 자르기로 다른 질문을 만들지 않고 초과 입력은 400으로 거절합니다.
+
+AI 문서·로컬 검증 서버에 반영한 개정이며 FE·Backend 배포 완료를 뜻하지 않습니다. FE 입력 검증과 Backend DTO 길이 제한도 함께 1,000자로 맞춰야 합니다. AI 운영 DB에서 질문을 VARCHAR(200)으로 만들었다면 컬럼 확장을 먼저 적용합니다. 경로·UUID 재사용·상태·SSE 형식은 유지합니다.
+
 ```http
 PUT /v1/chat/conversations/{conversationId}/turns/{turnId}
 ```
@@ -404,7 +408,7 @@ PUT /v1/chat/conversations/{conversationId}/turns/{turnId}
 | Header | `Content-Type` | string | 필수 | N | `application/json` |
 | Path | `conversationId` | string | 필수 | N | UUID v4 |
 | Path | `turnId` | string | 필수 | N | UUID v4; 같은 질문 재시도 시 동일 값 |
-| Body | `message` | string | 필수 | N | trim 후 1부터 200자; 기본값 없음 |
+| Body | `message` | string | 필수 | N | trim 후 1부터 1,000자; 기본값 없음 |
 
 Query는 없습니다. UUID로 작업 중복 생성을 막으므로 PUT을 사용하며, 202는 생성 완료가 아닌 접수 완료를 뜻합니다.
 

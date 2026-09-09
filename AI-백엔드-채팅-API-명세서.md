@@ -2,8 +2,8 @@
 
 | 항목 | 내용 |
 |---|---|
-| 문서 버전 | `v1.3.1` — 형식 정리, API 계약 변경 없음 |
-| 계약 기준일 | 2026-09-08, camelCase |
+| 문서 버전 | `v1.4.0` — 채팅 질문 상한 1,000자 |
+| 계약 기준일 | 2026-09-09, camelCase |
 | 담당 | Dylan (AI Engineering) |
 | 호출 방향 | Backend → AI. FE는 Backend 공개 API 호출 |
 | 범위 | 대화 생성·복구, 질문 접수·상태 조회, 답변 이벤트 구독·재생, 답변 생성 취소 |
@@ -70,7 +70,7 @@ Backend는 AI의 성공 응답을 다시 감싸지 않고 한 번만 전달합�
 | Conversation | `data.turns` | Turn[] | 필수 | 대화의 Turn 목록. 새 대화는 `[]` |
 | Turn | `data.turnId` | string | 필수 | UUID v4 |
 | Turn | `data.status` | string | 필수 | `PROCESSING`, `COMPLETED`, `CANCELLED`, `FAILED` |
-| Turn | `data.message` | string | 필수 | 사용자 질문. trim 후 1자 이상 200자 이하 |
+| Turn | `data.message` | string | 필수 | 사용자 질문. trim 후 1자 이상 1,000자 이하 |
 | Turn | `data.progressMessage` | string | 선택 | 처리 중 안내. 종료 상태에서는 미포함 |
 | Turn | `data.blocks` | Block[] | 필수 | AI 답변. 카드 없이 완료 가능 |
 | Turn | `data.lastEventId` | integer | 필수 | 마지막 저장 이벤트 ID, 0 이상 |
@@ -105,7 +105,7 @@ export interface Conversation {
 export interface Turn {
   turnId: string; // UUID v4
   status: "PROCESSING" | "COMPLETED" | "CANCELLED" | "FAILED"; // 턴 진행 상태
-  message: string; // 사용자 질문 원문 (1자 이상 200자 이하)
+  message: string; // 사용자 질문 원문 (1자 이상 1,000자 이하)
   progressMessage?: string; // 처리 중 안내 문구 (PROCESSING 시에만 노출)
   blocks: Block[]; // AI 답변 블록 배열
   lastEventId: number; // 마지막 발행된 SSE 이벤트 번호
@@ -258,6 +258,10 @@ Content-Type: application/json
 
 ### 2.2 질문 접수·상태 조회
 
+**질문 길이 개정 · 2026-09-09**: `message`는 앞뒤 공백 제거 후 **1자 이상 1,000자 이하**입니다. 추천 이유 `reason`은 기존 **1자 이상 200자 이하**, 최종 카드 상품 수는 최대 3개를 유지합니다. 길이는 Unicode code point 수로 판정합니다. FE에서는 trim한 문자열을 `Array.from(text).length`로 세어 JavaScript의 UTF-16 길이와 혼동하지 않습니다. 자동 자르기로 다른 질문을 만들지 않고 초과 입력은 400으로 거절합니다.
+
+AI 문서·로컬 검증 서버에 반영한 개정이며 FE·Backend 배포 완료를 뜻하지 않습니다. FE 입력 검증과 Backend DTO 길이 제한도 함께 1,000자로 맞춰야 합니다. AI 운영 DB에서 질문을 VARCHAR(200)으로 만들었다면 컬럼 확장을 먼저 적용합니다. 경로·UUID 재사용·상태·SSE 형식은 유지합니다.
+
 새 질문이면 턴 상태(`PROCESSING`)와 작업(`turn_jobs`)을 등록합니다. 같은 Turn UUID와 같은 질문으로 재요청하면 기존 Turn 상태를 반환합니다.
 
 #### 요청
@@ -280,7 +284,7 @@ Content-Type: application/json
 |---|---|---|---|---|
 | Path | `conversationId` | string | 필수 | UUID v4, 대화 ID |
 | Path | `turnId` | string | 필수 | UUID v4, 질문 ID |
-| Body | `message` | string | 필수 | trim 후 1자 이상 200자 이하 |
+| Body | `message` | string | 필수 | trim 후 1자 이상 1,000자 이하 |
 
 #### 응답
 
@@ -532,7 +536,7 @@ HTTP 오류 본문은 모든 상태에서 같은 형식을 사용합니다. 아�
 
 | HTTP | 원인 |
 |---|---|
-| **`400 Bad Request`** | UUID 규격 위반, 필수 본문 필드 누락, 메시지 길이(1자 이상 200자 이하) 제약 위반 |
+| **`400 Bad Request`** | UUID 규격 위반, 필수 본문 필드 누락, 메시지 길이(1자 이상 1,000자 이하) 제약 위반 |
 | **`401 Unauthorized`** | 서비스 토큰 누락 또는 유효하지 않은 토큰 |
 | **`404 Not Found`** | 존재하지 않는 `conversationId` 또는 `turnId` |
 | **`409 Conflict`** | 동일 UUID 내 사용자 불일치, 이전 턴 미종료 상태에서 새 턴 요청, 비정상 `afterEventId` 커서 |
