@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="ai-storage-erd" width="2400" height="2240" viewBox="0 0 1200 1120" role="img" aria-labelledby="ai-storage-erd-title ai-storage-erd-desc">
+  <title id="ai-storage-erd-title">AI PostgreSQL 저장 구조</title>
+  <desc id="ai-storage-erd-desc">대화와 이벤트, 선택적 프로파일링, 버전별 상품과 활성 카탈로그의 관계</desc>
+  <defs>
+    <marker id="ai-storage-erd-arrow-neutral" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path d="M0 0 L9 4.5 L0 9 Z" fill="#77818b"/>
+    </marker>
+    <marker id="ai-storage-erd-arrow-primary" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path d="M0 0 L9 4.5 L0 9 Z" fill="#806024"/>
+    </marker>
+    <marker id="ai-storage-erd-arrow-secondary" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path d="M0 0 L9 4.5 L0 9 Z" fill="#365d73"/>
+    </marker>
+    <style>
+      #ai-storage-erd {
+        --paper: #ffffff;
+        --ink: #18212b;
+        --body: #3f4a54;
+        --muted: #5e6873;
+        --quiet: #65717c;
+        --rule: #d9dee3;
+        --border: #bcc5cd;
+        --border-strong: #98a2ac;
+        --connector: #77818b;
+        --accent-primary: #806024;
+        --surface-primary: #faf6ed;
+        --border-primary: #c4b17f;
+        --accent-secondary: #365d73;
+        --surface-secondary: #f1f6f9;
+        --border-secondary: #95adbd;
+        font-family: "Apple SD Gothic Neo", "Noto Sans KR", Arial, sans-serif;
+        background: var(--paper);
+      }
+      #ai-storage-erd text { fill: var(--ink); }
+      #ai-storage-erd .title { font-size: 38px; font-weight: 700; letter-spacing: -1px; }
+      #ai-storage-erd .display { font-size: 52px; font-weight: 650; letter-spacing: -1.5px; }
+      #ai-storage-erd .serif { font-family: "Iowan Old Style", "AppleMyungjo", "Noto Serif KR", Georgia, serif; }
+      #ai-storage-erd .subtitle { font-size: 17px; fill: var(--muted); }
+      #ai-storage-erd .section-title { font-size: 20px; font-weight: 700; }
+      #ai-storage-erd .card-title { font-size: 18px; font-weight: 700; }
+      #ai-storage-erd .body { font-size: 16px; fill: var(--body); }
+      #ai-storage-erd .small { font-size: 14px; fill: var(--quiet); }
+      #ai-storage-erd .label { font-size: 13px; font-weight: 700; letter-spacing: .45px; fill: var(--muted); }
+      #ai-storage-erd .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+      #ai-storage-erd .primary { fill: var(--accent-primary); }
+      #ai-storage-erd .secondary { fill: var(--accent-secondary); }
+      #ai-storage-erd .rule { stroke: var(--rule); stroke-width: 1; }
+      #ai-storage-erd .panel { fill: var(--paper); stroke: var(--border); stroke-width: 1.4; }
+      #ai-storage-erd .panel-strong { fill: var(--paper); stroke: var(--border-strong); stroke-width: 1.5; }
+      #ai-storage-erd .surface-primary { fill: var(--surface-primary); stroke: var(--border-primary); stroke-width: 1.5; }
+      #ai-storage-erd .surface-secondary { fill: var(--surface-secondary); stroke: var(--border-secondary); stroke-width: 1.5; }
+      #ai-storage-erd .arrow-neutral { fill: none; stroke: var(--connector); stroke-width: 1.7; marker-end: url(#ai-storage-erd-arrow-neutral); }
+      #ai-storage-erd .arrow-primary { fill: none; stroke: var(--accent-primary); stroke-width: 2; marker-end: url(#ai-storage-erd-arrow-primary); }
+      #ai-storage-erd .arrow-secondary { fill: none; stroke: var(--accent-secondary); stroke-width: 2; marker-end: url(#ai-storage-erd-arrow-secondary); }
+    </style>
+  </defs>
+
+<rect width="1200" height="1120" fill="white"/>
+<text x="48" y="65" class="title">AI PostgreSQL 저장 구조</text>
+<text x="48" y="101" class="subtitle">업무 상태 4개 + 검색·카탈로그 3개 · Profile 미사용 시 6개</text>
+<text x="48" y="149" class="small">주황 이중 테두리: 테이블   /   실선 화살표: 자식 FK → 부모 키</text>
+<text x="48" y="193" class="section-title">ai_chat · 대화와 이벤트</text>
+<text x="642" y="193" class="section-title">ai_search · 재생성 가능한 검색 자료</text>
+<rect x="48" y="215" width="510" height="130" rx="4" fill="#fffaf4" stroke="#a66b20" stroke-width="1.5"/>
+<rect x="53" y="220" width="500" height="120" rx="2" fill="none" stroke="#dfc4a0"/>
+<text x="70" y="248" class="card-title mono">conversations</text>
+<path d="M70 263h466" class="rule"/>
+<text x="70" y="290" class="body">PK  id</text>
+<text x="70" y="315" class="body">사용자 소속 · 완료 문맥 · state_version</text>
+<rect x="48" y="405" width="510" height="155" rx="4" fill="#fffaf4" stroke="#a66b20" stroke-width="1.5"/>
+<rect x="53" y="410" width="500" height="145" rx="2" fill="none" stroke="#dfc4a0"/>
+<text x="70" y="438" class="card-title mono">turns</text>
+<path d="M70 453h466" class="rule"/>
+<text x="70" y="480" class="body">PK  id    /    FK  conversation_id</text>
+<text x="70" y="505" class="body">질문 · 상태 · 부분 blocks · last_event_id</text>
+<text x="70" y="530" class="body">한 대화당 PROCESSING 최대 1개</text>
+<path d="M302 405V345" class="arrow-neutral"/>
+<text x="324" y="380" class="small">N : 1</text>
+<rect x="48" y="620" width="510" height="130" rx="4" fill="#fffaf4" stroke="#a66b20" stroke-width="1.5"/>
+<rect x="53" y="625" width="500" height="120" rx="2" fill="none" stroke="#dfc4a0"/>
+<text x="70" y="653" class="card-title mono">turn_events</text>
+<path d="M70 668h466" class="rule"/>
+<text x="70" y="695" class="body">PK  (turn_id, event_id)    /    FK  turn_id</text>
+<text x="70" y="720" class="body">이벤트 payload · 고유 mutation_id</text>
+<path d="M302 620V560" class="arrow-neutral"/>
+<text x="324" y="595" class="small">N : 1</text>
+<rect x="642" y="215" width="510" height="130" rx="4" fill="#fffaf4" stroke="#a66b20" stroke-width="1.5"/>
+<rect x="647" y="220" width="500" height="120" rx="2" fill="none" stroke="#dfc4a0"/>
+<text x="664" y="248" class="card-title mono">catalog_head</text>
+<path d="M664 263h466" class="rule"/>
+<text x="664" y="290" class="body">PK  id = 1    /    활성·직전 version FK</text>
+<text x="664" y="315" class="body">최초 활성화 후 한 행 · 포인터 원자 교체</text>
+<rect x="642" y="405" width="510" height="155" rx="4" fill="#fffaf4" stroke="#a66b20" stroke-width="1.5"/>
+<rect x="647" y="410" width="500" height="145" rx="2" fill="none" stroke="#dfc4a0"/>
+<text x="664" y="438" class="card-title mono">catalog_versions</text>
+<path d="M664 453h466" class="rule"/>
+<text x="664" y="480" class="body">PK  id    /    BUILDING · READY · INVALID</text>
+<text x="664" y="505" class="body">모델 revision · 차원 · 설정 · 검증 기록</text>
+<text x="664" y="530" class="body">READY 자료는 수정하지 않고 새 버전 생성</text>
+<path d="M896 345V405" class="arrow-neutral"/>
+<text x="915" y="380" class="small">active / previous → id</text>
+<rect x="642" y="620" width="510" height="155" rx="4" fill="#fffaf4" stroke="#a66b20" stroke-width="1.5"/>
+<rect x="647" y="625" width="500" height="145" rx="2" fill="none" stroke="#dfc4a0"/>
+<text x="664" y="653" class="card-title mono">catalog_products</text>
+<path d="M664 668h466" class="rule"/>
+<text x="664" y="695" class="body">PK  (catalog_version_id, product_id)</text>
+<text x="664" y="720" class="body">FK  catalog_version_id → versions.id</text>
+<text x="664" y="745" class="body">상품 필드 · search_text · embedding</text>
+<path d="M896 620V560" class="arrow-neutral"/>
+<text x="918" y="595" class="small">N : 1</text>
+<text x="48" y="810" class="section-title">ai_profile · 선택적 분석</text>
+<rect x="48" y="833" width="510" height="145" rx="4" fill="#fffaf4" stroke="#a66b20" stroke-width="1.5"/>
+<rect x="53" y="838" width="500" height="135" rx="2" fill="none" stroke="#dfc4a0"/>
+<text x="70" y="866" class="card-title mono">profile_runs</text>
+<path d="M70 881h466" class="rule"/>
+<text x="70" y="908" class="body">PK  id    /    UNIQUE (recipient, source_version)</text>
+<text x="70" y="933" class="body">분석 상태 · 결과 payload · 전달 시도</text>
+<text x="70" y="958" class="body">Backend 프로필 정본을 대체하지 않음</text>
+<text x="642" y="833" class="card-title">Turn·Profile의 catalog_version_id</text>
+<text x="642" y="867" class="body">감사용 식별자이며 FK를 만들지 않는다.</text>
+<text x="642" y="896" class="body">진행 중 버전은 삭제하지 않고, 완료 후에는</text>
+<text x="642" y="925" class="body">카탈로그와 대화의 보관 수명을 분리한다.</text>
+<text x="642" y="961" class="small">관계선은 데이터 참조이며 SSE 전송 경로가 아니다.</text>
+<path d="M48 1010h1104" class="rule"/>
+<text x="48" y="1045" class="body">Backend ID는 API로 수신 · DB 간 FK 없음 · 별도 job/queue 테이블 없음</text>
+<text x="48" y="1084" class="small">참조: 구현 상세 §16 · 2026-09-14 · 설계 확정, migration·운영 검증 전</text></svg>

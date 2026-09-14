@@ -55,7 +55,10 @@
 <br />
 
 ## 기술 스택
-미정
+
+2026-09-14 확정: **Python·FastAPI·Uvicorn + AI 전용 PostgreSQL·pgvector**. DB 연동은 SQLAlchemy·psycopg, 마이그레이션은 Alembic, 외부 HTTP는 HTTPX를 사용한다.
+
+초기 검색은 조건 필터 + exact search이며 별도 검색 서버·DB Queue는 도입하지 않는다. LLM·임베딩 모델, 한국어 키워드 처리와 운영 수치는 검증 후 정한다. [선정 이유](서비스-아키텍처-모듈화#5-기술-선정) · [DB 설계](서비스-아키텍처-구현-상세#16-postgresql-저장-설계)
 
 <br />
 

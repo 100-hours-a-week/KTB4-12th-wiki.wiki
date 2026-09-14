@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="ai-research-overview" width="2880" height="2740" viewBox="0 0 1440 1370" role="img" aria-labelledby="ai-research-overview-title ai-research-overview-desc">
+  <title id="ai-research-overview-title">연구 결과를 반영한 AI 서비스 구조</title>
+  <desc id="ai-research-overview-desc">설계 권고안. Backend 경계와 단일 AI Runtime 안의 Transport, Chat, Profile, 공유 Search·Model adapter·BackendPort, 저장소 Port와 Supervisor. Catalog CLI는 별도 운영 도구다.</desc>
+  <defs>
+    <marker id="ai-research-overview-arrow-neutral" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path d="M0 0 L9 4.5 L0 9 Z" fill="#77818b"/>
+    </marker>
+    <marker id="ai-research-overview-arrow-primary" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path d="M0 0 L9 4.5 L0 9 Z" fill="#355ca8"/>
+    </marker>
+    <marker id="ai-research-overview-arrow-secondary" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path d="M0 0 L9 4.5 L0 9 Z" fill="#267057"/>
+    </marker>
+    <style>
+      #ai-research-overview {
+        --paper: #ffffff;
+        --ink: #18212b;
+        --body: #3f4a54;
+        --muted: #5e6873;
+        --quiet: #65717c;
+        --rule: #d9dee3;
+        --border: #bcc5cd;
+        --border-strong: #98a2ac;
+        --connector: #77818b;
+        --accent-primary: #355ca8;
+        --surface-primary: #f8faff;
+        --border-primary: #9db0d2;
+        --accent-secondary: #267057;
+        --surface-secondary: #f1f8f5;
+        --border-secondary: #529179;
+        font-family: "Apple SD Gothic Neo", "Noto Sans KR", Arial, sans-serif;
+        background: var(--paper);
+      }
+      #ai-research-overview text { fill: var(--ink); }
+      #ai-research-overview .title { font-size: 38px; font-weight: 700; letter-spacing: -1px; }
+      #ai-research-overview .display { font-size: 52px; font-weight: 650; letter-spacing: -1.5px; }
+      #ai-research-overview .serif { font-family: "Iowan Old Style", "AppleMyungjo", "Noto Serif KR", Georgia, serif; }
+      #ai-research-overview .subtitle { font-size: 17px; fill: var(--muted); }
+      #ai-research-overview .section-title { font-size: 20px; font-weight: 700; }
+      #ai-research-overview .card-title { font-size: 18px; font-weight: 700; }
+      #ai-research-overview .body { font-size: 16px; fill: var(--body); }
+      #ai-research-overview .small { font-size: 14px; fill: var(--quiet); }
+      #ai-research-overview .label { font-size: 13px; font-weight: 700; letter-spacing: .45px; fill: var(--muted); }
+      #ai-research-overview .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+      #ai-research-overview .primary { fill: var(--accent-primary); }
+      #ai-research-overview .secondary { fill: var(--accent-secondary); }
+      #ai-research-overview .rule { stroke: var(--rule); stroke-width: 1; }
+      #ai-research-overview .panel { fill: var(--paper); stroke: var(--border); stroke-width: 1.4; }
+      #ai-research-overview .panel-strong { fill: var(--paper); stroke: var(--border-strong); stroke-width: 1.5; }
+      #ai-research-overview .surface-primary { fill: var(--surface-primary); stroke: var(--border-primary); stroke-width: 1.5; }
+      #ai-research-overview .surface-secondary { fill: var(--surface-secondary); stroke: var(--border-secondary); stroke-width: 1.5; }
+      #ai-research-overview .arrow-neutral { fill: none; stroke: var(--connector); stroke-width: 1.7; marker-end: url(#ai-research-overview-arrow-neutral); }
+      #ai-research-overview .arrow-primary { fill: none; stroke: var(--accent-primary); stroke-width: 2; marker-end: url(#ai-research-overview-arrow-primary); }
+      #ai-research-overview .arrow-secondary { fill: none; stroke: var(--accent-secondary); stroke-width: 2; marker-end: url(#ai-research-overview-arrow-secondary); }
+    </style>
+  </defs><defs>
+      <marker id="ai-research-overview-call" markerWidth="12" markerHeight="12" refX="11" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1L11 6L1 11Z" fill="#283749"/></marker>
+      <marker id="ai-research-overview-return" markerWidth="12" markerHeight="12" refX="11" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1L11 6L1 11" fill="none" stroke="#536477" stroke-width="2"/></marker>
+      <marker id="ai-research-overview-signal" markerWidth="12" markerHeight="12" refX="11" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1L11 6L1 11" fill="none" stroke="#a35b09" stroke-width="2.3"/></marker>
+    </defs><style>
+      #ai-research-overview .title{font-size:38px;font-weight:700}
+      #ai-research-overview .subtitle{font-size:19px}
+      #ai-research-overview .body{font-size:18px;fill:#344353}
+      #ai-research-overview .small{font-size:16px;fill:#566678}
+      #ai-research-overview .node-title{font-size:23px;font-weight:700}
+      #ai-research-overview .section-title{font-size:24px;font-weight:700}
+      #ai-research-overview .label{font-size:15px;font-weight:700;fill:#566678}
+      #ai-research-overview .module{fill:#edf3ff;stroke:#6585c0;stroke-width:1.6}
+      #ai-research-overview .data{fill:#fff3e2;stroke:#b76a16;stroke-width:1.7}
+      #ai-research-overview .data-inner{fill:none;stroke:#b76a16;stroke-width:1}
+      #ai-research-overview .panel{fill:#fff;stroke:#a9b4c1;stroke-width:1.4}
+      #ai-research-overview .boundary{fill:#fafbfd;stroke:#a9b4c1;stroke-width:1.5}
+      #ai-research-overview .soft{fill:#f5f7fa;stroke:none}
+      #ai-research-overview .edge-call{fill:none;stroke:#283749;stroke-width:2;marker-end:url(#ai-research-overview-call)}
+      #ai-research-overview .edge-return{fill:none;stroke:#536477;stroke-width:2;stroke-dasharray:8 5;marker-end:url(#ai-research-overview-return)}
+      #ai-research-overview .edge-signal{fill:none;stroke:#a35b09;stroke-width:2.4;stroke-dasharray:2 6;stroke-linecap:round;marker-end:url(#ai-research-overview-signal)}
+      #ai-research-overview .edge-plain{fill:none;stroke:#a6b2c1;stroke-width:1.4}
+      #ai-research-overview .edge-label{font-size:17px;fill:#344353;paint-order:stroke;stroke:#fff;stroke-width:6;stroke-linejoin:round}
+      #ai-research-overview .accent{fill:#2458b5}
+    </style><rect width="1440" height="1370" fill="#ffffff"/><text x="48" y="64" class="title">연구 결과를 반영한 AI 서비스 구조</text><text x="48" y="102" class="subtitle">업무별 책임은 모듈로 나누고, 생성·구독·모델 자원의 수명은 명확히 구분한다.</text><text x="1392" y="62" class="small" text-anchor="end">설계 도표 · 2026.09.14</text><g id="ai-research-overview-legend" data-role="legend"><rect x="48" y="122" width="1344" height="82" rx="4" class="soft"/><text x="64" y="150" class="label">노드</text><rect x="134" y="132" width="26" height="22" rx="4" class="module"/><text x="174" y="150" class="small">처리 모듈·작업</text><rect x="464" y="132" width="26" height="22" rx="4" class="data"/><rect x="469" y="137" width="16" height="12" rx="2" class="data-inner"/><text x="504" y="150" class="small">데이터·저장소 · 이중 테두리</text><rect x="960" y="132" width="26" height="22" rx="4" class="panel"/><text x="1000" y="150" class="small">외부 시스템·실행 경계</text><text x="64" y="184" class="label">화살표</text><path d="M134 178H160" class="edge-call"/><text x="174" y="184" class="small">실선 · 호출·처리 순서</text><path d="M464 178H490" class="edge-return"/><text x="504" y="184" class="small">파선 · 요청에 대한 반환·전송</text></g><rect x="48" y="240" width="240" height="118" rx="4" class="panel"/><text x="68" y="274" class="node-title">FE</text><text x="68" y="306" class="body">대화 화면</text><text x="68" y="334" class="body">현재 상품 카드 조회</text><rect x="384" y="240" width="520" height="118" rx="4" class="panel"/><text x="404" y="274" class="node-title">Backend</text><text x="404" y="306" class="body">사용자·접근 권한 · 채팅 API와 SSE 중계</text><text x="404" y="334" class="body">상품·가격·재고·취향·리뷰의 정본</text><rect x="960" y="240" width="432" height="118" rx="4" class="soft"/><text x="980" y="275" class="node-title">복구 기준</text><text x="980" y="306" class="body">부분 답변 보존 → FAILED</text><text x="980" y="333" class="body">다시 생성할 때는 새 Turn UUID</text><path d="M288 272H384" class="edge-call"/><text x="336" y="256" class="edge-label" text-anchor="middle">요청</text><path d="M384 326H288" class="edge-return"/><text x="336" y="310" class="edge-label" text-anchor="middle">SSE·응답</text><rect x="48" y="412" width="1344" height="732" rx="4" class="boundary"/><text x="400" y="451" class="section-title">AI 애플리케이션</text><text x="1370" y="451" class="small" text-anchor="end">단일 활성 Runtime · 업무별 모듈 · 내부 함수 호출</text><path d="M464 358V386H188V484" class="edge-call"/><text x="328" y="380" class="edge-label" text-anchor="middle">채팅·분석 요청</text><path d="M242 484V402H544V358" class="edge-return"/><text x="628" y="394" class="edge-label" text-anchor="middle">SSE·접수 응답</text><rect x="80" y="484" width="250" height="540" rx="4" class="module"/><text x="100" y="522" class="node-title">Transport</text><text x="100" y="559" class="body">서비스 인증·입출력 검증</text><text x="100" y="587" class="body">HTTP 요청·취소 매핑</text><path d="M100 614h210" class="rule"/><text x="100" y="650" class="card-title">SSE 전송</text><text x="100" y="685" class="body">헤더·프레임 인코딩</text><text x="100" y="713" class="body">소켓 송신·연결 해제</text><path d="M100 738h210" class="rule"/><text x="100" y="777" class="card-title">프로파일링 접수</text><text x="100" y="812" class="body">입력 검증·응답 매핑</text><text x="100" y="957" class="small">구독 규칙은 Chat 소유</text><text x="100" y="985" class="small">연결 종료 ≠ 생성 취소</text><rect x="400" y="484" width="398" height="240" rx="4" class="module"/><text x="424" y="522" class="node-title">Chat · 대화 처리</text><text x="424" y="556" class="body">실행: 접수부터 종료까지 RunHandle 하나</text><text x="424" y="584" class="body">구독: 최초 검증·커서 재생·종료 판단</text><text x="424" y="612" class="body">문맥 구성 · 검색 · 모델 호출 · 취소</text><rect x="420" y="644" width="358" height="60" rx="4" class="data"/><rect x="425" y="649" width="348" height="50" rx="2" class="data-inner"/><text x="438" y="669" class="card-title">ChatStore · Turn / 저장 이벤트</text><text x="438" y="693" class="small">영속 저장소 Port</text><path d="M330 546H400" class="edge-call"/><text x="365" y="532" class="edge-label" text-anchor="middle">실행</text><path d="M330 584H400" class="edge-call"/><text x="365" y="570" class="edge-label" text-anchor="middle">구독</text><path d="M400 622H330" class="edge-return"/><text x="365" y="648" class="edge-label" text-anchor="middle">저장 결과</text><rect x="400" y="784" width="398" height="240" rx="4" class="module"/><text x="424" y="822" class="node-title">Profile · 취향 분석 (선택)</text><text x="424" y="857" class="body">리뷰·취향의 구조화 분석</text><text x="424" y="885" class="body">같은 상품 버전으로 추천·검증·결과 저장</text><text x="424" y="913" class="body">저장 결과를 Backend에 멱등 콜백</text><rect x="420" y="944" width="358" height="60" rx="4" class="data"/><rect x="425" y="949" width="348" height="50" rx="2" class="data-inner"/><text x="438" y="969" class="card-title">ProfileRunStore · 분석 / 전달 상태</text><text x="438" y="993" class="small">입력 버전과 저장된 결과 payload</text><path d="M330 838H400" class="edge-call"/><text x="365" y="824" class="edge-label" text-anchor="middle">분석</text><text x="900" y="482" class="small">Chat·Profile이 필요할 때 호출하는 기능</text><rect x="900" y="504" width="452" height="120" rx="4" class="module"/><text x="920" y="538" class="node-title">Search</text><text x="920" y="570" class="body">강제 조건 · 실제 상품 후보 · 근거</text><text x="920" y="598" class="body">Retrieval adapter + CatalogReader</text><rect x="900" y="684" width="452" height="148" rx="4" class="module"/><text x="920" y="718" class="node-title">Model adapter</text><text x="920" y="750" class="body">ChatModel.step / ProfileModel.analyze</text><text x="920" y="778" class="body">실제 모델 자원: 공통 gate에서 함께 제한</text><text x="920" y="806" class="body">구현·전역 모델 설정은 공유</text><rect x="900" y="892" width="452" height="110" rx="4" class="module"/><text x="920" y="926" class="node-title">BackendPort</text><text x="920" y="958" class="body">취향 조회 · 분석 결과 콜백</text><text x="920" y="986" class="body">Backend API로 외부 통신</text><path d="M798 598H848V874H798M848 598V564M848 874V943" fill="none" stroke="#283749" stroke-width="2"/><path d="M848 564H900" class="edge-call"/><path d="M848 756H900" class="edge-call"/><path d="M848 943H900" class="edge-call"/><circle cx="848" cy="598" r="3.5" fill="#283749"/><circle cx="848" cy="756" r="3.5" fill="#283749"/><circle cx="848" cy="874" r="3.5" fill="#283749"/><path d="M1352 947H1412V382H868V358" class="edge-call"/><text x="1184" y="376" class="edge-label" text-anchor="middle">Backend API 호출</text><path d="M80 1050h1272" class="rule"/><text x="80" y="1084" class="node-title">Supervisor</text><text x="272" y="1083" class="body">접수 한도 · 작업 참조 · 기한 · 취소 · 종료 정리 · 단일 실행 소유권</text><text x="80" y="1120" class="small">채팅·분석 슬롯과 실제 모델 용량을 구분한다. 저장소 Port는 AI 전용 PostgreSQL adapter로 연결한다.</text><text x="48" y="1192" class="node-title">Catalog CLI</text><text x="242" y="1191" class="body">같은 코드베이스의 운영 도구 · 상품 자료와 검색 설정을 준비·검증하고 초기에는 정지 후 교체</text><text x="48" y="1231" class="small">PostgreSQL + pgvector 확정 · 초기 exact search · 모델·검색 품질·운영 부하는 검증 후 확정</text><text x="48" y="1264" class="small">실선은 호출 방향이다. 반환을 그린 곳은 파선으로 구분하며, ChatStore에서 직접 SSE를 보내는 경로는 없다.</text><path d="M48 1302h1344" class="rule"/><text x="48" y="1334" class="small">참조: 구현 상세 §2–4</text><text x="1392" y="1334" class="small" text-anchor="end">저장소 선정 완료 · 구현·운영 검증 전</text></svg>

@@ -1,0 +1,12 @@
+{
+  "schema": "yh-editorial-diagram-render/v1",
+  "rendered_at": "2026-09-14T07:28:59.570424+00:00",
+  "source": "storage-erd.svg",
+  "output": "storage-erd.png",
+  "source_sha256": "16c90995ab14ace345aae4688f2283739ac99f8da4baefdb6409b84ba2948179",
+  "output_sha256": "b7cc68c7b00bd0f6c62910652cfefbfd8e792844f1fba4d21fa9f142f8bb00a9",
+  "width": 2400,
+  "height": 2240,
+  "renderer": "Google Chrome 152.0.7977.84",
+  "device_scale_factor": 1
+}

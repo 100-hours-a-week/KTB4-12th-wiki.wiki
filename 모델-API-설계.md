@@ -2,7 +2,7 @@
 
 | 항목 | 내용 |
 |---|---|
-| 문서 버전 | `v3.2.4` — 확정본 `v3.2.3` 기준, **AI 파트(7.6~7.8) 입출력 스키마 표기를 채팅·export와 동일 양식으로 통일** |
+| 문서 버전 | `v3.2.5` — `v3.2.4` 외부 계약 유지, **PostgreSQL 선정·Runtime/Chat/Profile/Catalog 내부 설명 정리** (2026-09-14) |
 | 계약 기준일 | 2026-09-10, camelCase |
 | 문서 역할 | AI ↔ Backend 연동 계약. 상대편이 호출하거나 상대편이 지켜야 할 것만 담습니다 |
 
@@ -36,64 +36,15 @@
 <details>
 <summary>전체 설계 다이어그램 보기</summary>
 
-- **AI PostgreSQL 전면 도입**: Redis를 배제하고 AI 전용 PostgreSQL(`ai_chat` 대화 상태/작업 큐, `ai_search` 상품 벡터 검색)로 단일화
-- **CQRS 상품 정본/복제본 분리**: Backend는 상품 정본 관리 및 `GET /internal/v1/ai/products/export` 제공, AI는 로컬 pgvector에서 검색
-- **FE 주도 멱등성 보장**: `PUT` 메서드 및 FE 생성 UUID v4 기반 네트워크 재시도 안전성 확보
-- **저장형 SSE (Stored SSE)**: `afterEventId` 커서 기반 무손실 재생 및 `Block` 기반 구조화 응답
+![AI 모듈과 PostgreSQL 저장소 경계](https://raw.githubusercontent.com/wiki/100-hours-a-week/KTB4-12th-wiki/assets/ai-architecture-v4.1.0/overview.png)
 
-```mermaid
-flowchart TB
-    subgraph ClientLayer["📱 클라이언트 계층 (Frontend)"]
-        Client["웹 / 모바일 클라이언트<br/>(React / Flutter)"]
-    end
+- **확정 스택**: AI 전용 PostgreSQL + pgvector. 대화·이벤트와 상품 검색 데이터를 저장하며 초기 검색은 exact search다.
+- **실행**: 하나의 Runtime이 Chat·선택적 Profile 작업을 소유한다. DB Queue·별도 Chat Worker는 기본 구성에 없다.
+- **저장형 SSE**: Chat이 커밋된 이벤트를 조회하고 Transport가 전송한다. `afterEventId` 이후 보관 이벤트를 재생한다.
+- **상품 소유권**: Backend가 정본과 `GET /internal/v1/ai/products/export`를 제공하고, Catalog가 검색용 snapshot을 만든다. FE는 Backend에서 현재 상품을 조회한다.
+- **Profile 연동**: §7.6 접수 → 결과 저장 → §7.7 콜백. Chat은 §7.8로 저장된 프로필을 조회한다.
 
-    subgraph BELayer["🏢 메인 백엔드 계층 (Main BE — 정본 및 비즈니스)"]
-        Gateway["API Gateway / Rate Limiter"]
-        ServingEngine["1차 추천 서빙 엔진<br/>• 사전 계산 풀 즉시 서빙"]
-        ProductExport["상품 전체 Export API<br/>GET /internal/v1/ai/products/export"]
-        BE_DB[("🗄️ Backend 메인 DB<br/>(Backend 배포 명세 기준)<br/>• users, products, categories<br/>• recipient_profile_caches<br/>• ai_chat_conversation_bindings")]
-    end
-
-    subgraph AILayer["🤖 AI 계층 (AI Backend — RAG 및 자체 pgvector)"]
-        AICtrl["AI Router (FastAPI)"]
-        AIAgent["AI Agent (Tool Calling ReAct)"]
-        Gatekeeper["Gatekeeper 가드레일<br/>(유해/잡담/개인정보 차단)"]
-        LLM["Model-Agnostic LLM Engine<br/>(토큰 스트리밍)"]
-        Embedding["Embedding Engine<br/>(Dense Vector · 차원 d)"]
-        IndexWorker["⚙️ 상품 색인 Worker<br/>(AI팀 개발자가 수동 실행)"]
-
-        subgraph AIDB["AI 데이터 저장소"]
-            AIChatDB[("대화 상태 저장소 (ai_chat)<br/>• conversations, turns<br/>• turn_events, turn_jobs")]
-            AISearchDB[("검색 저장소 (ai_search / pgvector)<br/>• 상품 문서·embedding (차원 d)")]
-        end
-    end
-
-    Client -->|"HTTP / JWT"| Gateway
-    Client -->|"SSE 구독"| Gateway
-    Gateway --> ServingEngine
-    ServingEngine --> BE_DB
-    ProductExport --> BE_DB
-
-    Gateway -->|"내부 서비스 토큰<br/>PUT /turns/{turnId}"| AICtrl
-    Gateway -->|"SSE 중계<br/>GET /events"| AICtrl
-    Gateway -->|"취소 요청<br/>PUT /cancellation"| AICtrl
-
-    AICtrl -->|"Turn + Job 저장 / 취소 확정"| AIChatDB
-    AIChatDB -->|"Job 선점"| AIAgent
-    AIAgent --> Gatekeeper
-    AIAgent --> LLM
-    AIAgent --> Embedding
-    AIAgent -->|"Turn + 이벤트<br/>원자적 커밋"| AIChatDB
-    AIChatDB -->|"저장 이벤트 조회 / SSE 재생"| AICtrl
-    AIAgent -->|"로컬 벡터 검색 (HTTP 왕복 없음)"| AISearchDB
-
-    IndexWorker -->|"전체 목록 수신 (수동 호출)<br/>GET /internal/v1/ai/products/export"| ProductExport
-    IndexWorker --> Embedding
-    IndexWorker --> AISearchDB
-
-    AICtrl -->|"비동기 추천풀 콜백<br/>POST /profile"| Gateway
-    AIAgent -->|"수신자 프로필 조회 (도구 호출)<br/>GET /profile"| Gateway
-```
+내부 동시성·저장·복구는 [3단계 구현 상세](서비스-아키텍처-구현-상세)를 따른다. 이 변경은 아래 외부 API 계약을 변경하지 않는다.
 
 </details>
 
@@ -865,7 +816,7 @@ POST /api/internal/v1/recipients/{recipientUserId}/profile
 
 | 제공 | 호출 | 인증 |
 |---|---|---|
-| Backend | AI 프로파일링 Worker | 서비스 Bearer 토큰 |
+| Backend | AI Profile 모듈 | 서비스 Bearer 토큰 |
 
 7.6의 백그라운드 처리가 끝난 후, 산출된 Top 30 추천 풀의 ID 목록을 Backend DB로 밀어넣어 캐싱합니다.
 
@@ -891,7 +842,7 @@ POST /api/internal/v1/recipients/{recipientUserId}/profile
 |---|---|
 | Query | 없음 |
 | Method | 7.8과 같은 경로이며 메서드로 구분. 같은 결과를 다시 밀어도 상태가 같으므로 재시도 안전 |
-| 발신 주체 | AI Router가 아니라 프로파일링 Worker가 직접 호출 |
+| 발신 주체 | Profile 모듈이 저장된 결과를 Backend adapter로 전달 |
 
 > **참조**: [프로파일 상태 모델](#23-프로파일-상태-모델--profilestatus) · [오류 응답 적용 범위](#3-오류-응답-적용-범위)
 
@@ -1059,7 +1010,7 @@ GET /internal/v1/ai/products/export
 
 | 제공 | 호출 | 인증 |
 |---|---|---|
-| Backend | AI 상품 색인 Worker (개발자 수동 실행) | 서비스 Bearer 토큰 |
+| Backend | AI Catalog CLI (개발자 수동 실행) | 서비스 Bearer 토큰 |
 
 #### 요청 스키마
 
@@ -1189,7 +1140,7 @@ Accept: application/json
 > 상품은 배포 시점에만 바뀌므로 AI는 주기적 폴링을 하지 않고, **Backend가 AI에게 변경을 통지하는 API도 두지 않습니다.** 대신 다음 순서로 진행합니다.
 >
 > 1. **BE 개발자가 상품 데이터를 업데이트·배포하면 AI팀 개발자에게 사람이 직접 알려줍니다** (슬랙·회의 등). 시스템 호출이 아니며 Backend에 개발할 코드가 없습니다.
-> 2. 연락을 받은 **AI팀 개발자가 상품 색인 Worker를 수동 실행**하고, Worker가 이 엔드포인트를 호출해 전체 목록을 받아 색인을 교체합니다.
+> 2. 연락을 받은 **AI팀 개발자가 Catalog CLI를 수동 실행**하고, CLI가 이 엔드포인트를 호출해 전체 목록을 받아 검증·활성화 절차로 색인을 교체합니다.
 > 3. 색인 실행 후 **AI팀이 색인 결과를 확인**합니다. 확인 절차는 AI 내부 규격 소관이며 Backend가 할 일은 없습니다.
 >
 > **연락이 누락되면 AI는 낡은 상품 목록으로 계속 추천하게 되므로**, 이 통지는 배포 절차에 포함되어야 합니다.

@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="ai-research-catalog" width="2880" height="2500" viewBox="0 0 1440 1250" role="img" aria-labelledby="ai-research-catalog-title ai-research-catalog-desc">
+  <title id="ai-research-catalog-title">카탈로그 교체와 검색 기술의 결정 경계</title>
+  <desc id="ai-research-catalog-desc">설계 권고안. Backend export에서 Catalog CLI가 snapshot을 준비하고 검증, Runtime 종료, 새본 선택 및 재기동, 새 실행 수용 순으로 교체한다. Chat와 Profile의 snapshot 수명 및 검색 기술 비교 순서를 표시한다.</desc>
+  <defs>
+    <marker id="ai-research-catalog-arrow-neutral" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path d="M0 0 L9 4.5 L0 9 Z" fill="#77818b"/>
+    </marker>
+    <marker id="ai-research-catalog-arrow-primary" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path d="M0 0 L9 4.5 L0 9 Z" fill="#355ca8"/>
+    </marker>
+    <marker id="ai-research-catalog-arrow-secondary" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path d="M0 0 L9 4.5 L0 9 Z" fill="#267057"/>
+    </marker>
+    <style>
+      #ai-research-catalog {
+        --paper: #ffffff;
+        --ink: #18212b;
+        --body: #3f4a54;
+        --muted: #5e6873;
+        --quiet: #65717c;
+        --rule: #d9dee3;
+        --border: #bcc5cd;
+        --border-strong: #98a2ac;
+        --connector: #77818b;
+        --accent-primary: #355ca8;
+        --surface-primary: #f8faff;
+        --border-primary: #9db0d2;
+        --accent-secondary: #267057;
+        --surface-secondary: #f1f8f5;
+        --border-secondary: #529179;
+        font-family: "Apple SD Gothic Neo", "Noto Sans KR", Arial, sans-serif;
+        background: var(--paper);
+      }
+      #ai-research-catalog text { fill: var(--ink); }
+      #ai-research-catalog .title { font-size: 38px; font-weight: 700; letter-spacing: -1px; }
+      #ai-research-catalog .display { font-size: 52px; font-weight: 650; letter-spacing: -1.5px; }
+      #ai-research-catalog .serif { font-family: "Iowan Old Style", "AppleMyungjo", "Noto Serif KR", Georgia, serif; }
+      #ai-research-catalog .subtitle { font-size: 17px; fill: var(--muted); }
+      #ai-research-catalog .section-title { font-size: 20px; font-weight: 700; }
+      #ai-research-catalog .card-title { font-size: 18px; font-weight: 700; }
+      #ai-research-catalog .body { font-size: 16px; fill: var(--body); }
+      #ai-research-catalog .small { font-size: 14px; fill: var(--quiet); }
+      #ai-research-catalog .label { font-size: 13px; font-weight: 700; letter-spacing: .45px; fill: var(--muted); }
+      #ai-research-catalog .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+      #ai-research-catalog .primary { fill: var(--accent-primary); }
+      #ai-research-catalog .secondary { fill: var(--accent-secondary); }
+      #ai-research-catalog .rule { stroke: var(--rule); stroke-width: 1; }
+      #ai-research-catalog .panel { fill: var(--paper); stroke: var(--border); stroke-width: 1.4; }
+      #ai-research-catalog .panel-strong { fill: var(--paper); stroke: var(--border-strong); stroke-width: 1.5; }
+      #ai-research-catalog .surface-primary { fill: var(--surface-primary); stroke: var(--border-primary); stroke-width: 1.5; }
+      #ai-research-catalog .surface-secondary { fill: var(--surface-secondary); stroke: var(--border-secondary); stroke-width: 1.5; }
+      #ai-research-catalog .arrow-neutral { fill: none; stroke: var(--connector); stroke-width: 1.7; marker-end: url(#ai-research-catalog-arrow-neutral); }
+      #ai-research-catalog .arrow-primary { fill: none; stroke: var(--accent-primary); stroke-width: 2; marker-end: url(#ai-research-catalog-arrow-primary); }
+      #ai-research-catalog .arrow-secondary { fill: none; stroke: var(--accent-secondary); stroke-width: 2; marker-end: url(#ai-research-catalog-arrow-secondary); }
+    </style>
+  </defs><defs>
+      <marker id="ai-research-catalog-call" markerWidth="12" markerHeight="12" refX="11" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1L11 6L1 11Z" fill="#283749"/></marker>
+      <marker id="ai-research-catalog-return" markerWidth="12" markerHeight="12" refX="11" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1L11 6L1 11" fill="none" stroke="#536477" stroke-width="2"/></marker>
+      <marker id="ai-research-catalog-signal" markerWidth="12" markerHeight="12" refX="11" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1L11 6L1 11" fill="none" stroke="#a35b09" stroke-width="2.3"/></marker>
+    </defs><style>
+      #ai-research-catalog .title{font-size:38px;font-weight:700}
+      #ai-research-catalog .subtitle{font-size:19px}
+      #ai-research-catalog .body{font-size:18px;fill:#344353}
+      #ai-research-catalog .small{font-size:16px;fill:#566678}
+      #ai-research-catalog .node-title{font-size:23px;font-weight:700}
+      #ai-research-catalog .section-title{font-size:24px;font-weight:700}
+      #ai-research-catalog .label{font-size:15px;font-weight:700;fill:#566678}
+      #ai-research-catalog .module{fill:#edf3ff;stroke:#6585c0;stroke-width:1.6}
+      #ai-research-catalog .data{fill:#fff3e2;stroke:#b76a16;stroke-width:1.7}
+      #ai-research-catalog .data-inner{fill:none;stroke:#b76a16;stroke-width:1}
+      #ai-research-catalog .panel{fill:#fff;stroke:#a9b4c1;stroke-width:1.4}
+      #ai-research-catalog .boundary{fill:#fafbfd;stroke:#a9b4c1;stroke-width:1.5}
+      #ai-research-catalog .soft{fill:#f5f7fa;stroke:none}
+      #ai-research-catalog .edge-call{fill:none;stroke:#283749;stroke-width:2;marker-end:url(#ai-research-catalog-call)}
+      #ai-research-catalog .edge-return{fill:none;stroke:#536477;stroke-width:2;stroke-dasharray:8 5;marker-end:url(#ai-research-catalog-return)}
+      #ai-research-catalog .edge-signal{fill:none;stroke:#a35b09;stroke-width:2.4;stroke-dasharray:2 6;stroke-linecap:round;marker-end:url(#ai-research-catalog-signal)}
+      #ai-research-catalog .edge-plain{fill:none;stroke:#a6b2c1;stroke-width:1.4}
+      #ai-research-catalog .edge-label{font-size:17px;fill:#344353;paint-order:stroke;stroke:#fff;stroke-width:6;stroke-linejoin:round}
+      #ai-research-catalog .accent{fill:#2458b5}
+    </style><rect width="1440" height="1250" fill="#ffffff"/><text x="48" y="64" class="title">카탈로그 교체와 검색 기술의 결정 경계</text><text x="48" y="102" class="subtitle">자료와 검색 설정을 한 버전으로 고정하고, 초기에는 Runtime을 정지한 뒤 교체한다.</text><text x="1392" y="62" class="small" text-anchor="end">설계 도표 · 2026.09.14</text><g id="ai-research-catalog-legend" data-role="legend"><rect x="48" y="122" width="1344" height="82" rx="4" class="soft"/><text x="64" y="150" class="label">노드</text><rect x="134" y="132" width="26" height="22" rx="4" class="module"/><text x="174" y="150" class="small">처리 모듈·작업</text><rect x="464" y="132" width="26" height="22" rx="4" class="data"/><rect x="469" y="137" width="16" height="12" rx="2" class="data-inner"/><text x="504" y="150" class="small">데이터·저장소 · 이중 테두리</text><rect x="960" y="132" width="26" height="22" rx="4" class="panel"/><text x="1000" y="150" class="small">외부 시스템·실행 경계</text><text x="64" y="184" class="label">화살표</text><path d="M134 178H160" class="edge-call"/><text x="174" y="184" class="small">실선 · 호출·처리 순서</text><path d="M464 178H490" class="edge-return"/><text x="504" y="184" class="small">파선 · 요청에 대한 반환·전송</text></g><text x="48" y="247" class="section-title">자료 준비</text><rect x="48" y="274" width="284" height="148" rx="4" class="panel"/><text x="68" y="308" class="node-title">Backend 상품 export</text><text x="68" y="340" class="body">상품 자료의 정본</text><text x="68" y="368" class="body">현재 가격·재고 확인은</text><text x="68" y="396" class="body">계속 Backend가 담당</text><rect x="448" y="274" width="420" height="148" rx="4" class="module"/><text x="468" y="308" class="node-title">Catalog CLI</text><text x="468" y="340" class="body">같은 AI 코드베이스의 운영 도구</text><text x="468" y="368" class="body">자료 수신 · 정합성 검증 · 검색 자료 구축</text><text x="468" y="396" class="body">구현은 선택한 adapter에 위임</text><rect x="976" y="274" width="416" height="148" rx="4" class="data"/><rect x="981" y="279" width="406" height="138" rx="2" class="data-inner"/><text x="996" y="308" class="node-title">새 snapshot</text><text x="996" y="340" class="body">상품 자료 + 색인 + 질의 설정</text><text x="996" y="368" class="body">문서·질의 encoder 설정도 포함</text><text x="996" y="396" class="body">검증된 한 버전으로 묶음</text><path d="M448 308H332" class="edge-call"/><text x="390" y="295" class="edge-label" text-anchor="middle">export 요청</text><path d="M332 370H448" class="edge-return"/><text x="390" y="353" class="edge-label" text-anchor="middle">상품 자료</text><path d="M868 344H976" class="edge-call"/><text x="922" y="330" class="edge-label" text-anchor="middle">구축</text><text x="48" y="486" class="section-title">초기 교체 절차</text><text x="1392" y="486" class="small" text-anchor="end">순서를 나타내며, 실제 소요 시간을 뜻하지 않는다.</text><rect x="48" y="518" width="292" height="110" rx="4" class="module"/><text x="68" y="552" class="node-title">새본 검증</text><text x="68" y="584" class="body">완성도·호환 설정 확인</text><text x="68" y="612" class="body">불완전한 새본은 공개하지 않음</text><rect x="396" y="518" width="292" height="110" rx="4" class="module"/><text x="416" y="552" class="node-title">AI Runtime 종료</text><text x="416" y="584" class="body">신규 실행 중단·기존 작업 정리</text><text x="416" y="612" class="body">구본 참조와 자원 해제</text><rect x="744" y="518" width="292" height="110" rx="4" class="module"/><text x="764" y="552" class="node-title">배타 잠금·원자 교체</text><text x="764" y="584" class="body">자료·색인·질의 설정 함께 전환</text><text x="764" y="612" class="body">Runtime과 동일한 잠금 사용</text><rect x="1092" y="518" width="300" height="110" rx="4" class="module"/><text x="1112" y="552" class="node-title">재기동·readback</text><text x="1112" y="584" class="body">로드·검증 성공 후 readiness</text><text x="1112" y="612" class="body">새 실행이 snapshot을 확보</text><path d="M340 569H396" class="edge-call"/><path d="M688 569H744" class="edge-call"/><path d="M1036 569H1092" class="edge-call"/><text x="48" y="664" class="small">검증 실패 시 구본을 유지한다. 로드·readback 실패 시 접수를 닫고, 동일한 종료·잠금·교체 절차로 구본을 복원한다.</text><rect x="48" y="710" width="1344" height="252" rx="4" class="boundary"/><text x="72" y="750" class="section-title">실행 안에서는 상품 버전을 바꾸지 않는다</text><text x="1370" y="750" class="small" text-anchor="end">논리 계약 · 실제 구현은 adapter가 보장</text><text x="72" y="800" class="node-title">Chat Turn</text><rect x="342" y="774" width="1008" height="52" rx="4" class="data"/><rect x="347" y="779" width="998" height="42" rx="2" class="data-inner"/><text x="362" y="807" class="body">첫 상품 검색 전 확보 → 이후 상품 조회·검색·ID 검증 → Turn 종료 시 해제</text><text x="72" y="870" class="node-title">Profile 분석</text><rect x="342" y="844" width="784" height="52" rx="4" class="data"/><rect x="347" y="849" width="774" height="42" rx="2" class="data-inner"/><text x="362" y="877" class="body">첫 상품 맥락 조회 전 확보 → 추천·검증·결과 commit → 해제</text><path d="M1126 870H1170" class="edge-call"/><rect x="1170" y="844" width="180" height="52" rx="4" class="panel"/><text x="1260" y="877" class="body" text-anchor="middle">저장 결과 콜백</text><text x="342" y="934" class="small">snapshot handle은 자료·검색 설정을 함께 고정한다. 콜백 재전송에는 검색이나 snapshot을 다시 쓰지 않는다.</text><text x="48" y="1018" class="section-title">PostgreSQL + pgvector 확정</text><text x="1392" y="1018" class="small" text-anchor="end">초기 exact search · 임베딩 모델·차원 미정</text><text x="48" y="1065" class="node-title">필터 + exact search</text><text x="48" y="1098" class="body">SQL 조건·벡터 거리 기준선</text><path d="M350 1073H444" class="edge-call"/><text x="397" y="1057" class="edge-label" text-anchor="middle">품질 비교</text><text x="482" y="1065" class="node-title">키워드·하이브리드 비교</text><text x="482" y="1098" class="body">한국어 질의·조건 준수·회귀 측정</text><path d="M828 1073H922" class="edge-call"/><text x="875" y="1057" class="edge-label" text-anchor="middle">한계 확인</text><text x="960" y="1065" class="node-title">부하에 따른 확장 검토</text><text x="960" y="1098" class="body">ANN·DB 경합·분리 운영 비용 비교</text><text x="48" y="1153" class="small">온라인 교체는 갱신 빈도·허용 중단·새본과 구본의 공존 비용을 측정한 뒤 별도로 검토한다.</text><path d="M48 1182h1344" class="rule"/><text x="48" y="1214" class="small">참조: 구현 상세 §8–9 · §11</text><text x="1392" y="1214" class="small" text-anchor="end">저장소 선정 완료 · 구현·운영 검증 전</text></svg>
