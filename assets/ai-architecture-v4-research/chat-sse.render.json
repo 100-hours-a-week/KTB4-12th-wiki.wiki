@@ -1,10 +1,10 @@
 {
   "schema": "yh-editorial-diagram-render/v1",
-  "rendered_at": "2026-09-10T05:22:18.966915+00:00",
+  "rendered_at": "2026-09-14T04:48:03.894296+00:00",
   "source": "chat-sse.svg",
   "output": "chat-sse.png",
-  "source_sha256": "4a114020a5332dd11d6fbe74022a9d4f4a3b9a619859e8ab5affdc01bfefa1c7",
-  "output_sha256": "71073797689a29a00b61f6325b0407b36be2da9904b8dc5e990d64f236d525c1",
+  "source_sha256": "8b58d2edb5dda660dd788c6e43a88580ad9fbf429aeb7aaefa36668ea33d3bd0",
+  "output_sha256": "26f75ca40e31ed2f1d7dff2e716397326a2b3ccf7956e9c6938b2d4bb1261e85",
   "width": 2880,
   "height": 3088,
   "renderer": "Google Chrome 152.0.7977.84",

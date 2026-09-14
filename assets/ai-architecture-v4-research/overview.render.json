@@ -1,10 +1,10 @@
 {
   "schema": "yh-editorial-diagram-render/v1",
-  "rendered_at": "2026-09-10T05:25:42.630670+00:00",
+  "rendered_at": "2026-09-14T04:48:03.895778+00:00",
   "source": "overview.svg",
   "output": "overview.png",
-  "source_sha256": "fc7f208354012848322bc093568abf982b8ffa90459ed51de7c5e384c34e9836",
-  "output_sha256": "8af1e34bc809d4d5495e556f66cf3d54d0afa881236cdb58a3ce460da53ad5b6",
+  "source_sha256": "5c3d5b76d4df2bf5559ac37debaa655ffb69164c65b919a0a4bc5c90c6c82e78",
+  "output_sha256": "8a7e0074eacb5e7785029d8fd07c1440e4ef96115767e02a8fd417ea2524a4ab",
   "width": 2880,
   "height": 2740,
   "renderer": "Google Chrome 152.0.7977.84",
