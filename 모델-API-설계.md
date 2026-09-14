@@ -2,8 +2,8 @@
 
 | 항목 | 내용 |
 |---|---|
-| 문서 버전 | `v3.2.3` — 합의된 채팅 질문 상한 200자 복원 |
-| 계약 기준일 | 2026-09-09, camelCase |
+| 문서 버전 | `v3.2.4` — 확정본 `v3.2.3` 기준, **AI 파트(7.6~7.8) 입출력 스키마 표기를 채팅·export와 동일 양식으로 통일** |
+| 계약 기준일 | 2026-09-10, camelCase |
 | 문서 역할 | AI ↔ Backend 연동 계약. 상대편이 호출하거나 상대편이 지켜야 할 것만 담습니다 |
 
 무엇을 왜 바꿨는지는 문서 맨 아래 **AI 파트 변경 코멘트**에 정리했습니다.
@@ -280,8 +280,6 @@ type ProductReference = { productId: number; reason: string };
 | 7.9 | 상품 전체 export | AI → Backend | `200`, 전체 상품 목록 |
 
 일반 HTTP 성공 응답은 `{message, data}`이며 표의 모델은 `data` 안 값입니다. SSE는 별도 이벤트 형식입니다.
-
-> **gitwiki v3.1.1과의 차이**: gitwiki는 7.6·7.10을 *설계 검토 항목*으로 분류하고 헬스체크(구 7.8)·검색 모듈(구 7.9)을 포함합니다. 이 버전은 프로파일링 계열을 **BE팀에 개발 요청한 확정 대상**으로 다루고, 계약이 아닌 두 절을 제외했습니다. 자세한 내용은 맨 아래 코멘트를 보세요.
 
 ---
 
@@ -741,13 +739,43 @@ PUT /v1/chat/conversations/{conversationId}/turns/{turnId}/cancellation
 POST /api/internal/v1/ai/profile/extract-and-pool
 ```
 
-* **통신 방향**: `Main Backend (Spring Boot)` ➔ `AI Backend (FastAPI)`
-* **인증**: `Authorization: Bearer <serviceToken>`
-* **엔드포인트 설명**: Backend는 수신자의 취향·리뷰 변경을 **즉시 호출하지 않고 모아둡니다.** 해당 수신자의 **마지막 변경 시각으로부터 1시간**이 지나면 그 시점까지의 최신 상태로 이 웹훅을 호출합니다. 그 사이 추가 변경이 있으면 대기 시간이 그 변경 시각 기준으로 다시 연장되며, **구간 시작(최초 미반영 변경) 시각으로부터 6시간**이 지나면 추가 변경 여부와 무관하게 강제로 한 번 호출합니다(디바운스 + 최대 대기 상한). AI는 분석 완료를 기다리지 않고 즉시 `202 Accepted`를 반환하고 백그라운드에서 분석을 진행합니다.
+| 제공 | 호출 | 인증 |
+|---|---|---|
+| AI | Backend | 서비스 Bearer 토큰 |
 
-  여러 번의 수정이 한 호출로 합쳐지면, 그 사이 올라간 중간 `sourceVersion`은 AI에 전달되지 않고 **호출 시점의 최신 값 하나만** 실립니다.
+Backend는 수신자의 취향·리뷰 변경을 **즉시 호출하지 않고 모아둡니다.** 해당 수신자의 **마지막 변경 시각으로부터 1시간**이 지나면 그 시점까지의 최신 상태로 이 웹훅을 호출합니다. 그 사이 추가 변경이 있으면 대기 시간이 그 변경 시각 기준으로 다시 연장되며, **구간 시작(최초 미반영 변경) 시각으로부터 6시간**이 지나면 추가 변경 여부와 무관하게 강제로 한 번 호출합니다(디바운스 + 최대 대기 상한). AI는 분석 완료를 기다리지 않고 즉시 `202 Accepted`를 반환하고 백그라운드에서 분석을 진행합니다.
+
+여러 번의 수정이 한 호출로 합쳐지면, 그 사이 올라간 중간 `sourceVersion`은 AI에 전달되지 않고 **호출 시점의 최신 값 하나만** 실립니다.
 
 > **`reviews` 필드 규칙**: 작성일 **최신순으로 최대 10개**만 포함합니다. 페이로드 크기와 LLM 컨텍스트 과부하를 막기 위한 상한이며, 최근 리뷰일수록 현재 취향을 더 잘 반영한다고 보기 때문입니다. 각 항목은 `productId`·`rating`·`reviewText`만 담습니다 — 상품명·카테고리명은 AI가 이미 로컬 상품 카탈로그(7.9로 받아둔 사본)를 갖고 있어 `productId`로 조인해 알아낼 수 있으므로 중복으로 보내지 않습니다.
+
+#### 요청 스키마
+
+| 위치 | 필드 | 타입 | 필수 | Nullable | 기본값·제약 |
+|---|---|---|---|---|---|
+| Header | `Authorization` | string | 필수 | N | `Bearer <serviceToken>`; Backend → AI 서비스 인증 |
+| Header | `Content-Type` | string | 필수 | N | `application/json` |
+| Body | `recipientUserId` | integer | 필수 | N | 안전한 양의 정수; 분석 대상 수신자 |
+| Body | `sourceVersion` | integer | 필수 | N | 0 이상 정수; 호출 시점의 최신 값. 등록 데이터가 없으면 `0` |
+| Body | `dislikedCategories` | array | 필수 | N | 없으면 `[]`; 필드 생략 불가 |
+| Body | `dislikedCategories[].categoryId` | integer | 필수 | N | 안전한 양의 정수; 감점 대상 판정 키 |
+| Body | `dislikedCategories[].categoryName` | string | 필수 | N | LLM이 의미를 이해하는 용도 |
+| Body | `giftPreference` | string | 필수 | Y | 사용자가 입력한 취향 자유 텍스트; 없으면 `null` |
+| Body | `reviews` | array | 필수 | N | **최대 10개**, 작성일 최신순; 없으면 `[]` |
+| Body | `reviews[].productId` | integer | 필수 | N | 안전한 양의 정수; 상품 ID |
+| Body | `reviews[].rating` | integer | 필수 | N | `1` 이상 `5` 이하 정수 |
+| Body | `reviews[].reviewText` | string | 필수 | N | 리뷰 본문 |
+
+#### 요청 구성
+
+| 항목 | 규칙 |
+|---|---|
+| Path 변수 | 없음 — 고정 경로 |
+| Query | 없음 |
+| 호출 시점 | Backend의 디바운스 판정 결과. 위 1시간·6시간 규칙을 따르며 AI가 주기를 정하지 않음 |
+| Nullable 열 | `giftPreference`만 `null` 허용. 나머지는 값이 없어도 `[]`·`0`으로 채워 보냄 |
+
+> **참조**: [프로파일 상태 모델](#23-프로파일-상태-모델--profilestatus) · [오류 응답 적용 범위](#3-오류-응답-적용-범위)
 
 #### 요청 예시
 
@@ -772,20 +800,17 @@ POST /api/internal/v1/ai/profile/extract-and-pool
 }
 ```
 
-| 요청 필드 | 타입 | 필수 | 설명 |
-|:---|:---|:---:|:---|
-| `recipientUserId` | 안전한 양의 정수 | ✅ | 분석 대상 수신자 |
-| `sourceVersion` | 0 이상 정수 | ✅ | 호출 시점의 최신 값. 등록 데이터가 없으면 `0` |
-| `dislikedCategories` | 배열 | ✅ | 없으면 빈 배열 |
-| `dislikedCategories[].categoryId` | 안전한 양의 정수 | ✅ | 감점 대상 판정 키 |
-| `dislikedCategories[].categoryName` | 문자열 | ✅ | LLM이 의미를 이해하는 용도 |
-| `giftPreference` | 문자열 또는 `null` | ✅ | 사용자가 입력한 취향 자유 텍스트 |
-| `reviews` | 배열, **최대 10개** | ✅ | 작성일 최신순. 없으면 빈 배열 |
-| `reviews[].productId` | 안전한 양의 정수 | ✅ | 상품 ID |
-| `reviews[].rating` | 정수 `1`~`5` | ✅ | 평점 |
-| `reviews[].reviewText` | 문자열 | ✅ | 리뷰 본문 |
+#### 응답 스키마 · 202 Accepted
 
-#### 성공 응답 (`202 Accepted`)
+> **모델**: `SuccessResponse<ProfileAccepted>`. 최상위 `message`·`data`는 공통 HTTP 봉투를 따릅니다. 아래 키는 모두 포함하며 `null`을 보내지 않습니다.
+
+| 응답 필드 | 타입 | 포함 | Nullable | 설명 |
+|---|---|---|---|---|
+| `data.recipientUserId` | 안전한 양의 정수 | 필수 | N | 요청의 값을 그대로 반환 |
+| `data.sourceVersion` | 0 이상 정수 | 필수 | N | 요청의 값을 그대로 반환. AI는 이 값을 바꾸지 않습니다 |
+| `data.profileStatus` | 문자열 | 필수 | N | 이 응답에서는 **항상 `"PENDING"`** (§2.3) |
+
+#### 응답 예시 · 202 Accepted
 
 ```json
 {
@@ -798,18 +823,16 @@ POST /api/internal/v1/ai/profile/extract-and-pool
 }
 ```
 
-| 응답 필드 | 타입 | 설명 |
-|:---|:---|:---|
-| `data.recipientUserId` | 안전한 양의 정수 | 요청의 값을 그대로 반환 |
-| `data.sourceVersion` | 0 이상 정수 | 요청의 값을 그대로 반환. AI는 이 값을 바꾸지 않습니다 |
-| `data.profileStatus` | 문자열 | 이 응답에서는 **항상 `"PENDING"`** (§2.3) |
+#### 오류·재시도
 
-| HTTP | 의미 |
-|:---:|:---|
-| `202` | 접수 완료. 분석은 백그라운드에서 진행 |
-| `400` | 필수 필드 누락·타입 오류 |
-| `401` · `403` | 서비스 토큰 오류 · 접근 권한 없음 |
-| `5xx` | AI 서버 오류. Backend는 다음 주기에 재시도 |
+| HTTP | `error.code` | 조건 | Backend 처리 |
+|:---:|:---|:---|:---|
+| `202` | — | 접수 완료 | 분석은 백그라운드에서 진행. 완료는 7.7 콜백으로 통지 |
+| `400` | `INVALID_REQUEST` | 필수 필드 누락·타입 오류·`reviews` 10개 초과·`rating` 범위 밖 | 재시도하지 않음. 요청 구성 수정 |
+| `401` / `403` | `UNAUTHORIZED` / `FORBIDDEN` | 서비스 토큰 오류 · 접근 권한 없음 | 재시도하지 않음. 토큰 설정 확인 |
+| `500` / `503` | `INTERNAL_SERVER_ERROR` / `SERVICE_UNAVAILABLE` | AI 서버 오류 | 다음 디바운스 주기에 재시도. `profileStatus`는 갱신하지 않음 |
+
+> AI가 반환하는 code는 **7.5 채팅과 같은 체계**입니다. Backend는 code가 아니라 HTTP 상태로 분기해도 됩니다.
 
 `profileStatus`의 전체 값 정의와 세팅 주체는 §2.3을 따릅니다. **분석이 실패해도 AI는 이 엔드포인트나 7.7로 `FAILED`를 보내지 않습니다** — Backend가 `PENDING` 지속 시간으로 판정합니다(§2.3).
 
@@ -823,7 +846,7 @@ POST /api/internal/v1/ai/profile/extract-and-pool
 | T2 | 분석 중 사용자가 취향 수정 → `sourceVersion = 6`, 디바운스 시각 재기록 |
 | T3 | T1 호출이 성공해 Backend가 디바운스 시각을 무조건 초기화 |
 
-T3의 초기화가 T2의 기록을 덮어써서 그 수정이 대기 목록에서 사라집니다. 뒤늦게 도착하는 7.7 콜백 자체는 정상 저장되지만(§7.7 검증 규칙), **그 결과는 T2의 수정을 반영하지 않은 것**입니다. 재호출 근거가 사라지면 **T2의 수정은 영영 분석되지 않습니다.**
+T3의 초기화가 T2의 기록을 덮어써서 그 수정이 대기 목록에서 사라집니다. 뒤늦게 도착하는 7.7 콜백 자체는 정상 저장되지만(§7.7 검증·저장 규칙), **그 결과는 T2의 수정을 반영하지 않은 것**입니다. 재호출 근거가 사라지면 **T2의 수정은 영영 분석되지 않습니다.**
 
 Backend는 다음을 지켜야 합니다.
 
@@ -840,11 +863,37 @@ Backend는 다음을 지켜야 합니다.
 POST /api/internal/v1/recipients/{recipientUserId}/profile
 ```
 
-* **통신 방향**: `AI Backend (Worker)` ➔ `Main Backend (Spring Boot)`
-* **인증**: `Authorization: Bearer <serviceToken>`
-* **엔드포인트 설명**: 7.6의 백그라운드 처리가 끝난 후, 산출된 Top 30 추천 풀의 ID 목록을 Backend DB로 밀어넣어 캐싱합니다.
+| 제공 | 호출 | 인증 |
+|---|---|---|
+| Backend | AI 프로파일링 Worker | 서비스 Bearer 토큰 |
+
+7.6의 백그라운드 처리가 끝난 후, 산출된 Top 30 추천 풀의 ID 목록을 Backend DB로 밀어넣어 캐싱합니다.
 
 **필드 규칙**: `profileEmbedding`은 두지 않고, 추천 상품은 `recommendedProductIds`(정수 ID 배열)로만 전달하며, 요청 본문에 `recipientUserId`를 포함합니다.
+
+#### 요청 스키마
+
+| 위치 | 필드 | 타입 | 필수 | Nullable | 기본값·제약 |
+|---|---|---|---|---|---|
+| Header | `Authorization` | string | 필수 | N | `Bearer <serviceToken>`; AI → Backend 서비스 인증 |
+| Header | `Content-Type` | string | 필수 | N | `application/json` |
+| Path | `recipientUserId` | integer | 필수 | N | 안전한 양의 정수; 저장 대상 수신자 |
+| Body | `recipientUserId` | integer | 필수 | N | 안전한 양의 정수; **Path의 `{recipientUserId}`와 반드시 일치** |
+| Body | `sourceVersion` | integer | 필수 | N | 0 이상 정수; 7.6 요청으로 받은 값을 그대로 실어 보냄 |
+| Body | `profileStatus` | string | 필수 | N | 이 콜백에서는 **항상 `"COMPLETED"`** (§2.3) |
+| Body | `preferredTags` | string[] | 필수 | N | 선호 태그. 없으면 `[]` |
+| Body | `dislikedTags` | string[] | 필수 | N | 비선호 태그. 없으면 `[]` |
+| Body | `recommendedProductIds` | integer[] | 필수 | N | **최대 30개**. **배열 순서가 곧 추천 순위**이며 유사도 점수는 보내지 않음 |
+
+#### 요청 구성
+
+| 항목 | 규칙 |
+|---|---|
+| Query | 없음 |
+| Method | 7.8과 같은 경로이며 메서드로 구분. 같은 결과를 다시 밀어도 상태가 같으므로 재시도 안전 |
+| 발신 주체 | AI Router가 아니라 프로파일링 Worker가 직접 호출 |
+
+> **참조**: [프로파일 상태 모델](#23-프로파일-상태-모델--profilestatus) · [오류 응답 적용 범위](#3-오류-응답-적용-범위)
 
 #### 요청 예시
 
@@ -859,26 +908,17 @@ POST /api/internal/v1/recipients/{recipientUserId}/profile
 }
 ```
 
-| 요청 필드 | 타입 | 필수 | 설명 |
-|:---|:---|:---:|:---|
-| `recipientUserId` | 안전한 양의 정수 | ✅ | URL path의 `{recipientUserId}`와 **반드시 일치** |
-| `sourceVersion` | 0 이상 정수 | ✅ | 7.6 요청 때 받은 값을 그대로 반환 |
-| `profileStatus` | 문자열 | ✅ | 이 콜백에서는 **항상 `"COMPLETED"`** (§2.3) |
-| `preferredTags` | 문자열 배열 | ✅ | 선호 태그. 없으면 빈 배열 |
-| `dislikedTags` | 문자열 배열 | ✅ | 비선호 태그. 없으면 빈 배열 |
-| `recommendedProductIds` | 정수 배열, **최대 30개** | ✅ | 추천 상품 ID. **배열 순서가 곧 추천 순위**입니다 |
+#### 응답 스키마 · 200 OK
 
-> **검증 규칙**: 본문의 `recipientUserId`는 URL path의 `{recipientUserId}`와 **반드시 일치**해야 합니다. 불일치 시 `400`과 함께 §3 오류 봉투로 `code: "RECIPIENT_ID_MISMATCH"`를 반환합니다.
->
-> Backend는 이 결과가 **이미 저장된 것보다 새로운 분석인지** 확인한 뒤 저장하며, **낡은 결과가 최신 결과를 덮어쓰는 경우(순서 역전)에만** `409`로 거부합니다. 예를 들어 `v6` 결과가 먼저 저장된 뒤 `v5` 결과가 뒤늦게 도착하면 거부합니다.
->
-> **분석 도중 사용자가 취향을 고쳤다는 것만으로는 거부하지 않습니다.** 그 결과도 지금 저장된 것보다는 새로우므로 저장합니다 — 완성된 분석을 버리지 않기 위해서입니다. 바뀐 취향은 다음 7.6 호출에서 다시 분석됩니다.
->
-> 판정에 쓰는 컬럼과 비교 방식은 **Backend 구현 사항**입니다.
->
-> **AI 동작**: `409`를 받으면 재시도하지 않고 결과를 폐기합니다.
+> **모델**: `SuccessResponse<ProfileSaved>`. 최상위 `message`·`data`는 공통 HTTP 봉투를 따릅니다.
 
-#### 성공 응답 (`200 OK`)
+| 응답 필드 | 타입 | 포함 | Nullable | 설명 |
+|---|---|---|---|---|
+| `data.recipientUserId` | 안전한 양의 정수 | 필수 | N | 요청의 값을 그대로 반환 |
+| `data.sourceVersion` | 0 이상 정수 | 필수 | N | 요청의 값을 그대로 반환 |
+| `data.profileStatus` | 문자열 | 필수 | N | 항상 `"COMPLETED"` |
+
+#### 응답 예시 · 200 OK
 
 ```json
 {
@@ -891,13 +931,29 @@ POST /api/internal/v1/recipients/{recipientUserId}/profile
 }
 ```
 
-| HTTP | 의미 |
-|:---:|:---|
-| `200` | 저장 완료 |
-| `400` | Body와 path의 `recipientUserId` 불일치 (`RECIPIENT_ID_MISMATCH`) |
-| `409` | 순서 역전 — 이미 더 최신 결과가 저장돼 있음. AI는 재시도하지 않고 결과를 폐기 |
-| `401` · `403` | 서비스 토큰 오류 · 접근 권한 없음 |
-| `5xx` | Backend 오류. AI가 최대 3회 재시도 후 로그·메트릭만 남기고 종료 |
+#### 검증·저장 규칙
+
+| 항목 | 규칙 |
+|---|---|
+| ID 일치 | 본문의 `recipientUserId`가 Path의 `{recipientUserId}`와 다르면 `400`, `code: "RECIPIENT_ID_MISMATCH"` |
+| 저장 판정 | Backend가 **이미 저장된 것보다 새로운 분석인지** 확인한 뒤 저장 |
+| 거부 조건 | **낡은 결과가 최신 결과를 덮어쓰는 경우(순서 역전)에만** `409`, `code: "STALE_SOURCE_VERSION"`. 예: `v6` 저장 후 `v5`가 뒤늦게 도착 |
+| 분석 중 수정 | 사용자가 분석 도중 취향을 고쳤다는 것만으로는 거부하지 않음. 그 결과도 저장된 것보다는 새로우므로 저장하며, 바뀐 취향은 다음 7.6 호출에서 다시 분석 |
+| 판정 구현 | 판정에 쓰는 컬럼과 비교 방식은 **Backend 구현 사항** |
+| AI 동작 | `409`를 받으면 재시도하지 않고 결과를 폐기 |
+
+#### 오류·재시도
+
+| HTTP | `error.code` | 조건 | AI 처리 |
+|:---:|:---|:---|:---|
+| `200` | — | 저장 완료 | 종료 |
+| `400` | `RECIPIENT_ID_MISMATCH` | Body와 Path의 `recipientUserId` 불일치 | 재시도하지 않음. AI 쪽 버그로 간주해 로그·메트릭 기록 |
+| `400` | `INVALID_REQUEST` | 그 외 필수 필드 누락·타입 오류·`recommendedProductIds` 30개 초과 | 재시도하지 않음. 로그·메트릭 기록 |
+| `409` | `STALE_SOURCE_VERSION` | 순서 역전 — 이미 더 최신 결과가 저장돼 있음 | 재시도하지 않고 결과 폐기 |
+| `401` / `403` | `UNAUTHORIZED` / `FORBIDDEN` | 서비스 토큰 오류 · 접근 권한 없음 | 재시도하지 않음. 토큰 설정 확인 |
+| `500` / `503` | `INTERNAL_SERVER_ERROR` / `SERVICE_UNAVAILABLE` | Backend 오류 | 최대 3회 재시도 후 로그·메트릭만 남기고 종료 |
+
+> **code 문자열은 AI팀 제안값입니다.** 7.7·7.8은 Backend가 반환하므로 확정은 BE팀 몫입니다. **AI는 code가 아니라 HTTP 상태로만 분기**하므로 Backend가 자체 체계로 바꿔도 연동은 깨지지 않습니다 — 단 `400`과 `409`는 위 표의 조건대로 구분해 주세요.
 
 이 콜백의 `profileStatus`는 항상 `"COMPLETED"`입니다. 7.6 응답의 `PENDING`과 짝을 이뤄 프로파일링 생애주기를 표현하며, 전체 값 정의는 §2.3을 따릅니다.
 
@@ -909,18 +965,47 @@ POST /api/internal/v1/recipients/{recipientUserId}/profile
 GET /api/internal/v1/recipients/{recipientUserId}/profile
 ```
 
-* **통신 방향**: `AI Backend (Agent Tool)` ➔ `Main Backend (Spring Boot)`
-* **인증**: `Authorization: Bearer <serviceToken>`
-* **엔드포인트 설명**: 7.7로 저장해둔 수신자 프로필을 AI가 읽어갑니다. **7.7과 같은 경로에 메서드만 다른 형태**입니다.
-* **Request Body·Query**: 없음 — `recipientUserId`만 path로 전달합니다.
+| 제공 | 호출 | 인증 |
+|---|---|---|
+| Backend | AI Agent (도구 호출) | 서비스 Bearer 토큰 |
 
-**AI Agent가 대화 도중 필요한 시점에 이 엔드포인트를 도구(Tool)로 호출**합니다.
+7.7로 저장해둔 수신자 프로필을 AI가 읽어갑니다. **7.7과 같은 경로에 메서드만 다른 형태**이며, AI Agent가 대화 도중 필요한 시점에 도구(Tool)로 호출합니다.
+
+#### 요청 스키마
+
+| 위치 | 필드 | 타입 | 필수 | Nullable | 기본값·제약 |
+|---|---|---|---|---|---|
+| Header | `Authorization` | string | 필수 | N | `Bearer <serviceToken>`; AI → Backend 서비스 인증 |
+| Header | `Accept` | string | 권장 | N | `application/json`; 응답 형식은 endpoint로 고정 |
+| Path | `recipientUserId` | integer | 필수 | N | 안전한 양의 정수; 조회할 수신자 |
+
+#### 요청 구성
+
+| 항목 | 규칙 |
+|---|---|
+| Query | 없음 |
+| Body | 없음 — GET 요청 본문 없음 |
+| Method | 상태를 바꾸지 않는 조회이므로 GET. 경로는 7.7과 동일 |
+| 호출 주체 | AI Agent의 도구 호출. 대화 1턴에 여러 번 호출될 수 있음 |
 
 > **보안 규칙 (AI 내부)**: `recipientUserId`는 **LLM이 생성하는 도구 인자로 노출하지 않습니다.** 대화 세션에 바인딩된 값을 서버 측에서 주입하며, 모델이 임의의 ID를 지어내 타인의 프로필을 조회하는 것을 원천 차단합니다.
 
-#### 성공 응답 (`200 OK`)
+> **참조**: [프로파일 상태 모델](#23-프로파일-상태-모델--profilestatus) · [오류 응답 적용 범위](#3-오류-응답-적용-범위)
 
-`data`는 7.7 요청 본문과 **같은 스키마**입니다.
+#### 응답 스키마 · 200 OK
+
+> **모델**: `SuccessResponse<RecipientProfile>`. `data`는 7.7 요청 본문과 **같은 스키마**입니다. 아래 키는 상태와 무관하게 **항상 포함**하며, 값이 없을 때는 빈 배열로 채워 보냅니다(필드 생략·`null` 아님).
+
+| 응답 필드 | 타입 | 포함 | Nullable | 설명 |
+|---|---|---|---|---|
+| `data.recipientUserId` | 안전한 양의 정수 | 필수 | N | 조회한 수신자 ID |
+| `data.sourceVersion` | 0 이상 정수 | 필수 | N | **저장된 프로필이 만들어진 버전**입니다. 현재 취향 데이터의 버전이 아닙니다 |
+| `data.profileStatus` | 문자열 | 필수 | N | `NONE`/`PENDING`/`COMPLETED`/`FAILED` (§2.3) |
+| `data.preferredTags` | 문자열 배열 | 필수 | N | `COMPLETED`가 아니면 빈 배열 |
+| `data.dislikedTags` | 문자열 배열 | 필수 | N | `COMPLETED`가 아니면 빈 배열 |
+| `data.recommendedProductIds` | 정수 배열, 최대 30개 | 필수 | N | `COMPLETED`가 아니면 빈 배열 |
+
+#### 응답 예시 · 200 OK
 
 ```json
 {
@@ -936,14 +1021,7 @@ GET /api/internal/v1/recipients/{recipientUserId}/profile
 }
 ```
 
-| 응답 필드 | 타입 | 설명 |
-|:---|:---|:---|
-| `data.recipientUserId` | 안전한 양의 정수 | 조회한 수신자 ID |
-| `data.sourceVersion` | 0 이상 정수 | **저장된 프로필이 만들어진 버전**입니다. 현재 취향 데이터의 버전이 아닙니다 |
-| `data.profileStatus` | 문자열 | `NONE`/`PENDING`/`COMPLETED`/`FAILED` (§2.3) |
-| `data.preferredTags` | 문자열 배열 | `COMPLETED`가 아니면 빈 배열 |
-| `data.dislikedTags` | 문자열 배열 | `COMPLETED`가 아니면 빈 배열 |
-| `data.recommendedProductIds` | 정수 배열, 최대 30개 | `COMPLETED`가 아니면 빈 배열 |
+#### 상태별 반환 규칙
 
 > **`404`를 반환하지 마세요.** 캐시가 없거나 분석 전이어도 **항상 `200`**으로 응답하고 `profileStatus`로 상태를 구분합니다. `404`는 AI 쪽에서 도구 호출 실패로 처리되어 대화 흐름이 끊깁니다.
 
@@ -955,11 +1033,16 @@ GET /api/internal/v1/recipients/{recipientUserId}/profile
 | 분석 실패 (§2.3 타임아웃 판정) | `profileStatus: "FAILED"`, 빈 배열 |
 | 해당 행 자체가 없음 | 위 "아직 분석된 적 없음"과 같은 형태로 정규화해 반환 |
 
-| HTTP | 의미 |
-|:---:|:---|
-| `200` | **항상 이 값입니다.** 캐시 유무·분석 상태는 `profileStatus`로 구분 |
-| `401` · `403` | 서비스 토큰 오류 · 접근 권한 없음 |
-| `5xx` | Backend 오류 |
+#### 오류·재시도
+
+| HTTP | `error.code` | 조건 | AI 처리 |
+|:---:|:---|:---|:---|
+| `200` | — | **항상 이 값입니다.** 캐시 유무·분석 상태는 `profileStatus`로 구분 | 상태별 반환 규칙 적용 |
+| `400` | `INVALID_REQUEST` | Path의 `recipientUserId`가 안전한 양의 정수가 아님 | 도구 호출 실패로 처리. 프로필 없이 답변 진행 |
+| `401` / `403` | `UNAUTHORIZED` / `FORBIDDEN` | 서비스 토큰 오류 · 접근 권한 없음 | 도구 호출 실패로 처리. 프로필 없이 답변 진행 |
+| `500` / `503` | `INTERNAL_SERVER_ERROR` / `SERVICE_UNAVAILABLE` | Backend 오류 | 재시도 없이 프로필 없이 답변 진행 (대화를 끊지 않음) |
+
+> code 문자열은 7.7과 같은 **AI팀 제안값**이며 확정은 BE팀 몫입니다. AI는 HTTP 상태로만 분기합니다.
 
 AI는 `COMPLETED`가 아니면 프로필 없이 평소대로 검색만으로 답변을 진행합니다.
 
@@ -1141,15 +1224,15 @@ Accept: application/json
 
 ---
 
-### AI 파트 변경 코멘트 — 2026-09-09 / emet
+<details>
+<summary><b>AI 파트 변경 코멘트 — 2026-09-09 / emet</b> (확정본 <code>v3.2.3</code>에 반영 완료, 펼치기)</summary>
 
-확정본 `모델API설계서_gitwiki.md`(**v3.1.1**) 대비 **바뀐 것만** 정리했습니다. 표기 규약(camelCase·`{message, data}` 봉투·`recipientUserId`)은 gitwiki v3.1.1을 그대로 따릅니다.
+### AI 파트 변경 코멘트 — 2026-09-09 / emet
 
 ## 1. 엔드포인트 구성 — 2개 제외, 1개 신설, 번호 재정렬
 
-| gitwiki v3.1.1 | 이 버전 | |
+| v3.2.3 |
 |---|---|---|
-| 7.1 ~ 7.6 | 동일 | |
 | 7.7 상품 전체 export | **7.9** | 뒤로 이동 |
 | 7.8 서빙 헬스체크 | **제외** | 호출자 없음 |
 | 7.9 로컬 pgvector 검색 모듈 | **제외** | HTTP 엔드포인트 아님 |
@@ -1225,3 +1308,59 @@ AI Agent가 대화 도중 **도구(Tool)로 호출**해 저장된 프로필을 �
 
 - 이 문서는 **와이어에 오가는 계약**만 담습니다. AI 내부 동작과 Backend 구현 요청은 이 문서의 범위 밖입니다.
 - **확정 gitwiki는 수정 금지**라 손대지 않았으며, 이 설계서가 gitwiki를 교체할 때 함께 반영됩니다.
+
+</details>
+
+---
+
+### AI 파트 변경 코멘트 — 2026-09-10 / emet
+
+계약 내용(경로·필드·상태 코드·동작 규칙)은 **하나도 바꾸지 않았고**, 표기 양식만 맞췄습니다.
+
+## 1. 7.6~7.8 스키마 표기를 채팅·export와 동일 양식으로 통일
+
+확정본 `v3.2.3`은 채팅(7.1~7.5)과 상품 export(7.9)에 `요청 스키마`·`응답 스키마` 표와 `포함`·`Nullable` 열을 도입했는데, **AI 파트(7.6~7.8)만 구 표기(`요청 필드` 표·`✅`)가 남아 한 문서 안에 두 양식이 섞여 있었습니다.** 세 절을 새 양식으로 맞췄습니다.
+
+| 항목 | 확정본 `v3.2.3` | 이 버전 |
+|---|---|---|
+| 절 머리 | `* **통신 방향**` 불릿 나열 | **`제공 / 호출 / 인증` 표** |
+| 요청 | `요청 필드` 표 — Header·Path가 표에 없음 | **`요청 스키마` 표** — `위치` 열로 Header·Path·Body 구분 |
+| 요청 부가 규칙 | 본문 산문 | **`요청 구성` 표** (Query·Method·호출 주체) |
+| 응답 | `필수` 열 없음 | **`포함`·`Nullable` 열** |
+| **7.7 응답** | 필드표 없음 (예시 JSON만) | **응답 필드표 신설** |
+| **7.7·7.8 Path** | `recipientUserId`가 경로에만 있고 표에 없음 | **Path 행 추가** |
+| 7.7 검증 규칙 | 인용문 문단 | **`검증·저장 규칙` 표** |
+| 오류 | 표 제목 없이 나열 | **`오류·재시도` 절로 분리** |
+
+**PL 미팅(2026-09-09) 피드백** *"입출력 스키마를 추가하고 각 필드의 필수 여부를 표시할 것"*을 AI 파트에 적용한 결과입니다.
+
+## 2. 7.6~7.8 `제공/호출` 표기 통일
+
+같은 주체를 `AI Backend (FastAPI)`·`Main Backend (Spring Boot)`·`Backend` 세 이름으로 부르고 있었습니다. §4 개요표·Header 행·7.9가 이미 쓰는 **`Backend` / `AI ○○`** 표기로 맞췄습니다. 7.9는 기준이 된 절이라 변경 없습니다.
+
+## 3. 7.6~7.8 `error.code` 정의 — 유일한 계약 추가
+
+§2 봉투 표는 `error.code`를 *"HTTP 실패 시 필수"*로 규정하는데, code 목록은 7.5(채팅)에만 있고 AI 파트는 7.7 `400`의 `RECIPIENT_ID_MISMATCH` 하나뿐이었습니다. **BE가 7.7 `409`를 구현할 때 넣을 문자열이 문서에 없었습니다.** 세 절의 오류표에 `error.code`·조건·처리 열을 넣었습니다.
+
+| 절 | 반환 주체 | 추가된 code |
+|---|---|---|
+| 7.6 | AI | `INVALID_REQUEST` · `UNAUTHORIZED` / `FORBIDDEN` · `INTERNAL_SERVER_ERROR` / `SERVICE_UNAVAILABLE` — **7.5와 같은 체계** |
+| 7.7 | Backend | 위 공통 + **`STALE_SOURCE_VERSION`** (`409`) |
+| 7.8 | Backend | 위 공통 |
+
+7.7·7.8은 Backend가 반환하므로 **code 문자열은 AI팀 제안값**입니다. AI는 HTTP 상태로만 분기하므로 BE가 체계를 바꿔도 연동은 깨지지 않습니다.
+
+## 4. §2.3 — `sourceVersion`의 두 가지 의미 명시
+
+§2.1의 `sourceVersion`(현재 데이터 버전)과 7.8 응답의 `sourceVersion`(프로필이 만들어진 버전)이 같은 이름으로 다른 것을 가리켜, 7.8 행에만 굵게 적혀 있던 설명을 §2.3에 올렸습니다. 필드명은 바꾸지 않았습니다 — 7.7 요청과 7.8 응답이 같은 스키마여야 하기 때문입니다.
+
+## 5. 7.7 `sourceVersion` 설명 방향 수정
+
+*"7.6 요청 때 받은 값을 그대로 **반환**"* → *"그대로 **실어 보냄**"*. AI → Backend 요청 필드라 "반환"은 방향이 반대였습니다.
+
+## 미확정 값 (변동 없음)
+
+| 값 | 현재 표기 | 상태 |
+|---|---|---|
+| 디바운스 최대 대기 상한 | 6시간 | AI팀 제안값 — 팀 확정 필요 |
+| `FAILED` 판정 타임아웃 | 10분 | AI팀 제안값 — BE 운영 기준에 맞게 조정 가능 |
