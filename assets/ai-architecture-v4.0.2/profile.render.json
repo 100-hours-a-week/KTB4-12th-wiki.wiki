@@ -1,0 +1,12 @@
+{
+  "schema": "yh-editorial-diagram-render/v1",
+  "rendered_at": "2026-09-14T04:48:03.908384+00:00",
+  "source": "profile.svg",
+  "output": "profile.png",
+  "source_sha256": "bad1df11ea4d72fc0adcd305136799b9b1b2b9407d138ccd871cfde6ad92d209",
+  "output_sha256": "fa7369ff4c3e34bcdc6cdbb4dcd7f4fd27aaa6184373c1379c808f54c4b87032",
+  "width": 2880,
+  "height": 2788,
+  "renderer": "Google Chrome 152.0.7977.84",
+  "device_scale_factor": 1
+}

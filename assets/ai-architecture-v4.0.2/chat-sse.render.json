@@ -1,0 +1,12 @@
+{
+  "schema": "yh-editorial-diagram-render/v1",
+  "rendered_at": "2026-09-14T04:48:03.894296+00:00",
+  "source": "chat-sse.svg",
+  "output": "chat-sse.png",
+  "source_sha256": "8b58d2edb5dda660dd788c6e43a88580ad9fbf429aeb7aaefa36668ea33d3bd0",
+  "output_sha256": "26f75ca40e31ed2f1d7dff2e716397326a2b3ccf7956e9c6938b2d4bb1261e85",
+  "width": 2880,
+  "height": 3088,
+  "renderer": "Google Chrome 152.0.7977.84",
+  "device_scale_factor": 1
+}

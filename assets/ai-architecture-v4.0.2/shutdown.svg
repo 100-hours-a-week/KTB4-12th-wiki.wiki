@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="ai-research-shutdown-20260910" width="2880" height="2440" viewBox="0 0 1440 1220" role="img" aria-labelledby="ai-research-shutdown-20260910-title ai-research-shutdown-20260910-desc">
+  <title id="ai-research-shutdown-20260910-title">종료와 재시작 복구</title>
+  <desc id="ai-research-shutdown-20260910-desc">연구 권고안. SIGTERM 뒤 ASGI가 신규 연결을 중단하고 기존 요청의 graceful 대기를 마친 다음, lifespan에서 Supervisor가 잔여 접수와 생성 task를 취소하고 별도 기한 안에 부분 답변을 보존하여 FAILED를 저장한다. 저장소 연결은 그 후에 닫고 프로세스가 종료된다. 강제 종료나 DB 장애로 마감하지 못하면 다음 Runtime이 DB 복구와 단일 실행권을 확인한 뒤 미완료 상태를 FAILED로 복구한다. 같은 UUID의 네트워크 재시도와 새 UUID로 다시 생성하는 사용자 요청은 구분하며 기존 LLM 생성을 자동 재개하지 않는다.</desc>
+  <defs>
+    <marker id="ai-research-shutdown-20260910-arrow-neutral" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path d="M0 0 L9 4.5 L0 9 Z" fill="#77818b"/>
+    </marker>
+    <marker id="ai-research-shutdown-20260910-arrow-primary" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path d="M0 0 L9 4.5 L0 9 Z" fill="#355ca8"/>
+    </marker>
+    <marker id="ai-research-shutdown-20260910-arrow-secondary" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path d="M0 0 L9 4.5 L0 9 Z" fill="#267057"/>
+    </marker>
+    <style>
+      #ai-research-shutdown-20260910 {
+        --paper: #ffffff;
+        --ink: #18212b;
+        --body: #3f4a54;
+        --muted: #5e6873;
+        --quiet: #65717c;
+        --rule: #d9dee3;
+        --border: #bcc5cd;
+        --border-strong: #98a2ac;
+        --connector: #77818b;
+        --accent-primary: #355ca8;
+        --surface-primary: #f8faff;
+        --border-primary: #9db0d2;
+        --accent-secondary: #267057;
+        --surface-secondary: #f1f8f5;
+        --border-secondary: #529179;
+        font-family: "Apple SD Gothic Neo", "Noto Sans KR", Arial, sans-serif;
+        background: var(--paper);
+      }
+      #ai-research-shutdown-20260910 text { fill: var(--ink); }
+      #ai-research-shutdown-20260910 .title { font-size: 38px; font-weight: 700; letter-spacing: -1px; }
+      #ai-research-shutdown-20260910 .display { font-size: 52px; font-weight: 650; letter-spacing: -1.5px; }
+      #ai-research-shutdown-20260910 .serif { font-family: "Iowan Old Style", "AppleMyungjo", "Noto Serif KR", Georgia, serif; }
+      #ai-research-shutdown-20260910 .subtitle { font-size: 17px; fill: var(--muted); }
+      #ai-research-shutdown-20260910 .section-title { font-size: 20px; font-weight: 700; }
+      #ai-research-shutdown-20260910 .card-title { font-size: 18px; font-weight: 700; }
+      #ai-research-shutdown-20260910 .body { font-size: 16px; fill: var(--body); }
+      #ai-research-shutdown-20260910 .small { font-size: 14px; fill: var(--quiet); }
+      #ai-research-shutdown-20260910 .label { font-size: 13px; font-weight: 700; letter-spacing: .45px; fill: var(--muted); }
+      #ai-research-shutdown-20260910 .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+      #ai-research-shutdown-20260910 .primary { fill: var(--accent-primary); }
+      #ai-research-shutdown-20260910 .secondary { fill: var(--accent-secondary); }
+      #ai-research-shutdown-20260910 .rule { stroke: var(--rule); stroke-width: 1; }
+      #ai-research-shutdown-20260910 .panel { fill: var(--paper); stroke: var(--border); stroke-width: 1.4; }
+      #ai-research-shutdown-20260910 .panel-strong { fill: var(--paper); stroke: var(--border-strong); stroke-width: 1.5; }
+      #ai-research-shutdown-20260910 .surface-primary { fill: var(--surface-primary); stroke: var(--border-primary); stroke-width: 1.5; }
+      #ai-research-shutdown-20260910 .surface-secondary { fill: var(--surface-secondary); stroke: var(--border-secondary); stroke-width: 1.5; }
+      #ai-research-shutdown-20260910 .arrow-neutral { fill: none; stroke: var(--connector); stroke-width: 1.7; marker-end: url(#ai-research-shutdown-20260910-arrow-neutral); }
+      #ai-research-shutdown-20260910 .arrow-primary { fill: none; stroke: var(--accent-primary); stroke-width: 2; marker-end: url(#ai-research-shutdown-20260910-arrow-primary); }
+      #ai-research-shutdown-20260910 .arrow-secondary { fill: none; stroke: var(--accent-secondary); stroke-width: 2; marker-end: url(#ai-research-shutdown-20260910-arrow-secondary); }
+    </style>
+  </defs><defs>
+      <marker id="ai-research-shutdown-20260910-call" markerWidth="12" markerHeight="12" refX="11" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1L11 6L1 11Z" fill="#283749"/></marker>
+      <marker id="ai-research-shutdown-20260910-return" markerWidth="12" markerHeight="12" refX="11" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1L11 6L1 11" fill="none" stroke="#536477" stroke-width="2"/></marker>
+      <marker id="ai-research-shutdown-20260910-signal" markerWidth="12" markerHeight="12" refX="11" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1L11 6L1 11" fill="none" stroke="#a35b09" stroke-width="2.3"/></marker>
+    </defs><style>
+      #ai-research-shutdown-20260910 .title{font-size:38px;font-weight:700}
+      #ai-research-shutdown-20260910 .subtitle{font-size:19px}
+      #ai-research-shutdown-20260910 .body{font-size:18px;fill:#344353}
+      #ai-research-shutdown-20260910 .small{font-size:16px;fill:#566678}
+      #ai-research-shutdown-20260910 .node-title{font-size:23px;font-weight:700}
+      #ai-research-shutdown-20260910 .section-title{font-size:24px;font-weight:700}
+      #ai-research-shutdown-20260910 .label{font-size:15px;font-weight:700;fill:#566678}
+      #ai-research-shutdown-20260910 .module{fill:#edf3ff;stroke:#6585c0;stroke-width:1.6}
+      #ai-research-shutdown-20260910 .data{fill:#fff3e2;stroke:#b76a16;stroke-width:1.7}
+      #ai-research-shutdown-20260910 .data-inner{fill:none;stroke:#b76a16;stroke-width:1}
+      #ai-research-shutdown-20260910 .panel{fill:#fff;stroke:#a9b4c1;stroke-width:1.4}
+      #ai-research-shutdown-20260910 .boundary{fill:#fafbfd;stroke:#a9b4c1;stroke-width:1.5}
+      #ai-research-shutdown-20260910 .soft{fill:#f5f7fa;stroke:none}
+      #ai-research-shutdown-20260910 .edge-call{fill:none;stroke:#283749;stroke-width:2;marker-end:url(#ai-research-shutdown-20260910-call)}
+      #ai-research-shutdown-20260910 .edge-return{fill:none;stroke:#536477;stroke-width:2;stroke-dasharray:8 5;marker-end:url(#ai-research-shutdown-20260910-return)}
+      #ai-research-shutdown-20260910 .edge-signal{fill:none;stroke:#a35b09;stroke-width:2.4;stroke-dasharray:2 6;stroke-linecap:round;marker-end:url(#ai-research-shutdown-20260910-signal)}
+      #ai-research-shutdown-20260910 .edge-plain{fill:none;stroke:#a6b2c1;stroke-width:1.4}
+      #ai-research-shutdown-20260910 .edge-label{font-size:17px;fill:#344353;paint-order:stroke;stroke:#fff;stroke-width:6;stroke-linejoin:round}
+      #ai-research-shutdown-20260910 .accent{fill:#2458b5}
+    </style><rect width="1440" height="1220" fill="#ffffff"/><text x="48" y="64" class="title">종료와 재시작 복구</text><text x="48" y="102" class="subtitle">부분 답변을 보존하고 FAILED로 마감합니다. 다시 생성할 때는 사용자가 새 Turn을 요청합니다.</text><text x="1392" y="62" class="small" text-anchor="end">설계 도표 · 2026.09.14</text><g id="ai-research-shutdown-20260910-legend" data-role="legend"><rect x="48" y="122" width="1344" height="82" rx="4" class="soft"/><text x="64" y="150" class="label">노드</text><rect x="134" y="132" width="26" height="22" rx="4" class="module"/><text x="174" y="150" class="small">처리 모듈·작업</text><rect x="464" y="132" width="26" height="22" rx="4" class="data"/><rect x="469" y="137" width="16" height="12" rx="2" class="data-inner"/><text x="504" y="150" class="small">데이터·저장소 · 이중 테두리</text><rect x="960" y="132" width="26" height="22" rx="4" class="panel"/><text x="1000" y="150" class="small">외부 시스템·실행 경계</text><text x="64" y="184" class="label">화살표</text><path d="M134 178H160" class="edge-call"/><text x="174" y="184" class="small">실선 · 호출·처리 순서</text></g><text x="48" y="244" class="section-title">종료 요청을 받은 프로세스</text><text x="1392" y="244" class="small" text-anchor="end">왼쪽 → 오른쪽은 처리 순서 · 시간 비율 아님</text><rect x="216" y="270" width="1176" height="322" rx="4" class="boundary"/><text x="240" y="303" class="body">컨테이너 종료 유예  ≥  서버 요청 대기 + 애플리케이션 cleanup + 여유</text><rect x="48" y="357" width="128" height="104" rx="4" class="panel"/><text x="68" y="391" class="node-title">SIGTERM</text><text x="68" y="423" class="body">종료 요청</text><path d="M176 409H232" class="edge-call"/><rect x="240" y="328" width="266" height="196" rx="4" class="module"/><text x="260" y="362" class="node-title">1  ASGI 서버</text><text x="260" y="394" class="body">신규 연결 중단</text><text x="260" y="422" class="body">기존 HTTP·SSE 요청 대기</text><text x="260" y="450" class="body">graceful 기한 안에 정리</text><path d="M506 426H540" class="edge-call"/><rect x="548" y="328" width="294" height="196" rx="4" class="module"/><text x="568" y="362" class="node-title">2  Supervisor</text><text x="568" y="394" class="body">lifespan 진입 → closing</text><text x="568" y="422" class="body">잔여 접수·생성 task 취소</text><text x="568" y="450" class="body">불명확한 commit 재확인</text><path d="M842 426H876" class="edge-call"/><rect x="884" y="328" width="264" height="196" rx="4" class="data"/><rect x="889" y="333" width="254" height="186" rx="2" class="data-inner"/><text x="904" y="362" class="node-title">3  ChatStore</text><text x="904" y="394" class="body">미완료 Turn → FAILED</text><text x="904" y="422" class="body">부분 답변·종료 이벤트 저장</text><text x="904" y="450" class="body">기존 terminal은 유지</text><path d="M1148 426H1180" class="edge-call"/><rect x="1188" y="328" width="180" height="196" rx="4" class="module"/><text x="1208" y="362" class="node-title">4  종료</text><text x="1208" y="394" class="body">task·자원 정리</text><text x="1208" y="422" class="body">DB 연결 닫기</text><text x="1208" y="450" class="body">프로세스 종료</text><path d="M240 548V558H506V548" class="edge-plain"/><text x="373" y="581" class="edge-label" text-anchor="middle">ASGI 요청 graceful</text><path d="M548 548V558H1368V548" class="edge-plain"/><text x="958" y="581" class="edge-label" text-anchor="middle">Supervisor cleanup deadline · 저장소는 정리 끝까지 유지</text><text x="48" y="625" class="body">ASGI가 기다리는 요청 목록과 Supervisor가 소유한 전체 생성 task는 다릅니다.</text><text x="48" y="676" class="section-title">마감하지 못했다면 다음 기동에서 복구</text><text x="1392" y="676" class="small" text-anchor="end">DB 복구와 단일 실행권 확인이 먼저</text><rect x="48" y="700" width="242" height="176" rx="4" class="panel"/><text x="68" y="734" class="node-title">강제 종료·DB 장애</text><text x="68" y="766" class="body">FAILED 저장 미완료</text><text x="68" y="794" class="body">commit된 부분 답변은</text><text x="68" y="822" class="body">저장소에 남아 있음</text><path d="M290 788H322" class="edge-call"/><rect x="330" y="700" width="370" height="176" rx="4" class="module"/><text x="350" y="734" class="node-title">1  단일 실행권 확인</text><text x="350" y="766" class="body">DB 복구 · 이전 writer 종료 확인</text><text x="350" y="794" class="body">배타 잠금·실행 소유권 확보</text><text x="350" y="822" class="body">확인 실패: readiness 닫고 중단</text><path d="M700 788H732" class="edge-call"/><rect x="740" y="700" width="354" height="176" rx="4" class="data"/><rect x="745" y="705" width="344" height="166" rx="2" class="data-inner"/><text x="760" y="734" class="node-title">2  Turn · 종료 이벤트</text><text x="760" y="766" class="body">남은 PROCESSING → FAILED</text><text x="760" y="794" class="body">부분 답변 보존 · 종료 이벤트 저장</text><text x="760" y="822" class="body">완료·취소 terminal은 유지</text><path d="M1094 788H1126" class="edge-call"/><rect x="1134" y="700" width="258" height="176" rx="4" class="module"/><text x="1154" y="734" class="node-title">3  준비 확인·접수</text><text x="1154" y="766" class="body">카탈로그 로드·검증</text><text x="1154" y="794" class="body">readiness 열기</text><text x="1154" y="822" class="body">새 요청 수용</text><text x="48" y="910" class="body">복구는 저장 상태의 마감입니다. 기존 LLM 생성을 자동으로 재개하지 않습니다.</text><text x="48" y="956" class="section-title">사용자에게 남기는 결과와 재시도</text><rect x="48" y="976" width="380" height="136" rx="4" class="data"/><rect x="53" y="981" width="370" height="126" rx="2" class="data-inner"/><text x="68" y="1010" class="node-title">부분 답변 + FAILED</text><text x="68" y="1042" class="body">저장된 답변을 보존</text><text x="68" y="1070" class="body">SSE·조회로 최종 상태 확인</text><rect x="456" y="976" width="444" height="136" rx="4" class="panel"/><text x="476" y="1010" class="node-title">응답 유실·네트워크 재시도</text><text x="476" y="1042" class="body">같은 UUID·질문으로 접수 결과 확인</text><text x="476" y="1070" class="body">있으면 재조회 · 없으면 같은 ID로 접수</text><rect x="928" y="976" width="464" height="136" rx="4" class="panel"/><text x="948" y="1010" class="node-title">FAILED 이후 다시 생성</text><text x="948" y="1042" class="body">새 Turn UUID로 요청</text><text x="948" y="1070" class="body">기존 실패 Turn은 그대로 유지</text><text x="48" y="1138" class="small">작업 큐·새 drain 제어 API는 기본안에 필요하지 않습니다.</text><path d="M48 1152h1344" class="rule"/><text x="48" y="1184" class="small">참조: 구현 상세 §7</text><text x="1392" y="1184" class="small" text-anchor="end">연구 반영안 · 실제 배포 종료 검증 전</text></svg>
