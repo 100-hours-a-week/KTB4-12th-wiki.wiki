@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="townhall-harness-results-v10" width="2880" height="1620" viewBox="0 0 1440 810" role="img" aria-labelledby="townhall-harness-results-v10-title townhall-harness-results-v10-desc">
+  <title id="townhall-harness-results-v10-title">하네스 개선 결과</title>
+  <desc id="townhall-harness-results-v10-desc">같은 Gemma 4 E4B MLX 4bit 모델과 상품 DB를 사용한 기존 28시나리오 비교. 기존 hybrid-harness-v1의 과거 실행은 12/28 완료, 42.9퍼센트이며 동결한 하네스 v3의 후속 실행은 18/28 완료, 64.3퍼센트다. 전체 30턴의 응답시간 중앙값은 각각 10.68초와 6.25초이며 실패와 교정을 포함한다. 왼쪽 완료율 차트는 0에서 100퍼센트, 오른쪽 응답시간 차트는 0에서 12초 범위다. 회색 막대는 기존, 검은 막대는 v3다. 새 8문항은 포함하지 않았다. 동시점 A/B나 독립 평가가 아니며 여러 하네스 요소가 함께 바뀐 비교다. 완료율은 검색 정확도 또는 실서비스 성공률을 뜻하지 않는다.</desc>
+  <defs><style>
+    #townhall-harness-results-v10 { font-family: "Apple SD Gothic Neo", "Noto Sans KR", Arial, sans-serif; }
+    #townhall-harness-results-v10 text { font-variant-numeric: tabular-nums; }
+  </style></defs>
+<rect width="1440" height="810" fill="#ffffff"/>
+<text x="64" y="103" font-size="46" font-weight="700" fill="#111111" text-anchor="start">하네스 개선 결과</text>
+<text x="110" y="216" font-size="32" font-weight="700" fill="#111111" text-anchor="start">요청 완료율</text>
+<text x="830" y="216" font-size="32" font-weight="700" fill="#111111" text-anchor="start">응답시간</text>
+<text x="830" y="252" font-size="23" font-weight="400" fill="#626262" text-anchor="start">중앙값</text>
+<line x1="720" y1="194" x2="720" y2="704" stroke="#dddddd" stroke-width="1"/>
+<line x1="110" y1="644" x2="660" y2="644" stroke="#a8a8a8" stroke-width="1.2"/>
+<text x="98" y="651" font-size="18" font-weight="400" fill="#707070" text-anchor="end">0</text>
+<rect id="completion-기존" x="198.0" y="494.000000" width="124" height="150.000000" fill="#b8b8b8"/>
+<text x="260" y="474.0" font-size="46" font-weight="700" fill="#626262" text-anchor="middle">42.9%</text>
+<text x="260" y="689" font-size="26" font-weight="500" fill="#626262" text-anchor="middle">기존</text>
+<rect id="completion-v3" x="448.0" y="419.000000" width="124" height="225.000000" fill="#222222"/>
+<text x="510" y="399.0" font-size="46" font-weight="700" fill="#111111" text-anchor="middle">64.3%</text>
+<text x="510" y="689" font-size="26" font-weight="500" fill="#111111" text-anchor="middle">v3</text>
+<line x1="830" y1="644" x2="1380" y2="644" stroke="#a8a8a8" stroke-width="1.2"/>
+<text x="818" y="651" font-size="18" font-weight="400" fill="#707070" text-anchor="end">0</text>
+<rect id="latency-기존" x="918.0" y="332.502394" width="124" height="311.497606" fill="#b8b8b8"/>
+<text x="980" y="312.5024" font-size="46" font-weight="700" fill="#626262" text-anchor="middle">10.68초</text>
+<text x="980" y="689" font-size="26" font-weight="500" fill="#626262" text-anchor="middle">기존</text>
+<rect id="latency-v3" x="1168.0" y="461.637104" width="124" height="182.362896" fill="#222222"/>
+<text x="1230" y="441.6371" font-size="46" font-weight="700" fill="#111111" text-anchor="middle">6.25초</text>
+<text x="1230" y="689" font-size="26" font-weight="500" fill="#111111" text-anchor="middle">v3</text>
+<text x="64" y="767" font-size="21" font-weight="400" fill="#626262" text-anchor="start">동일 28문항·30턴 / 같은 모델·DB / 과거 실행 비교 / 응답시간 실패 포함</text>
+</svg>

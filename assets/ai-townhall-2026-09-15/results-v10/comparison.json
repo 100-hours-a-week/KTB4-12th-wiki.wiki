@@ -1,0 +1,387 @@
+{
+  "version": "results-v10",
+  "comparison": "hybrid-harness-v1 historical run versus harness-v3 final36 frozen run",
+  "model": "Gemma 4 E4B MLX 4bit, reasoning OFF, M2 Pro 16GB",
+  "model_snapshot": "475b9088d29754a3379866cf5aeb6b41acd313c2",
+  "same_model_snapshot": true,
+  "same_case_ids_and_user_queries": true,
+  "catalog_count": 2166,
+  "score_definition": "보존된 직접 심사의 시나리오 전체 요청 완료. 2턴 문항은 두 턴 모두 완료해야 통과. 검색 순위 정확도 또는 JSON 통과율이 아님.",
+  "latency_definition": "각 하네스에서 동일 28시나리오의 전체 30턴 wall_seconds 중앙값. 실패·미완료·교정 시간 포함. 모델 토큰 생성 속도 또는 GPU 서빙 속도가 아님.",
+  "before": {
+    "label": "기존",
+    "implementation": "hybrid-harness-v1",
+    "successes": 12,
+    "scenarios": 28,
+    "completion_percent": 42.857142857142854,
+    "turns": 30,
+    "response_seconds_median": 10.679917916502745,
+    "latency_includes_failed_turns": true
+  },
+  "after": {
+    "label": "v3",
+    "implementation": "harness-v3-v1/final36",
+    "successes": 18,
+    "scenarios": 28,
+    "completion_percent": 64.28571428571429,
+    "turns": 30,
+    "response_seconds_median": 6.252442146505928,
+    "latency_includes_failed_turns": true
+  },
+  "changes": {
+    "completion_percentage_points": 21.428571428571438,
+    "median_response_reduction_percent": 41.45608425655993,
+    "improved_cases": [
+      "V0030-4",
+      "V0056-3",
+      "V0016-1",
+      "G05",
+      "G06",
+      "N01",
+      "N04",
+      "N05",
+      "N06",
+      "N08"
+    ],
+    "regressed_cases": [
+      "V0013-0",
+      "V0053-1",
+      "G04",
+      "N07"
+    ]
+  },
+  "limits": [
+    "같은 모델·DB·문항이지만 과거 기준선과 후속 실행의 단일 비교다. 동시점 A/B 또는 반복 실험이 아니다.",
+    "프롬프트·검색·렌더링·최대 호출 수 등이 함께 바뀌었다. 어느 한 변경의 인과 효과로 해석하지 않는다.",
+    "28문항은 공개 개발·회귀 평가이고 사용 안내·미확인 처리도 포함한다. 차트 지표는 요청 완료율이며 순수 검색 정확도가 아니다.",
+    "어시스턴트 직접 심사이며 독립 사람 평가가 아니다. 개발에 사용한 문항도 포함된다.",
+    "신규 8문항과 generic-v2 결과는 이 차트의 전후 집계에 섞지 않는다.",
+    "실패를 포함한 전체 응답시간 분포다. 같은 성공 결과만의 처리시간 절감 또는 실서비스 성공률·성능으로 일반화하지 않는다."
+  ],
+  "paired_cases": [
+    {
+      "case_id": "V0054-1",
+      "before_verdict": "pass",
+      "after_verdict": "pass",
+      "before_turn_seconds": [
+        18.78088358399691
+      ],
+      "after_turn_seconds": [
+        14.856675999995787
+      ]
+    },
+    {
+      "case_id": "V0005-1",
+      "before_verdict": "fail",
+      "after_verdict": "fail",
+      "before_turn_seconds": [
+        6.252562209003372
+      ],
+      "after_turn_seconds": [
+        1.806987999996636
+      ]
+    },
+    {
+      "case_id": "V0013-0",
+      "before_verdict": "pass",
+      "after_verdict": "fail",
+      "before_turn_seconds": [
+        14.180632707997574
+      ],
+      "after_turn_seconds": [
+        5.26082229198073
+      ]
+    },
+    {
+      "case_id": "V0030-4",
+      "before_verdict": "fail",
+      "after_verdict": "pass",
+      "before_turn_seconds": [
+        5.195366500003729
+      ],
+      "after_turn_seconds": [
+        1.6913591669872403
+      ]
+    },
+    {
+      "case_id": "V0040-3",
+      "before_verdict": "fail",
+      "after_verdict": "fail",
+      "before_turn_seconds": [
+        5.80809770799533
+      ],
+      "after_turn_seconds": [
+        4.446969040989643
+      ]
+    },
+    {
+      "case_id": "V0056-3",
+      "before_verdict": "fail",
+      "after_verdict": "pass",
+      "before_turn_seconds": [
+        5.935668166988762
+      ],
+      "after_turn_seconds": [
+        10.343608750001295
+      ]
+    },
+    {
+      "case_id": "V0008-0",
+      "before_verdict": "pass",
+      "after_verdict": "pass",
+      "before_turn_seconds": [
+        12.422464208008023
+      ],
+      "after_turn_seconds": [
+        12.88558025000384
+      ]
+    },
+    {
+      "case_id": "V0053-1",
+      "before_verdict": "pass",
+      "after_verdict": "fail",
+      "before_turn_seconds": [
+        11.653755040999386
+      ],
+      "after_turn_seconds": [
+        5.084161292004865
+      ]
+    },
+    {
+      "case_id": "V0016-1",
+      "before_verdict": "fail",
+      "after_verdict": "pass",
+      "before_turn_seconds": [
+        12.231283749992144
+      ],
+      "after_turn_seconds": [
+        9.175809250009479
+      ]
+    },
+    {
+      "case_id": "V0025-3",
+      "before_verdict": "fail",
+      "after_verdict": "fail",
+      "before_turn_seconds": [
+        5.975189165998017
+      ],
+      "after_turn_seconds": [
+        4.179954582999926
+      ]
+    },
+    {
+      "case_id": "V0002-4",
+      "before_verdict": "pass",
+      "after_verdict": "pass",
+      "before_turn_seconds": [
+        12.094934416993055
+      ],
+      "after_turn_seconds": [
+        1.6469866670086049
+      ]
+    },
+    {
+      "case_id": "V0049-4",
+      "before_verdict": "fail",
+      "after_verdict": "fail",
+      "before_turn_seconds": [
+        5.611171166994609
+      ],
+      "after_turn_seconds": [
+        5.483473250002135
+      ]
+    },
+    {
+      "case_id": "G01",
+      "before_verdict": "pass",
+      "after_verdict": "pass",
+      "before_turn_seconds": [
+        10.759287833003327
+      ],
+      "after_turn_seconds": [
+        7.738663791009458
+      ]
+    },
+    {
+      "case_id": "G02",
+      "before_verdict": "pass",
+      "after_verdict": "pass",
+      "before_turn_seconds": [
+        5.80488174999482
+      ],
+      "after_turn_seconds": [
+        8.287394458980998
+      ]
+    },
+    {
+      "case_id": "G03",
+      "before_verdict": "pass",
+      "after_verdict": "pass",
+      "before_turn_seconds": [
+        0.12145204200351145
+      ],
+      "after_turn_seconds": [
+        2.1579566249856725
+      ]
+    },
+    {
+      "case_id": "G04",
+      "before_verdict": "pass",
+      "after_verdict": "fail",
+      "before_turn_seconds": [
+        6.186449291009922
+      ],
+      "after_turn_seconds": [
+        2.0616953340067994
+      ]
+    },
+    {
+      "case_id": "G05",
+      "before_verdict": "fail",
+      "after_verdict": "pass",
+      "before_turn_seconds": [
+        9.247154957993189,
+        12.572250083991094
+      ],
+      "after_turn_seconds": [
+        9.066022582992446,
+        2.7214965000166558
+      ]
+    },
+    {
+      "case_id": "G06",
+      "before_verdict": "fail",
+      "after_verdict": "pass",
+      "before_turn_seconds": [
+        12.913032083000871
+      ],
+      "after_turn_seconds": [
+        7.07343616700382
+      ]
+    },
+    {
+      "case_id": "N01",
+      "before_verdict": "fail",
+      "after_verdict": "pass",
+      "before_turn_seconds": [
+        0.12601904099574313
+      ],
+      "after_turn_seconds": [
+        7.484337999980198
+      ]
+    },
+    {
+      "case_id": "N02",
+      "before_verdict": "fail",
+      "after_verdict": "fail",
+      "before_turn_seconds": [
+        10.600548000002163,
+        11.802907374993083
+      ],
+      "after_turn_seconds": [
+        10.614505042001838,
+        13.907249874988338
+      ]
+    },
+    {
+      "case_id": "N03",
+      "before_verdict": "pass",
+      "after_verdict": "pass",
+      "before_turn_seconds": [
+        11.665651791990967
+      ],
+      "after_turn_seconds": [
+        5.631759334006347
+      ]
+    },
+    {
+      "case_id": "N04",
+      "before_verdict": "fail",
+      "after_verdict": "pass",
+      "before_turn_seconds": [
+        12.630322958997567
+      ],
+      "after_turn_seconds": [
+        8.318529041018337
+      ]
+    },
+    {
+      "case_id": "N05",
+      "before_verdict": "fail",
+      "after_verdict": "pass",
+      "before_turn_seconds": [
+        10.183183999994071
+      ],
+      "after_turn_seconds": [
+        6.873124959005509
+      ]
+    },
+    {
+      "case_id": "N06",
+      "before_verdict": "fail",
+      "after_verdict": "pass",
+      "before_turn_seconds": [
+        11.81498416600516
+      ],
+      "after_turn_seconds": [
+        1.7375380000157747
+      ]
+    },
+    {
+      "case_id": "N07",
+      "before_verdict": "pass",
+      "after_verdict": "fail",
+      "before_turn_seconds": [
+        9.003085041011218
+      ],
+      "after_turn_seconds": [
+        4.786117417010246
+      ]
+    },
+    {
+      "case_id": "N08",
+      "before_verdict": "fail",
+      "after_verdict": "pass",
+      "before_turn_seconds": [
+        12.107441750005819
+      ],
+      "after_turn_seconds": [
+        9.65620445899549
+      ]
+    },
+    {
+      "case_id": "N09",
+      "before_verdict": "fail",
+      "after_verdict": "fail",
+      "before_turn_seconds": [
+        12.713469417009037
+      ],
+      "after_turn_seconds": [
+        11.829510874988046
+      ]
+    },
+    {
+      "case_id": "N10",
+      "before_verdict": "pass",
+      "after_verdict": "pass",
+      "before_turn_seconds": [
+        10.363094583997736
+      ],
+      "after_turn_seconds": [
+        5.4980562909913715
+      ]
+    }
+  ],
+  "source_sha256": {
+    "경량모델-상품탐색/로컬-비교/gemini-vs-generic-v1/results.jsonl": "af49b39af05c6b4e39f87f896316bf380ded46aa2573e7200d0e7541f331d7f9",
+    "경량모델-상품탐색/로컬-비교/gemini-vs-generic-v1/calls.jsonl": "d23c3a1ea5a100b8fcf4ca43ffc3e5fb5cee670566673673441f801175a41ea5",
+    "경량모델-상품탐색/로컬-비교/gemini-vs-generic-v1/ROOT_REVIEW.json": "afdca54379e4e2572dadd917b385e03aef76d6c8df17db956ec2a5e4f8c02930",
+    "경량모델-상품탐색/로컬-비교/gemini-vs-generic-v1/protocol.json": "e95618c8db0995d64b5039c64eecf2f5a94093ebe02f7f6ffdc5f6c9a2cb61c4",
+    "경량모델-상품탐색/로컬-비교/gemini-vs-generic-v1/run-receipt.json": "381363192991ffe69f0abef79eb1e2813eeedaea14514b4e158370a193817dd1",
+    "경량모델-상품탐색/로컬-비교/harness-v3-v1/final36/results.jsonl": "b4b65334a067e90ebf928ea53d82226c726758ecd052bafba55e81d7e1faa486",
+    "경량모델-상품탐색/로컬-비교/harness-v3-v1/final36/calls.jsonl": "97709436c8336261f6f1f1a40c875b2f6a3705c1d5dea8b6c2bbfe7dd439697a",
+    "경량모델-상품탐색/로컬-비교/harness-v3-v1/final36/ROOT_REVIEW.json": "db43b5d9dffcb8761c1115e42307262c764b15ca81a1c13d79087d589b9a29f3",
+    "경량모델-상품탐색/로컬-비교/harness-v3-v1/final36/protocol.json": "e056b14a44b0648d4cff44381518dfd6cbbe29fce1bebe786783c83ce06a0151",
+    "경량모델-상품탐색/로컬-비교/harness-v3-v1/final36/run-receipt.json": "e977a18e8280acaa094d3e817497efc2a199429e2f558d65ceaa7f5e9b098641"
+  }
+}
