@@ -1,0 +1,320 @@
+{
+  "presentation_date": "2026-09-15",
+  "catalog_as_of": "2026-09-14",
+  "catalog_count": 4250,
+  "unique_product_ids": 4250,
+  "catalog_scope": "실험용 상품 DB; 판매 항목 수이며 고유 모델 수가 아님",
+  "collection_source": "카카오톡 선물하기",
+  "collection_method": [
+    "랭킹·카테고리·공개 검색에서 후보 ID 확인",
+    "상품 상세 응답과 대표 이미지 URL 보존",
+    "상품명·브랜드·종류·고시 속성을 정규화",
+    "기존 ID 및 동일 브랜드·정규화 이름 중복 검사; 저가·희소 분류·전자기기 보충"
+  ],
+  "description_method": "상품명·브랜드·상품 종류와 상품고시정보에서 얻은 속성을 템플릿으로 조립. LLM 생성이나 OCR 결과가 아님. 도표에서는 해당 description의 일부를 발췌.",
+  "price_basis": "각 레코드 수집 당시 표시 판매가격; 현재 가격 아님; 배송비 제외",
+  "snapshot": "444eb73e01a50b8026dd5bca4c77d73b39be901d9e4d39444c25b275486975a5",
+  "verification": {
+    "read_only_duckdb_count": 4250,
+    "read_only_duckdb_distinct_ids": 4250,
+    "selected_raw_json_matches_catalog": true
+  },
+  "examples": [
+    {
+      "record": {
+        "product_id": "KAKAO_GIFT:1163432",
+        "name": "레저렉션 아로마틱 핸드 밤",
+        "normalized_name": "레저렉션 아로마틱 핸드 밤",
+        "brand": "이솝",
+        "description": "이 상품은 이솝의 레저렉션 아로마틱 핸드 밤이며, 핸드크림 유형입니다. 용량·수량: 75ml. 주요 사양: 모든 피부 타입. 사용 방법: 큐티클에 세심한 주의를 기울여 필요할 때마다 깨끗한 손에 바르세요.",
+        "attributes": {
+          "specification": "모든 피부 타입",
+          "usage": "큐티클에 세심한 주의를 기울여 필요할 때마다 깨끗한 손에 바르세요.",
+          "volume": "75ml"
+        },
+        "product_kind": "핸드크림",
+        "category_group": "뷰티",
+        "category": "바디·핸드케어",
+        "price_krw": 39000,
+        "sold_out": false,
+        "sale_status": "ON_SALE",
+        "image_url": "https://st.kakaocdn.net/product/gift/product/20260828113558_7a2554e4307c4804bb502519a13a799e.jpg",
+        "product_url": "https://gift.kakao.com/product/1163432"
+      },
+      "slide_name_lines": [
+        "레저렉션 아로마틱",
+        "핸드 밤"
+      ],
+      "slide_description_excerpts": [
+        "용량·수량: 75ml.",
+        "주요 사양: 모든 피부 타입."
+      ],
+      "image_sha256": "47e73eac5a6efcf2bc29767e9046dd54934148d68f60a0be63979d3b59347c25",
+      "image_origin": "stored catalog image"
+    },
+    {
+      "record": {
+        "product_id": "KAKAO_GIFT:11635962",
+        "name": "\"진짜 망고 가득\" 생망고 폭탄케이크(전국배송)",
+        "normalized_name": "생망고 폭탄케이크",
+        "brand": "예맛",
+        "description": "이 상품은 예맛의 생망고 폭탄케이크이며, 케이크 유형입니다. 용량·수량: 1,100g / 1개. 식품 유형: 빵류. 원재료: 당류가공품[요거트파우더(국산)]4.03%,망고(태국산)66.01%,빵류10.63%[밀가루23.8%,설탕20%,계란(국산)42%,마가린4%,우유(국산)4%,콩기름(대두유)4%,식품첨가물혼합제제2%,베이킹파우더0.2%],가공유크림(프랑스)13.29%,식물성크림4.63%,백설탕1.11%,당류가공품[그라젤,국산]0.26%,정제수0.04%.",
+        "attributes": {
+          "food_type": "빵류",
+          "ingredients": "당류가공품[요거트파우더(국산)]4.03%,망고(태국산)66.01%,빵류10.63%[밀가루23.8%,설탕20%,계란(국산)42%,마가린4%,우유(국산)4%,콩기름(대두유)4%,식품첨가물혼합제제2%,베이킹파우더0.2%],가공유크림(프랑스)13.29%,식물성크림4.63%,백설탕1.11%,당류가공품[그라젤,국산]0.26%,정제수0.04%",
+          "volume": "1,100g / 1개"
+        },
+        "product_kind": "케이크",
+        "category_group": "식품·디저트",
+        "category": "케이크",
+        "price_krw": 59000,
+        "sold_out": false,
+        "sale_status": "ON_SALE",
+        "image_url": "https://st.kakaocdn.net/product/gift/product/20260219133838_865843b147e04ea28f3ab2ed365e989c.jpg",
+        "product_url": "https://gift.kakao.com/product/11635962"
+      },
+      "slide_name_lines": [
+        "생망고 폭탄케이크"
+      ],
+      "slide_description_excerpts": [
+        "용량·수량: 1,100g / 1개.",
+        "식품 유형: 빵류."
+      ],
+      "image_sha256": "4483116de61be650a111051f74819b483b32dbe7807431d823c28642247046ee",
+      "image_origin": "stored catalog image"
+    },
+    {
+      "record": {
+        "product_id": "KAKAO_GIFT:7262690",
+        "name": "\"도비이즈프리\" 레고 해리포터 76421 하우스 엘프 도비 (이직선물/퇴사선물)[공식]",
+        "normalized_name": "해리포터 76421 하우스 엘프 도비 (이직선물/퇴사선물)[공식]",
+        "brand": "레고",
+        "description": "이 상품은 레고의 해리포터 76421 하우스 엘프 도비 (이직선물/퇴사선물)[공식]이며, 일반블록 유형입니다. 소재: ABS수지. 크기·치수: 가로(cm):19.1cm , 세로(cm):7.2cm , 폭(cm):26.2cm무게(kg,g):440g. 권장 사용 연령: 8세 이상.",
+        "attributes": {
+          "size": "가로(cm):19.1cm , 세로(cm):7.2cm , 폭(cm):26.2cm무게(kg,g):440g",
+          "color": "혼합색상",
+          "material": "ABS수지",
+          "recommended_age": "8세 이상"
+        },
+        "product_kind": "일반블록",
+        "category_group": "유아동",
+        "category": "임산부·육아용품",
+        "price_krw": 45900,
+        "sold_out": false,
+        "sale_status": "ON_SALE",
+        "image_url": "https://st.kakaocdn.net/product/gift/product/20260416105059_3ff719f649fe46bfa50bb921a182f223.jpg",
+        "product_url": "https://gift.kakao.com/product/7262690"
+      },
+      "slide_name_lines": [
+        "해리포터 76421",
+        "하우스 엘프 도비…"
+      ],
+      "slide_description_excerpts": [
+        "소재: ABS수지.",
+        "권장 사용 연령: 8세 이상."
+      ],
+      "image_sha256": "abd02886637654d91b8c5d808b015c5dacabbf4a3f618b488ef4be19159e74d4",
+      "image_origin": "stored catalog image"
+    },
+    {
+      "record": {
+        "product_id": "KAKAO_GIFT:11765332",
+        "name": "[소니공식스토어] SONY WH-1000XM6 노이즈캔슬링 블루투스 무선 헤드폰",
+        "normalized_name": "SONY WH-1000XM6 노이즈캔슬링 블루투스 무선 헤드폰",
+        "brand": "소니",
+        "description": "이 상품은 소니의 SONY WH-1000XM6 노이즈캔슬링 블루투스 무선 헤드폰이며, 헤드폰 유형입니다.",
+        "attributes": {},
+        "product_kind": "헤드폰",
+        "category_group": "디지털·가전",
+        "category": "오디오·게이밍",
+        "price_krw": 619000,
+        "sold_out": false,
+        "sale_status": "ON_SALE",
+        "image_url": "https://st.kakaocdn.net/product/gift/product/20250917155532_19aaf2f77d46472c87274857cadb24d8.jpg",
+        "product_url": "https://gift.kakao.com/product/11765332"
+      },
+      "slide_name_lines": [
+        "SONY WH-1000XM6",
+        "노이즈캔슬링…"
+      ],
+      "slide_description_excerpts": [
+        "헤드폰"
+      ],
+      "image_sha256": "6b8d9a30a0c4704f7bf08eb2b5031a657fb5eea112832eaca605c75ca48de90d",
+      "image_origin": "exact catalog image_url fetched for presentation"
+    },
+    {
+      "record": {
+        "product_id": "KAKAO_GIFT:11062448",
+        "name": "아이스 카페 아메리카노 T 2잔 + 부드러운 생크림 카스텔라",
+        "normalized_name": "아이스 카페 아메리카노 T 2잔 + 부드러운 생크림 카스텔라",
+        "brand": "스타벅스",
+        "description": "이 상품은 스타벅스의 아이스 카페 아메리카노 T 2잔 + 부드러운 생크림 카스텔라이며, 카페세트 유형입니다.",
+        "attributes": {},
+        "product_kind": "카페세트",
+        "category_group": "교환권·상품권",
+        "category": "카페·디저트",
+        "price_krw": 13900,
+        "sold_out": false,
+        "sale_status": "ON_SALE",
+        "image_url": "https://st.kakaocdn.net/product/gift/product/20260325110428_309a0515f4494fa7b44a936d23be629f.jpg",
+        "product_url": "https://gift.kakao.com/product/11062448"
+      },
+      "slide_name_lines": [
+        "아이스 카페 아메리카노",
+        "T 2잔 + 부드러운…"
+      ],
+      "slide_description_excerpts": [
+        "카페세트"
+      ],
+      "image_sha256": "4a424babbff24fea51ae2e825429032f012d01d52b1f2921878e4ecb99e05dfe",
+      "image_origin": "stored catalog image"
+    }
+  ],
+  "source_sha256": {
+    "data-electronics-v2/merged/catalog_enriched.json": "f52855fd748e34543cadac2f3bbff95a8800c5a60566502238e6ce65952eb72a",
+    "data-expansion-v1/collect.py": "fcab674a2ee374ba076398f774ed1242aff89d289b6721a882f3bba3005e642a",
+    "data-expansion-v1/README.md": "ef189dda3908d0c43962c8e25b5ff4cfdf9eda95a2512003e7c8724c059c6458",
+    "data-electronics-v1/README.md": "d08070ac501743b86f288cffe87d20f6b7d67296b39cc9d001eafc31dd9eb4b1",
+    "data-electronics-v2/collect.py": "1c1b1b1d51f58d16ba2113b1622d6e04a0b993d62843eacdd7740343b9cdf2c1",
+    "data-electronics-v2/README.md": "f9da10f8f38070b2313421756e0b3e8fd9e6f4fa223b2605a92575e23c8980e0",
+    "data-electronics-v2/new-snapshot.json": "d4f73a154d574b5ea3211373912478d4ccfad00d3433247c6ee669d971990356"
+  },
+  "troubleshooting": {
+    "case_id": "V0016-1",
+    "type": "제공 자료에 없는 필수 사양 단정",
+    "request": "아 무선은 빼고, 유선 침구청소기로 침대 소파에 쓸 거예요.",
+    "history": [
+      {
+        "role": "user",
+        "content": "침대 먼지 때문에 청소기 알아봐요. 무선으로 보여주세요."
+      },
+      {
+        "role": "assistant",
+        "content": "네, 침구용 청소기로 찾아볼게요. 침대랑 소파 위주로 쓰세요?"
+      }
+    ],
+    "before": {
+      "model": "Gemma 4 E4B MLX 4bit",
+      "harness": "hybrid-harness-v1",
+      "message": "유선 방식의 침구 청소기를 찾으시는군요. 침대와 소파 등 다양한 곳에 사용하실 수 있는 두 가지 제품을 엄선하여 추천드립니다.",
+      "problem_product": {
+        "product_id": "KAKAO_GIFT:9432066",
+        "name": "보아르 딥슬립클링 초강력 UV 살균 침구청소기 진드기제거 듀얼진동 결혼선물 집들이 선물 침구청소기 원룸 머리카락",
+        "brand": "보아르",
+        "price": 44400,
+        "fit_reason": "유선으로 작동하며 진드기 제거 및 살균 기능까지 갖추고 있어 침구 관리에 매우 적합합니다."
+      },
+      "all_recommended_product_ids": [
+        "KAKAO_GIFT:10237302",
+        "KAKAO_GIFT:9432066"
+      ],
+      "problem_product_catalog_evidence": {
+        "name": "보아르 딥슬립클링 초강력 UV 살균 침구청소기 진드기제거 듀얼진동 결혼선물 집들이 선물 침구청소기 원룸 머리카락",
+        "brand": "보아르",
+        "price": "44,400원",
+        "description": "이 상품은 보아르의 딥슬립클링 초강력 UV 살균 침구청소기 진드기제거 듀얼진동 결혼선물 집들이 선물 침구청소기 원룸 머리카락이며, 침구청소기 유형입니다. 주요 사양: 제조사 페이지 참조. 크기·치수: 제조사 페이지 참조.",
+        "attribute:size": "제조사 페이지 참조",
+        "attribute:specification": "제조사 페이지 참조"
+      },
+      "model_generated_reason_confirmed_in_raw": true
+    },
+    "after": {
+      "harness": "harness-v3",
+      "message": "카탈로그에서 확인한 후보예요.",
+      "cards": [
+        {
+          "product_id": "KAKAO_GIFT:10237302",
+          "name": "스위프클링 유선 이불 침구청소기 오아 진드기 쇼파 침대 카페트 매트리스 러그 집먼지 UV살균 청소기 집들이선물",
+          "brand": "보아르",
+          "price": 44900,
+          "reason": "카탈로그 기록: 이 상품은 보아르의 스위프클링 유선 이불 침구청소기 오아 진드기 쇼파 침대 카페트 매트리스 러그 집먼지 UV살균 청소기 집들이선물이며, 침구청소기 유형입니다.",
+          "evidence": [
+            {
+              "field": "name",
+              "text": "스위프클링 유선 이불 침구청소기 오아 진드기 쇼파 침대 카페트 매트리스 러그 집먼지 UV살균 청소기 집들이선물"
+            },
+            {
+              "field": "description",
+              "text": "이 상품은 보아르의 스위프클링 유선 이불 침구청소기 오아 진드기 쇼파 침대 카페트 매트리스 러그 집먼지 UV살균 청소기 집들이선물이며, 침구청소기 유형입니다."
+            }
+          ],
+          "product_url": "https://gift.kakao.com/product/10237302",
+          "snapshot_only": true
+        }
+      ],
+      "model_events": [
+        {
+          "stage": "plan",
+          "error": "Expecting value: line 1 column 1 (char 0)"
+        },
+        {
+          "stage": "plan",
+          "output": {
+            "mode": "recommend",
+            "queries": [
+              "침구 청소기"
+            ],
+            "min_price": null,
+            "max_price": null,
+            "count": 1,
+            "requirements": [
+              "유선",
+              "침대 및 소파 청소용"
+            ]
+          }
+        },
+        {
+          "stage": "choose",
+          "output": {
+            "status": "ok",
+            "choices": [
+              {
+                "ref": "Q1C1",
+                "evidence": [
+                  "name",
+                  "description"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "model_calls": 3,
+      "plan_format_repair": true
+    },
+    "change": [
+      "모델은 후보 번호와 근거 필드만 선택",
+      "코드는 상품·근거 참조 검증",
+      "상품명·가격·설명을 DB 원문에서 결합"
+    ],
+    "comparison_scope": "같은 Gemma 4 E4B MLX4bit OFF, 같은 카탈로그 2,166상품, 같은 이전 대화와 요청. 과거 기준선과 후속 v3 기록이며 동시점 A/B는 아님. 프롬프트·검색·렌더링·호출 상한이 함께 바뀌어 한 요소만의 인과 효과로 해석하지 않음.",
+    "limits": "실제 제품이 무선이라는 주장이 아니라 제공 자료에 유선 근거가 없다는 뜻. v3 실행에서 이 사례가 해결됨을 확인했으며 전체 의미 오류 해결이나 운영 배포를 주장하지 않음.",
+    "source_sha256": {
+      "경량모델-상품탐색/로컬-비교/gemini-vs-generic-v1/README.md": "87ba26f5ffec92c4f44a4640323c299d4d10c69918254e95cfcc0e6294d9f91f",
+      "경량모델-상품탐색/로컬-비교/gemini-vs-generic-v1/cases.json": "2dd6ca05c04d4ae5e8abc3c07601f73e9dcd6a7a1c4d8e511b14808b8fef3435",
+      "경량모델-상품탐색/로컬-비교/gemini-vs-generic-v1/results.jsonl": "af49b39af05c6b4e39f87f896316bf380ded46aa2573e7200d0e7541f331d7f9",
+      "경량모델-상품탐색/로컬-비교/gemini-vs-generic-v1/calls.jsonl": "d23c3a1ea5a100b8fcf4ca43ffc3e5fb5cee670566673673441f801175a41ea5",
+      "경량모델-상품탐색/로컬-비교/gemini-vs-generic-v1/protocol.json": "e95618c8db0995d64b5039c64eecf2f5a94093ebe02f7f6ffdc5f6c9a2cb61c4",
+      "경량모델-상품탐색/로컬-비교/harness-v3-v1/README.md": "4e3814c3194d4b7b74520e47dcf76182bf6e09664f2cf43929ff59c540ae7108",
+      "경량모델-상품탐색/로컬-비교/harness-v3-v1/final36/protocol.json": "e056b14a44b0648d4cff44381518dfd6cbbe29fce1bebe786783c83ce06a0151",
+      "경량모델-상품탐색/로컬-비교/harness-v3-v1/final36/results.jsonl": "b4b65334a067e90ebf928ea53d82226c726758ecd052bafba55e81d7e1faa486",
+      "경량모델-상품탐색/로컬-비교/harness-v3-v1/final36/calls.jsonl": "97709436c8336261f6f1f1a40c875b2f6a3705c1d5dea8b6c2bbfe7dd439697a",
+      "경량모델-상품탐색/로컬-비교/harness-v3-v1/final36/ROOT_REVIEW.json": "db43b5d9dffcb8761c1115e42307262c764b15ca81a1c13d79087d589b9a29f3",
+      "경량모델-상품탐색/로컬-비교/harness-v3-v1/final36/source/harness_v3/engine.py": "c43c8ebb70ca5e3b1a734111f3803447d1841b714fa6606eae71cf4f4474585b",
+      "경량모델-상품탐색/로컬-비교/harness-v3-v1/final36/source/harness_v3/prompts.py": "2131327f5839a2b1be9322a2e4b453a386ed41cb266771ac036dfdaf1fa90e1b",
+      "경량모델-상품탐색/로컬-비교/harness-v3-v1/final36/source/harness_v3/contracts.py": "9ff5165a5cf4ee159269efae986d93a9639b923371b385ca2f23d6972359dd05"
+    }
+  },
+  "presentation": {
+    "version": "case-v7",
+    "pages": 3,
+    "order": [
+      "상품 DB 수집",
+      "근거 없는 필수 사양 추천",
+      "하네스 수정과 같은 요청 재검증"
+    ],
+    "quote_policy": "요청과 문제 상품 추천 이유는 원문 그대로. 수정 후 상품명은 말줄임표로 발췌 표시.",
+    "page_1": "catalog-v5/catalog-records.png"
+  }
+}

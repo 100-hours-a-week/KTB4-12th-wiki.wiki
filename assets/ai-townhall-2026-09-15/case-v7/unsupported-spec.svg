@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="townhall-unsupported-spec-v7" width="2880" height="1620" viewBox="0 0 1440 810" role="img" aria-labelledby="townhall-unsupported-spec-v7-title townhall-unsupported-spec-v7-desc">
+  <title id="townhall-unsupported-spec-v7-title">DB에 없는 ‘유선’ 사양을 단정</title>
+  <desc id="townhall-unsupported-spec-v7-desc">실제 V0016-1 요청은 무선 조건을 철회하고 유선 침구청소기를 찾는 것이다. 기존 하네스의 Gemma 4 E4B는 딥슬립클링을 유선으로 작동한다고 추천했다. 해당 상품의 평가 카탈로그에는 주요 사양이 제조사 페이지 참조로 기록됐고 유선·무선은 명시되지 않았다. 실제 상품이 무선이라는 주장이 아니라, 제공된 자료에 없는 필수 사양을 확정한 실패다. 요청과 잘못된 상품의 추천 이유는 실제 모델 출력 원문이며 줄바꿈만 바꾸었다. 기존 답변에 함께 있던 올바른 스위프클링 추천은 생략하고 문제 상품을 발췌했다.</desc>
+  <defs>
+    <style>
+      #townhall-unsupported-spec-v7 { font-family: "Apple SD Gothic Neo", "Noto Sans KR", Arial, sans-serif; }
+      #townhall-unsupported-spec-v7 text { font-variant-numeric: tabular-nums; }
+    </style>
+    <marker id="unsupported-spec-arrow" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M1 1 L10 6 L1 11" fill="none" stroke="#111111" stroke-width="1.8"/>
+    </marker>
+  </defs>
+<rect width="1440" height="810" fill="#ffffff"/>
+<text x="88" y="109" font-size="46" font-weight="700" fill="#111111">DB에 없는 ‘유선’ 사양을 단정</text>
+<text x="88" y="195" font-size="24" font-weight="500" fill="#626262">실제 요청 · 무선 조건 철회</text>
+<text x="88" y="242" font-size="35" font-weight="400" fill="#111111">“아 무선은 빼고, 유선 침구청소기로</text>
+<text x="88" y="291" font-size="35" font-weight="400" fill="#111111">침대 소파에 쓸 거예요.”</text>
+<text x="88" y="386" font-size="24" font-weight="500" fill="#626262">실제 추천 이유 · 딥슬립클링</text>
+<text x="88" y="438" font-size="36" font-weight="600" fill="#111111">“유선으로 작동하며 진드기 제거 및 살균 기능까지</text>
+<text x="88" y="488" font-size="36" font-weight="600" fill="#111111">갖추고 있어 침구 관리에 매우 적합합니다.”</text>
+<text x="88" y="601" font-size="24" font-weight="500" fill="#626262">DB 상품 정보</text>
+<text x="88" y="650" font-size="30" font-weight="400" fill="#111111">주요 사양 · 제조사 페이지 참조</text>
+<text x="88" y="696" font-size="29" font-weight="400" fill="#111111">유선·무선 기재 없음</text>
+<text x="864" y="601" font-size="24" font-weight="500" fill="#626262">문제</text>
+<text x="864" y="650" font-size="31" font-weight="600" fill="#111111">근거 없는 필수 사양 확정</text>
+</svg>
