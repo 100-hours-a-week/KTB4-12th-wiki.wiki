@@ -2,8 +2,8 @@
 
 [발표 문서](https://github.com/100-hours-a-week/KTB4-12th-wiki/wiki/AI-타운홀-2026-09-15)
 
-- `structure-v4/slides.pdf`: 상품 DB 수집 → 상품 탐색 하네스 순서의 2쪽 PDF.
-- `catalog-v3/catalog-records.svg` / `.png`: 실제 상품 사진·상품명·브랜드·설명 발췌·가격. 하단 레코드가 흰 배경으로 사라지는 구성.
+- `catalog-v5/slides.pdf`: 상품 DB 수집 → 상품 탐색 하네스 순서의 2쪽 PDF.
+- `catalog-v5/catalog-records.svg` / `.png`: 실제 상품 사진·상품명·브랜드·설명 발췌·가격. 하단 레코드가 흰 배경으로 사라지는 구성. 상품 수량 표기는 제외했다.
 - `structure-v4/search-harness.svg` / `.png`: 계획·검색·선택·검증/계산/답변 구조와 실제 1,100원 잔액 재검증 결과.
 - `structure-v4/evidence.json`: 상품 레코드 5개, 사진·원본 파일 해시, 수집 방법, 하네스 노드 대응, 코드·재검증 근거.
 
