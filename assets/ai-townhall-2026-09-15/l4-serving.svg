@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="townhall-l4-serving" width="2880" height="1620" viewBox="0 0 1440 810" role="img" aria-labelledby="townhall-l4-serving-title townhall-l4-serving-desc">
+  <title id="townhall-l4-serving-title">MTP 적용으로 L4 합산 처리량 약 49% 증가</title>
+  <desc id="townhall-l4-serving-desc">같은 L4와 vLLM QAT 모델에서 MTP 적용 전후 합산 출력 처리량이 160.8에서 240.0토큰/초로 늘었다. MTP4에서 내부 토큰 배치를 2,048에서 8,192로 늘리자 처리량은 240.8로 거의 같고 첫 토큰 대기는 1.68초에서 2.10초로 늘어 기본 설정을 유지했다.</desc>
+  <defs>
+    <marker id="townhall-l4-serving-arrow-neutral" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path d="M0 0 L9 4.5 L0 9 Z" fill="#77818b"/>
+    </marker>
+    <marker id="townhall-l4-serving-arrow-primary" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path d="M0 0 L9 4.5 L0 9 Z" fill="#465972"/>
+    </marker>
+    <marker id="townhall-l4-serving-arrow-secondary" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path d="M0 0 L9 4.5 L0 9 Z" fill="#667058"/>
+    </marker>
+    <style>
+      #townhall-l4-serving {
+        --paper: #ffffff;
+        --ink: #18212b;
+        --body: #3f4a54;
+        --muted: #5e6873;
+        --quiet: #65717c;
+        --rule: #d9dee3;
+        --border: #bcc5cd;
+        --border-strong: #98a2ac;
+        --connector: #77818b;
+        --accent-primary: #465972;
+        --surface-primary: #f3f5f8;
+        --border-primary: #a1afc0;
+        --accent-secondary: #667058;
+        --surface-secondary: #f5f6f1;
+        --border-secondary: #acb39c;
+        font-family: "Apple SD Gothic Neo", "Noto Sans KR", Arial, sans-serif;
+        background: var(--paper);
+      }
+      #townhall-l4-serving text { fill: var(--ink); }
+      #townhall-l4-serving .title { font-size: 38px; font-weight: 700; letter-spacing: -1px; }
+      #townhall-l4-serving .display { font-size: 52px; font-weight: 650; letter-spacing: -1.5px; }
+      #townhall-l4-serving .serif { font-family: "Iowan Old Style", "AppleMyungjo", "Noto Serif KR", Georgia, serif; }
+      #townhall-l4-serving .subtitle { font-size: 17px; fill: var(--muted); }
+      #townhall-l4-serving .section-title { font-size: 20px; font-weight: 700; }
+      #townhall-l4-serving .card-title { font-size: 18px; font-weight: 700; }
+      #townhall-l4-serving .body { font-size: 16px; fill: var(--body); }
+      #townhall-l4-serving .small { font-size: 14px; fill: var(--quiet); }
+      #townhall-l4-serving .label { font-size: 13px; font-weight: 700; letter-spacing: .45px; fill: var(--muted); }
+      #townhall-l4-serving .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+      #townhall-l4-serving .primary { fill: var(--accent-primary); }
+      #townhall-l4-serving .secondary { fill: var(--accent-secondary); }
+      #townhall-l4-serving .rule { stroke: var(--rule); stroke-width: 1; }
+      #townhall-l4-serving .panel { fill: var(--paper); stroke: var(--border); stroke-width: 1.4; }
+      #townhall-l4-serving .panel-strong { fill: var(--paper); stroke: var(--border-strong); stroke-width: 1.5; }
+      #townhall-l4-serving .surface-primary { fill: var(--surface-primary); stroke: var(--border-primary); stroke-width: 1.5; }
+      #townhall-l4-serving .surface-secondary { fill: var(--surface-secondary); stroke: var(--border-secondary); stroke-width: 1.5; }
+      #townhall-l4-serving .arrow-neutral { fill: none; stroke: var(--connector); stroke-width: 1.7; marker-end: url(#townhall-l4-serving-arrow-neutral); }
+      #townhall-l4-serving .arrow-primary { fill: none; stroke: var(--accent-primary); stroke-width: 2; marker-end: url(#townhall-l4-serving-arrow-primary); }
+      #townhall-l4-serving .arrow-secondary { fill: none; stroke: var(--accent-secondary); stroke-width: 2; marker-end: url(#townhall-l4-serving-arrow-secondary); }
+    </style>
+  </defs>
+<rect x="0" y="0" width="1440.000" height="810" fill="#ffffff"/>
+<text x="64" y="47" font-size="18" font-weight="600" style="fill:#5e6873">선잘알 AI · 지난주 작업</text>
+<text x="1376" y="47" font-size="18" font-weight="400" style="fill:#5e6873" text-anchor="end">2026.09.07 - 09.13    2 / 2</text>
+<text x="64" y="112" font-size="46" font-weight="700">MTP 적용으로 L4 합산 처리량 약 49% 증가</text>
+<text x="64" y="154" font-size="23" font-weight="400" style="fill:#5e6873">L4 1장 · Gemma 4 12B QAT · vLLM · 입력 512 / 출력 256토큰 · 동시 8요청</text>
+<line x1="64" y1="185" x2="1376" y2="185" stroke="#d9dee3" stroke-width="1"/>
+<text x="64" y="239" font-size="28" font-weight="600">합산 출력 처리량</text>
+<text x="973" y="239" font-size="21" font-weight="400" style="fill:#5e6873" text-anchor="end">출력 토큰/초</text>
+<text x="64" y="323" font-size="26" font-weight="600">MTP 미적용</text>
+<rect x="257" y="286" width="431.011" height="52" fill="#cdd4dc"/>
+<text x="706.0107472275847" y="325" font-size="34" font-weight="650">160.8</text>
+<text x="64" y="433" font-size="26" font-weight="600">MTP 4</text>
+<rect x="257" y="396" width="643.142" height="52" fill="#465972"/>
+<text x="918.1424501815808" y="435" font-size="34" font-weight="650" style="fill:#465972">240.0</text>
+<line x1="257" y1="473" x2="927.0" y2="473" stroke="#d9dee3" stroke-width="1"/>
+<line x1="257.0" y1="473" x2="257.0" y2="480" stroke="#d9dee3" stroke-width="1"/>
+<text x="257.0" y="506" font-size="18" font-weight="400" style="fill:#5e6873" text-anchor="middle">0</text>
+<line x1="391.0" y1="473" x2="391.0" y2="480" stroke="#d9dee3" stroke-width="1"/>
+<text x="391.0" y="506" font-size="18" font-weight="400" style="fill:#5e6873" text-anchor="middle">50</text>
+<line x1="525.0" y1="473" x2="525.0" y2="480" stroke="#d9dee3" stroke-width="1"/>
+<text x="525.0" y="506" font-size="18" font-weight="400" style="fill:#5e6873" text-anchor="middle">100</text>
+<line x1="659.0" y1="473" x2="659.0" y2="480" stroke="#d9dee3" stroke-width="1"/>
+<text x="659.0" y="506" font-size="18" font-weight="400" style="fill:#5e6873" text-anchor="middle">150</text>
+<line x1="793.0" y1="473" x2="793.0" y2="480" stroke="#d9dee3" stroke-width="1"/>
+<text x="793.0" y="506" font-size="18" font-weight="400" style="fill:#5e6873" text-anchor="middle">200</text>
+<line x1="927.0" y1="473" x2="927.0" y2="480" stroke="#d9dee3" stroke-width="1"/>
+<text x="927.0" y="506" font-size="18" font-weight="400" style="fill:#5e6873" text-anchor="middle">250</text>
+<text x="1090" y="324" font-size="82" font-weight="700" style="fill:#465972">+49%</text>
+<text x="1096" y="373" font-size="25" font-weight="600" style="fill:#465972">합산 처리량 증가</text>
+<text x="1096" y="416" font-size="22" font-weight="400" style="fill:#5e6873">같은 GPU · 같은 모델</text>
+<line x1="64" y1="549" x2="1376" y2="549" stroke="#d9dee3" stroke-width="1"/>
+<text x="64" y="592" font-size="28" font-weight="600">추가 튜닝: 내부 토큰 배치 2,048 → 8,192</text>
+<text x="64" y="640" font-size="21" font-weight="400" style="fill:#5e6873">합산 처리량</text>
+<text x="64" y="686" font-size="32" font-weight="600">240.0 → 240.8 tok/s</text>
+<text x="559" y="640" font-size="21" font-weight="400" style="fill:#5e6873">첫 토큰 대기</text>
+<text x="559" y="686" font-size="32" font-weight="600">1.68 → 2.10초</text>
+<text x="1096" y="640" font-size="21" font-weight="400" style="fill:#5e6873">선택</text>
+<text x="1096" y="686" font-size="32" font-weight="600" style="fill:#465972">2,048 유지</text>
+<text x="64" y="752" font-size="18" font-weight="400" style="fill:#5e6873">3회 중앙값 · warm engine · 캐시 OFF · VM 내부 HTTP · 서비스 품질 평가는 별도</text>
+<text x="64" y="783" font-size="18" font-weight="400" style="fill:#5e6873">합산 처리량은 동시 8개 응답 전체의 출력량이며, 한 사람의 생성 속도와 다름</text>
+</svg>

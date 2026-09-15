@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="townhall-search-troubleshooting" width="2880" height="1620" viewBox="0 0 1440 810" role="img" aria-labelledby="townhall-search-troubleshooting-title townhall-search-troubleshooting-desc">
+  <title id="townhall-search-troubleshooting-title">상품을 찾은 뒤 예산 답변이 실패한 이유</title>
+  <desc id="townhall-search-troubleshooting-desc">13,900원 세트를 찾은 뒤 예산 15,000원과 잔액을 묻자 모델이 잘못된 연산을 지정하고 예산 필드를 누락했다. 별도의 수동 검사에서는 올바른 계획이어도 서버가 잔액을 출력하지 못했다. 당시 원인 분리까지 완료했고 수정 검증은 남았다.</desc>
+  <defs>
+    <marker id="townhall-search-troubleshooting-arrow-neutral" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path d="M0 0 L9 4.5 L0 9 Z" fill="#77818b"/>
+    </marker>
+    <marker id="townhall-search-troubleshooting-arrow-primary" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path d="M0 0 L9 4.5 L0 9 Z" fill="#465972"/>
+    </marker>
+    <marker id="townhall-search-troubleshooting-arrow-secondary" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path d="M0 0 L9 4.5 L0 9 Z" fill="#667058"/>
+    </marker>
+    <style>
+      #townhall-search-troubleshooting {
+        --paper: #ffffff;
+        --ink: #18212b;
+        --body: #3f4a54;
+        --muted: #5e6873;
+        --quiet: #65717c;
+        --rule: #d9dee3;
+        --border: #bcc5cd;
+        --border-strong: #98a2ac;
+        --connector: #77818b;
+        --accent-primary: #465972;
+        --surface-primary: #f3f5f8;
+        --border-primary: #a1afc0;
+        --accent-secondary: #667058;
+        --surface-secondary: #f5f6f1;
+        --border-secondary: #acb39c;
+        font-family: "Apple SD Gothic Neo", "Noto Sans KR", Arial, sans-serif;
+        background: var(--paper);
+      }
+      #townhall-search-troubleshooting text { fill: var(--ink); }
+      #townhall-search-troubleshooting .title { font-size: 38px; font-weight: 700; letter-spacing: -1px; }
+      #townhall-search-troubleshooting .display { font-size: 52px; font-weight: 650; letter-spacing: -1.5px; }
+      #townhall-search-troubleshooting .serif { font-family: "Iowan Old Style", "AppleMyungjo", "Noto Serif KR", Georgia, serif; }
+      #townhall-search-troubleshooting .subtitle { font-size: 17px; fill: var(--muted); }
+      #townhall-search-troubleshooting .section-title { font-size: 20px; font-weight: 700; }
+      #townhall-search-troubleshooting .card-title { font-size: 18px; font-weight: 700; }
+      #townhall-search-troubleshooting .body { font-size: 16px; fill: var(--body); }
+      #townhall-search-troubleshooting .small { font-size: 14px; fill: var(--quiet); }
+      #townhall-search-troubleshooting .label { font-size: 13px; font-weight: 700; letter-spacing: .45px; fill: var(--muted); }
+      #townhall-search-troubleshooting .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+      #townhall-search-troubleshooting .primary { fill: var(--accent-primary); }
+      #townhall-search-troubleshooting .secondary { fill: var(--accent-secondary); }
+      #townhall-search-troubleshooting .rule { stroke: var(--rule); stroke-width: 1; }
+      #townhall-search-troubleshooting .panel { fill: var(--paper); stroke: var(--border); stroke-width: 1.4; }
+      #townhall-search-troubleshooting .panel-strong { fill: var(--paper); stroke: var(--border-strong); stroke-width: 1.5; }
+      #townhall-search-troubleshooting .surface-primary { fill: var(--surface-primary); stroke: var(--border-primary); stroke-width: 1.5; }
+      #townhall-search-troubleshooting .surface-secondary { fill: var(--surface-secondary); stroke: var(--border-secondary); stroke-width: 1.5; }
+      #townhall-search-troubleshooting .arrow-neutral { fill: none; stroke: var(--connector); stroke-width: 1.7; marker-end: url(#townhall-search-troubleshooting-arrow-neutral); }
+      #townhall-search-troubleshooting .arrow-primary { fill: none; stroke: var(--accent-primary); stroke-width: 2; marker-end: url(#townhall-search-troubleshooting-arrow-primary); }
+      #townhall-search-troubleshooting .arrow-secondary { fill: none; stroke: var(--accent-secondary); stroke-width: 2; marker-end: url(#townhall-search-troubleshooting-arrow-secondary); }
+    </style>
+  </defs>
+<rect x="0" y="0" width="1440.000" height="810" fill="#ffffff"/>
+<text x="64" y="47" font-size="18" font-weight="600" style="fill:#5e6873">선잘알 AI · 지난주 작업</text>
+<text x="1376" y="47" font-size="18" font-weight="400" style="fill:#5e6873" text-anchor="end">2026.09.07 - 09.13    1 / 2</text>
+<text x="64" y="112" font-size="46" font-weight="700">상품을 찾은 뒤 예산 답변이 실패한 이유</text>
+<text x="64" y="154" font-size="23" font-weight="400" style="fill:#5e6873">10상담·40턴 평가셋과 단계별 실험 노트북을 구성해 실패 원인 추적</text>
+<line x1="64" y1="185" x2="1376" y2="185" stroke="#d9dee3" stroke-width="1"/>
+<text x="64" y="235" font-size="32" font-weight="600">예산 15,000원 · 직전 턴의 세트 13,900원</text>
+<text x="1376" y="235" font-size="27" font-weight="600" style="fill:#465972" text-anchor="end">기대 잔액 1,100원</text>
+<text x="64" y="284" font-size="27" font-weight="400">요청: 예산 안인지 확인하고, 남는 금액도 알려 달라</text>
+<line x1="64" y1="325" x2="1376" y2="325" stroke="#d9dee3" stroke-width="1"/>
+<line x1="720" y1="358" x2="720" y2="576" stroke="#d9dee3" stroke-width="1"/>
+<text x="64" y="385" font-size="32" font-weight="700" style="fill:#465972">모델의 계획 오류</text>
+<text x="64" y="437" font-size="25" font-weight="400">상품 하나에 두 상품 비교 연산을 지정</text>
+<text x="64" y="479" font-size="25" font-weight="400">실행 필드에서 예산 15,000원 누락</text>
+<text x="64" y="528" font-size="24" font-weight="400" style="fill:#5e6873" class="mono">difference / budget 누락</text>
+<text x="64" y="569" font-size="23" font-weight="400">검증 단계에서 거절, 재시도도 같은 오류</text>
+<text x="768" y="385" font-size="32" font-weight="700" style="fill:#465972">서버의 답변 누락</text>
+<text x="768" y="437" font-size="25" font-weight="400">올바른 계획을 수동으로 넣어도</text>
+<text x="768" y="479" font-size="25" font-weight="400">잔액을 답변에 쓰는 기능이 없었음</text>
+<text x="768" y="528" font-size="24" font-weight="400" style="fill:#5e6873">출력: 13,900원 · 예산 이내</text>
+<text x="768" y="569" font-size="23" font-weight="400">모델 오류와 별도로 수정할 부분</text>
+<rect x="64" y="615" width="1312.000" height="107" fill="#f3f5f8"/>
+<text x="88" y="658" font-size="28" font-weight="600" style="fill:#465972">계획 · 검색 · 선택 · 답변의 입력과 출력을 나눠 확인</text>
+<text x="88" y="700" font-size="23" font-weight="400" style="fill:#5e6873">원인 분석 완료 · 수정 후 상담 전체 재검증 필요</text>
+<text x="64" y="776" font-size="18" font-weight="400" style="fill:#5e6873">개발 사례 C06 · Gemma 4 12B · 추론 ON · 실제 모델 실행과 별도의 수동 렌더 검사</text>
+</svg>

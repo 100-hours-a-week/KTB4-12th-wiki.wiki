@@ -1,0 +1,99 @@
+{
+  "reporting_period": {
+    "from": "2026-09-07",
+    "to": "2026-09-13"
+  },
+  "presentation_date": "2026-09-15",
+  "coffee_case": {
+    "case": "C06",
+    "model": "Gemma 4 12B",
+    "thinking": true,
+    "request": "그 세트 하나 보내면 상품값이 1만 5천 원 안이지? 얼마 남는지도 알려 줘.",
+    "previously_selected_product_price_krw": 13900,
+    "requested_budget_krw": 15000,
+    "expected_remaining_krw": 1100,
+    "actual_plan_error": "difference_requires_two_targets",
+    "actual_budget_field": "missing",
+    "retry": "same operation error",
+    "synthetic_renderer_probe_is_not_a_model_result": true,
+    "renderer_probe_output": "13,900원 × 1 = 13,900원이에요. 예산 15,000원 이내예요.",
+    "renderer_probe_missing_remaining": true,
+    "source_sha256": {
+      "TRANSCRIPTS.md": "bcd2d342e53caa4e9df3224cac4f9baf8c4556029f6903137ab30186d1eecce1",
+      "renderer-capability-probe.json": "c54767eb0938ebebb4b3f1509d3d6e1a8ed0ef6ec089a5790989cec617ded07a"
+    }
+  },
+  "serving": {
+    "date": "2026-09-09",
+    "gpu": "NVIDIA L4 x1",
+    "model": "google/gemma-4-12B-it-qat-w4a16-ct",
+    "engine": "vLLM Marlin",
+    "output_tokens": 256,
+    "aggregation": "median of 3 runs per setting",
+    "conditions": "warm engine; prefix caching off; VM-internal HTTP",
+    "rows": [
+      {
+        "config": "w4a16_base",
+        "input_tokens": 512,
+        "batch": 8,
+        "runs": 3,
+        "requests": 24,
+        "aggregate_output_tps": 160.8249056819346,
+        "ttft_ms": 1696.989968999901,
+        "per_request_decode_tps": 23.139276310575333,
+        "e2e_s": 12.726145873499945
+      },
+      {
+        "config": "w4a16_mtp4",
+        "input_tokens": 512,
+        "batch": 8,
+        "runs": 3,
+        "requests": 24,
+        "aggregate_output_tps": 239.978526187157,
+        "ttft_ms": 1681.9188575000226,
+        "per_request_decode_tps": 37.98875832022599,
+        "e2e_s": 8.319711813999902
+      },
+      {
+        "config": "w4a16_mtp4_bt8192",
+        "input_tokens": 512,
+        "batch": 8,
+        "runs": 3,
+        "requests": 24,
+        "aggregate_output_tps": 240.78355267344253,
+        "ttft_ms": 2096.949602499535,
+        "per_request_decode_tps": 41.504357892048404,
+        "e2e_s": 8.24524843800009
+      }
+    ],
+    "mtp_aggregate_gain_percent": 49.21726530452035,
+    "token_batch_aggregate_gain_percent": 0.335457717436638,
+    "token_batch_ttft_increase_percent": 24.676026619762602,
+    "all_experiment_validation": {
+      "status": "passed",
+      "requests": 504,
+      "checks": [
+        {
+          "raw": "raw.json",
+          "runs": 48,
+          "requests": 180,
+          "sha256_verified": true
+        },
+        {
+          "raw": "llama-raw.json",
+          "runs": 72,
+          "requests": 270,
+          "sha256_verified": true
+        },
+        {
+          "raw": "tuned-raw.json",
+          "runs": 12,
+          "requests": 54,
+          "sha256_verified": true
+        }
+      ],
+      "downloaded_files": 83
+    },
+    "source_summary_sha256": "e811466123c5c4421d7521623a62aaf77f3ebd5020c68ef20f753a6c895b1b98"
+  }
+}
