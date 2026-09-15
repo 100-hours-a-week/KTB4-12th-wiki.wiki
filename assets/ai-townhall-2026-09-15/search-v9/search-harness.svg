@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="townhall-search-harness-v9" width="2880" height="1620" viewBox="0 0 1440 810" role="img" aria-labelledby="townhall-search-harness-v9-title townhall-search-harness-v9-desc">
+  <title id="townhall-search-harness-v9-title">상품 검색 하네스</title>
+  <desc id="townhall-search-harness-v9-desc">하네스 v3에서 검색과 상품 근거 선택에 관련된 경로만 표시한다. 모델이 검색 요청을 검색어·가격 범위·필수 및 제외 조건·결과 개수로 해석한다. 코드는 형식과 금액 단위 등을 검증하고 상품 DB에서 가격·품절·제외 조건을 적용한다. 가격 범위와 수신자의 명시적 비선호 분류 필터는 추천 모드에서 적용된다. 같은 후보 집합에 Jina dense 의미 검색과 BM25 키워드 검색을 적용해 각각 순위를 만든다. RRF30으로 순위를 통합하고 검색 대상마다 최대 8개 후보를 전달한다. 후보 번호와 상품 ID를 연결하고 이름·브랜드·가격·설명·사양 근거를 구성한다. 모델은 조건 적합성을 판단해 후보 번호와 근거 필드를 선택한다. 코드는 선택 형식·상품 ID 대응·근거 키·필터·중복·대상·추천 개수를 검사하고 DB 원문에서 상품명·가격·근거를 결합한다. 후보가 없으면 모델 선택을 건너뛰고 빈 결과 또는 미확인을 반환한다. 계획과 선택의 계약 오류는 해당 단계로 돌아가 교정하며 두 단계가 교정 1회를 공유하고 모델 호출은 총 최대 3회다. 복구 실패는 오류 반환이다. 실선은 실행 또는 결과 전달, 점선은 계약 교정이다. 대화 이력·세션·프로필 관리·안내·대화 요약·이전 카드 선택·구매 합계 계산은 이 검색 도표의 범위가 아니다. 하단 재검증은 V0016-1에서 실제 유선 명시 상품인 스위프클링 44,900원 한 개를 반환한 결과다.</desc>
+  <defs>
+    <style>
+      #townhall-search-harness-v9 { font-family: "Apple SD Gothic Neo", "Noto Sans KR", Arial, sans-serif; }
+      #townhall-search-harness-v9 text { font-variant-numeric: tabular-nums; }
+    </style>
+    <marker id="flow-arrow" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto">
+      <path d="M1 1 L9 5 L1 9" fill="none" stroke="#333333" stroke-width="1.7"/>
+    </marker>
+    <marker id="repair-arrow" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto">
+      <path d="M1 1 L9 5 L1 9" fill="none" stroke="#666666" stroke-width="1.5"/>
+    </marker>
+  </defs>
+<rect width="1440" height="810" fill="#ffffff"/>
+<text x="64" y="103" font-size="46" font-weight="700" fill="#111111">상품 검색 하네스</text>
+<text x="64" y="150" font-size="23" font-weight="400" fill="#626262">하네스 v3 · 검색 경로</text>
+<text x="1100" y="150" font-size="20" font-weight="400" fill="#626262">실선: 실행 · 점선: 교정</text>
+<path d="M310 270 H356" fill="none" stroke="#333333" stroke-width="1.8" marker-end="url(#flow-arrow)"/>
+<path d="M602 270 H648" fill="none" stroke="#333333" stroke-width="1.8" marker-end="url(#flow-arrow)"/>
+<path d="M894 270 H934 V197 H1284 V215" fill="none" stroke="#333333" stroke-width="1.8" marker-end="url(#flow-arrow)"/>
+<path d="M1064 197 V215" fill="none" stroke="#333333" stroke-width="1.8" marker-end="url(#flow-arrow)"/>
+<path d="M1064 330 V365 H1224" fill="none" stroke="#333333" stroke-width="1.8"/>
+<path d="M1284 330 V365 H1224 V454" fill="none" stroke="#333333" stroke-width="1.8" marker-end="url(#flow-arrow)"/>
+<path d="M1072 532 H1004" fill="none" stroke="#333333" stroke-width="1.8" marker-end="url(#flow-arrow)"/>
+<path d="M736 532 H668" fill="none" stroke="#333333" stroke-width="1.8" marker-end="url(#flow-arrow)"/>
+<path d="M400 532 H332" fill="none" stroke="#333333" stroke-width="1.8" marker-end="url(#flow-arrow)"/>
+<path d="M198 610 V710" fill="none" stroke="#333333" stroke-width="1.8" marker-end="url(#flow-arrow)"/>
+<path d="M1224 610 V751 H968" fill="none" stroke="#333333" stroke-width="1.8" marker-end="url(#flow-arrow)"/>
+<path d="M478 190 V166 H187 V190" fill="none" stroke="#666666" stroke-width="1.6" stroke-dasharray="6 5" marker-end="url(#repair-arrow)"/>
+<path d="M198 454 V417 H534 V454" fill="none" stroke="#666666" stroke-width="1.6" stroke-dasharray="6 5" marker-end="url(#repair-arrow)"/>
+<rect x="64" y="190" width="246" height="156" rx="3" fill="#ffffff" stroke="#bdbdbd" stroke-width="1.2"/>
+<text x="82" y="215" font-size="19" font-weight="500" fill="#626262">모델</text>
+<text x="82" y="250" font-size="28" font-weight="700" fill="#111111">검색 조건 해석</text>
+<text x="82" y="284" font-size="21" font-weight="400" fill="#111111">검색어·가격 범위</text>
+<text x="82" y="309" font-size="21" font-weight="400" fill="#111111">필수·제외 조건·개수</text>
+<rect x="356" y="190" width="246" height="156" rx="3" fill="#ffffff" stroke="#bdbdbd" stroke-width="1.2"/>
+<text x="374" y="215" font-size="19" font-weight="500" fill="#626262">코드</text>
+<text x="374" y="250" font-size="28" font-weight="700" fill="#111111">조건 검증</text>
+<text x="374" y="284" font-size="21" font-weight="400" fill="#111111">형식·금액 단위</text>
+<text x="374" y="309" font-size="21" font-weight="400" fill="#111111">대상·개수 확인</text>
+<rect x="648" y="190" width="246" height="156" rx="3" fill="#ffffff" stroke="#bdbdbd" stroke-width="1.2"/>
+<text x="666" y="215" font-size="19" font-weight="500" fill="#626262">코드</text>
+<text x="666" y="250" font-size="28" font-weight="700" fill="#111111">후보 필터</text>
+<text x="666" y="284" font-size="21" font-weight="400" fill="#111111">상품 DB</text>
+<text x="666" y="309" font-size="21" font-weight="400" fill="#111111">가격·품절·제외 조건</text>
+<rect x="972" y="215" width="184" height="115" rx="3" fill="#ffffff" stroke="#bdbdbd" stroke-width="1.2"/>
+<text x="990" y="240" font-size="19" font-weight="500" fill="#626262">코드</text>
+<text x="990" y="275" font-size="26" font-weight="700" fill="#111111">의미 검색</text>
+<text x="990" y="309" font-size="21" font-weight="400" fill="#111111">Jina 임베딩</text>
+<rect x="1192" y="215" width="184" height="115" rx="3" fill="#ffffff" stroke="#bdbdbd" stroke-width="1.2"/>
+<text x="1210" y="240" font-size="19" font-weight="500" fill="#626262">코드</text>
+<text x="1210" y="275" font-size="24" font-weight="700" fill="#111111">키워드 검색</text>
+<text x="1210" y="309" font-size="21" font-weight="400" fill="#111111">BM25</text>
+<rect x="1072" y="454" width="304" height="156" rx="3" fill="#ffffff" stroke="#bdbdbd" stroke-width="1.2"/>
+<text x="1090" y="479" font-size="19" font-weight="500" fill="#626262">코드</text>
+<text x="1090" y="514" font-size="28" font-weight="700" fill="#111111">순위 통합·선별</text>
+<text x="1090" y="548" font-size="21" font-weight="400" fill="#111111">RRF30</text>
+<text x="1090" y="573" font-size="21" font-weight="400" fill="#111111">대상별 최대 8후보</text>
+<rect x="736" y="454" width="268" height="156" rx="3" fill="#ffffff" stroke="#bdbdbd" stroke-width="1.2"/>
+<text x="754" y="479" font-size="19" font-weight="500" fill="#626262">코드</text>
+<text x="754" y="514" font-size="28" font-weight="700" fill="#111111">후보·근거 구성</text>
+<text x="754" y="548" font-size="21" font-weight="400" fill="#111111">후보 번호 ↔ 상품 ID</text>
+<text x="754" y="573" font-size="21" font-weight="400" fill="#111111">이름·설명·사양</text>
+<text x="754" y="598" font-size="21" font-weight="400" fill="#111111">브랜드·가격</text>
+<rect x="400" y="454" width="268" height="156" rx="3" fill="#ffffff" stroke="#bdbdbd" stroke-width="1.2"/>
+<text x="418" y="479" font-size="19" font-weight="500" fill="#626262">모델</text>
+<text x="418" y="514" font-size="28" font-weight="700" fill="#111111">상품·근거 선택</text>
+<text x="418" y="548" font-size="21" font-weight="400" fill="#111111">조건 적합성 판단</text>
+<text x="418" y="573" font-size="21" font-weight="400" fill="#111111">후보 번호·근거 필드</text>
+<text x="418" y="598" font-size="21" font-weight="400" fill="#111111">확인·미확인·없음</text>
+<rect x="64" y="454" width="268" height="156" rx="3" fill="#ffffff" stroke="#bdbdbd" stroke-width="1.2"/>
+<text x="82" y="479" font-size="19" font-weight="500" fill="#626262">코드</text>
+<text x="82" y="514" font-size="28" font-weight="700" fill="#111111">선택 검증</text>
+<text x="82" y="548" font-size="21" font-weight="400" fill="#111111">형식·상품 ID·근거</text>
+<text x="82" y="573" font-size="21" font-weight="400" fill="#111111">필터·중복·대상·개수</text>
+<text x="350" y="157" font-size="19" font-weight="400" fill="#626262">계약 오류</text>
+<text x="313" y="408" font-size="19" font-weight="400" fill="#626262">계약 오류</text>
+<text x="1240" y="414" font-size="21" font-weight="400" fill="#111111">검색 순위</text>
+<text x="1070" y="665" font-size="22" font-weight="400" fill="#111111">후보 없음</text>
+<text x="400" y="666" font-size="22" font-weight="400" fill="#626262">교정 전체 1회 · 모델 최대 3회</text>
+<text x="400" y="694" font-size="22" font-weight="400" fill="#626262">교정 실패 → 오류 반환</text>
+<rect x="64" y="710" width="904" height="82" rx="3" fill="#ffffff" stroke="#bdbdbd" stroke-width="1.2"/>
+<text x="82" y="758" font-size="29" font-weight="700" fill="#111111">검색 결과</text>
+<text x="278" y="742" font-size="23" font-weight="400" fill="#111111">DB 상품명·가격·근거 / 없음·미확인</text>
+<text x="278" y="776" font-size="24" font-weight="600" fill="#111111">재검증 · 스위프클링 44,900원 · 유선 명시</text>
+</svg>
