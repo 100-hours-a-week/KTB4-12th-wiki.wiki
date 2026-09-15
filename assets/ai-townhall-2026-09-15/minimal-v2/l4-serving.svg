@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="townhall-minimal-l4-serving" width="2880" height="1620" viewBox="0 0 1440 810" role="img" aria-labelledby="townhall-minimal-l4-serving-title townhall-minimal-l4-serving-desc">
+  <title id="townhall-minimal-l4-serving-title">L4 서빙 최적화</title>
+  <desc id="townhall-minimal-l4-serving-desc">L4, Gemma4 12B QAT, vLLM. 입력512, 출력256토큰, 동시8요청, 3회 중앙값. MTP 미적용은160.8tok/s와1.70초, MTP4는240.0tok/s와1.68초. 내부 토큰 배치를8192로 늘리면240.8tok/s와2.10초. 기본 배치2048을 유지했다.</desc>
+  <defs>
+    <marker id="townhall-minimal-l4-serving-arrow-neutral" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path d="M0 0 L9 4.5 L0 9 Z" fill="#77818b"/>
+    </marker>
+    <marker id="townhall-minimal-l4-serving-arrow-primary" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path d="M0 0 L9 4.5 L0 9 Z" fill="#465972"/>
+    </marker>
+    <marker id="townhall-minimal-l4-serving-arrow-secondary" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path d="M0 0 L9 4.5 L0 9 Z" fill="#667058"/>
+    </marker>
+    <style>
+      #townhall-minimal-l4-serving {
+        --paper: #ffffff;
+        --ink: #18212b;
+        --body: #3f4a54;
+        --muted: #5e6873;
+        --quiet: #65717c;
+        --rule: #d9dee3;
+        --border: #bcc5cd;
+        --border-strong: #98a2ac;
+        --connector: #77818b;
+        --accent-primary: #465972;
+        --surface-primary: #f3f5f8;
+        --border-primary: #a1afc0;
+        --accent-secondary: #667058;
+        --surface-secondary: #f5f6f1;
+        --border-secondary: #acb39c;
+        font-family: "Apple SD Gothic Neo", "Noto Sans KR", Arial, sans-serif;
+        background: var(--paper);
+      }
+      #townhall-minimal-l4-serving text { fill: var(--ink); }
+      #townhall-minimal-l4-serving .title { font-size: 38px; font-weight: 700; letter-spacing: -1px; }
+      #townhall-minimal-l4-serving .display { font-size: 52px; font-weight: 650; letter-spacing: -1.5px; }
+      #townhall-minimal-l4-serving .serif { font-family: "Iowan Old Style", "AppleMyungjo", "Noto Serif KR", Georgia, serif; }
+      #townhall-minimal-l4-serving .subtitle { font-size: 17px; fill: var(--muted); }
+      #townhall-minimal-l4-serving .section-title { font-size: 20px; font-weight: 700; }
+      #townhall-minimal-l4-serving .card-title { font-size: 18px; font-weight: 700; }
+      #townhall-minimal-l4-serving .body { font-size: 16px; fill: var(--body); }
+      #townhall-minimal-l4-serving .small { font-size: 14px; fill: var(--quiet); }
+      #townhall-minimal-l4-serving .label { font-size: 13px; font-weight: 700; letter-spacing: .45px; fill: var(--muted); }
+      #townhall-minimal-l4-serving .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+      #townhall-minimal-l4-serving .primary { fill: var(--accent-primary); }
+      #townhall-minimal-l4-serving .secondary { fill: var(--accent-secondary); }
+      #townhall-minimal-l4-serving .rule { stroke: var(--rule); stroke-width: 1; }
+      #townhall-minimal-l4-serving .panel { fill: var(--paper); stroke: var(--border); stroke-width: 1.4; }
+      #townhall-minimal-l4-serving .panel-strong { fill: var(--paper); stroke: var(--border-strong); stroke-width: 1.5; }
+      #townhall-minimal-l4-serving .surface-primary { fill: var(--surface-primary); stroke: var(--border-primary); stroke-width: 1.5; }
+      #townhall-minimal-l4-serving .surface-secondary { fill: var(--surface-secondary); stroke: var(--border-secondary); stroke-width: 1.5; }
+      #townhall-minimal-l4-serving .arrow-neutral { fill: none; stroke: var(--connector); stroke-width: 1.7; marker-end: url(#townhall-minimal-l4-serving-arrow-neutral); }
+      #townhall-minimal-l4-serving .arrow-primary { fill: none; stroke: var(--accent-primary); stroke-width: 2; marker-end: url(#townhall-minimal-l4-serving-arrow-primary); }
+      #townhall-minimal-l4-serving .arrow-secondary { fill: none; stroke: var(--accent-secondary); stroke-width: 2; marker-end: url(#townhall-minimal-l4-serving-arrow-secondary); }
+    </style>
+  </defs>
+<rect width="1440" height="810" fill="#ffffff"/>
+<text x="88" y="128" font-size="46" font-weight="700" text-anchor="start" style="fill:#111111">L4 서빙 최적화</text>
+<text x="88" y="205" font-size="28" font-weight="400" text-anchor="start" style="fill:#111111">L4 · Gemma 4 12B QAT · vLLM</text>
+<text x="88" y="251" font-size="28" font-weight="400" text-anchor="start" style="fill:#111111">입력 512 / 출력 256토큰 · 동시 8요청</text>
+<text x="88" y="357" font-size="27" font-weight="600" text-anchor="start" style="fill:#111111">설정</text>
+<text x="997" y="357" font-size="27" font-weight="600" text-anchor="end" style="fill:#111111">합산 처리량 (tok/s)</text>
+<text x="1352" y="357" font-size="27" font-weight="600" text-anchor="end" style="fill:#111111">첫 토큰 (s)</text>
+<text x="88" y="449" font-size="34" font-weight="400" text-anchor="start" style="fill:#111111">MTP OFF · 배치 2,048</text>
+<text x="997" y="449" font-size="40" font-weight="400" text-anchor="end" style="fill:#111111">160.8</text>
+<text x="1352" y="449" font-size="40" font-weight="400" text-anchor="end" style="fill:#111111">1.70</text>
+<text x="88" y="555" font-size="34" font-weight="700" text-anchor="start" style="fill:#111111">MTP 4 · 배치 2,048</text>
+<text x="997" y="555" font-size="40" font-weight="700" text-anchor="end" style="fill:#111111">240.0 (+49%)</text>
+<text x="1352" y="555" font-size="40" font-weight="700" text-anchor="end" style="fill:#111111">1.68</text>
+<text x="88" y="661" font-size="34" font-weight="400" text-anchor="start" style="fill:#111111">MTP 4 · 배치 8,192</text>
+<text x="997" y="661" font-size="40" font-weight="400" text-anchor="end" style="fill:#111111">240.8</text>
+<text x="1352" y="661" font-size="40" font-weight="400" text-anchor="end" style="fill:#111111">2.10</text>
+</svg>

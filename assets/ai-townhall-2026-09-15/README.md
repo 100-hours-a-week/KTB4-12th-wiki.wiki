@@ -2,9 +2,9 @@
 
 [발표 문서](https://github.com/100-hours-a-week/KTB4-12th-wiki/wiki/AI-타운홀-2026-09-15)
 
-- `slides.pdf`: 표지 없이 도표만 담은 2쪽 PDF. 16:9 화면에서 넘겨 보며 발표한다.
-- `search-troubleshooting.svg` / `.png`: 상품을 찾은 뒤 예산 답변이 실패한 원인.
-- `l4-serving.svg` / `.png`: L4에서 MTP 적용 전후의 합산 처리량과 추가 배치 조정 결과.
+- `minimal-v2/slides.pdf`: 표지 없이 도표만 담은 2쪽 PDF. 16:9 화면에서 넘겨 보며 발표한다.
+- `minimal-v2/search-troubleshooting.svg` / `.png`: 상품을 찾은 뒤 예산 답변이 실패한 원인.
+- `minimal-v2/l4-serving.svg` / `.png`: L4에서 MTP 적용 전후의 합산 처리량과 추가 배치 조정 결과.
 - `evidence.json`: 발표 사례·정확한 실측값·계산식의 결과·원본 파일 해시.
 
 SVG는 1440×810 좌표계의 편집 가능한 원본이며 외부 폰트나 이미지에 의존하지 않는다. PNG는 2880×1620이다. PDF는 같은 PNG를 960×540pt 페이지에 넣은 발표용 사본이다. 문구 수정은 SVG에서 한다.

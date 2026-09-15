@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="townhall-minimal-search-troubleshooting" width="2880" height="1620" viewBox="0 0 1440 810" role="img" aria-labelledby="townhall-minimal-search-troubleshooting-title townhall-minimal-search-troubleshooting-desc">
+  <title id="townhall-minimal-search-troubleshooting-title">상품 탐색 트러블슈팅</title>
+  <desc id="townhall-minimal-search-troubleshooting-desc">평가셋 10상담 40턴과 단계별 실험 노트북. 13,900원 상품과 15,000원 예산 사례에서 모델의 연산 오류와 예산 누락, 서버의 잔액 출력 누락을 진단했다. 당시 수정 검증은 남았다.</desc>
+  <defs>
+    <marker id="townhall-minimal-search-troubleshooting-arrow-neutral" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path d="M0 0 L9 4.5 L0 9 Z" fill="#77818b"/>
+    </marker>
+    <marker id="townhall-minimal-search-troubleshooting-arrow-primary" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path d="M0 0 L9 4.5 L0 9 Z" fill="#465972"/>
+    </marker>
+    <marker id="townhall-minimal-search-troubleshooting-arrow-secondary" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path d="M0 0 L9 4.5 L0 9 Z" fill="#667058"/>
+    </marker>
+    <style>
+      #townhall-minimal-search-troubleshooting {
+        --paper: #ffffff;
+        --ink: #18212b;
+        --body: #3f4a54;
+        --muted: #5e6873;
+        --quiet: #65717c;
+        --rule: #d9dee3;
+        --border: #bcc5cd;
+        --border-strong: #98a2ac;
+        --connector: #77818b;
+        --accent-primary: #465972;
+        --surface-primary: #f3f5f8;
+        --border-primary: #a1afc0;
+        --accent-secondary: #667058;
+        --surface-secondary: #f5f6f1;
+        --border-secondary: #acb39c;
+        font-family: "Apple SD Gothic Neo", "Noto Sans KR", Arial, sans-serif;
+        background: var(--paper);
+      }
+      #townhall-minimal-search-troubleshooting text { fill: var(--ink); }
+      #townhall-minimal-search-troubleshooting .title { font-size: 38px; font-weight: 700; letter-spacing: -1px; }
+      #townhall-minimal-search-troubleshooting .display { font-size: 52px; font-weight: 650; letter-spacing: -1.5px; }
+      #townhall-minimal-search-troubleshooting .serif { font-family: "Iowan Old Style", "AppleMyungjo", "Noto Serif KR", Georgia, serif; }
+      #townhall-minimal-search-troubleshooting .subtitle { font-size: 17px; fill: var(--muted); }
+      #townhall-minimal-search-troubleshooting .section-title { font-size: 20px; font-weight: 700; }
+      #townhall-minimal-search-troubleshooting .card-title { font-size: 18px; font-weight: 700; }
+      #townhall-minimal-search-troubleshooting .body { font-size: 16px; fill: var(--body); }
+      #townhall-minimal-search-troubleshooting .small { font-size: 14px; fill: var(--quiet); }
+      #townhall-minimal-search-troubleshooting .label { font-size: 13px; font-weight: 700; letter-spacing: .45px; fill: var(--muted); }
+      #townhall-minimal-search-troubleshooting .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+      #townhall-minimal-search-troubleshooting .primary { fill: var(--accent-primary); }
+      #townhall-minimal-search-troubleshooting .secondary { fill: var(--accent-secondary); }
+      #townhall-minimal-search-troubleshooting .rule { stroke: var(--rule); stroke-width: 1; }
+      #townhall-minimal-search-troubleshooting .panel { fill: var(--paper); stroke: var(--border); stroke-width: 1.4; }
+      #townhall-minimal-search-troubleshooting .panel-strong { fill: var(--paper); stroke: var(--border-strong); stroke-width: 1.5; }
+      #townhall-minimal-search-troubleshooting .surface-primary { fill: var(--surface-primary); stroke: var(--border-primary); stroke-width: 1.5; }
+      #townhall-minimal-search-troubleshooting .surface-secondary { fill: var(--surface-secondary); stroke: var(--border-secondary); stroke-width: 1.5; }
+      #townhall-minimal-search-troubleshooting .arrow-neutral { fill: none; stroke: var(--connector); stroke-width: 1.7; marker-end: url(#townhall-minimal-search-troubleshooting-arrow-neutral); }
+      #townhall-minimal-search-troubleshooting .arrow-primary { fill: none; stroke: var(--accent-primary); stroke-width: 2; marker-end: url(#townhall-minimal-search-troubleshooting-arrow-primary); }
+      #townhall-minimal-search-troubleshooting .arrow-secondary { fill: none; stroke: var(--accent-secondary); stroke-width: 2; marker-end: url(#townhall-minimal-search-troubleshooting-arrow-secondary); }
+    </style>
+  </defs>
+<rect width="1440" height="810" fill="#ffffff"/>
+<text x="88" y="128" font-size="46" font-weight="700" text-anchor="start" style="fill:#111111">상품 탐색 트러블슈팅</text>
+<text x="88" y="208" font-size="29" font-weight="400" text-anchor="start" style="fill:#111111">10상담 · 40턴 / 단계별 실험 노트북</text>
+<text x="88" y="302" font-size="33" font-weight="400" text-anchor="start" style="fill:#111111">상품 13,900원 / 예산 15,000원</text>
+<text x="88" y="434" font-size="36" font-weight="600" text-anchor="start" style="fill:#111111">모델 계획</text>
+<text x="456" y="434" font-size="36" font-weight="400" text-anchor="start" style="fill:#111111">연산 오류 · 예산 누락</text>
+<text x="88" y="546" font-size="36" font-weight="600" text-anchor="start" style="fill:#111111">서버 답변</text>
+<text x="456" y="546" font-size="36" font-weight="400" text-anchor="start" style="fill:#111111">잔액 출력 누락</text>
+<text x="88" y="706" font-size="27" font-weight="400" text-anchor="start" style="fill:#111111">원인 확인 · 수정 검증 필요</text>
+</svg>
