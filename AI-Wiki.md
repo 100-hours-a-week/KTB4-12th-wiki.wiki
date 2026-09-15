@@ -37,7 +37,7 @@
 
 ## 주간 공유
 
-- [9월 15일 타운홀: 상품 DB 수집과 상품 탐색 트러블슈팅](AI-타운홀-2026-09-15) — 도표 4장·발표용 PDF
+- [9월 15일 타운홀: 상품 DB 수집과 상품 탐색 트러블슈팅](AI-타운홀-2026-09-15) — 도표 4장 · [발표용 PDF](https://raw.githubusercontent.com/wiki/100-hours-a-week/KTB4-12th-wiki/assets/ai-townhall-2026-09-15/results-v10/slides.pdf)
 
 <br />
 
