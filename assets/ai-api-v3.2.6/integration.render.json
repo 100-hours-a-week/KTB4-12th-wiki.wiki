@@ -1,0 +1,12 @@
+{
+  "schema": "yh-editorial-diagram-render/v1",
+  "rendered_at": "2026-09-15T03:51:08.768981+00:00",
+  "source": "integration.svg",
+  "output": "integration.png",
+  "source_sha256": "86072d337583fc275637e2c025cdbfbe79d6557e1aac64e5995cf0499fc07a8b",
+  "output_sha256": "4207e98341fce807c85c82fd761353fa9d571ae3f13b0f42224f455a4d7d1db0",
+  "width": 2400,
+  "height": 2040,
+  "renderer": "Google Chrome 152.0.7977.84",
+  "device_scale_factor": 1
+}

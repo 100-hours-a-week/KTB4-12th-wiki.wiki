@@ -1,8 +1,8 @@
-# 선잘알 AI 모델 API 설계서
+# 1단계: 모델 API 설계
 
 | 항목 | 내용 |
 |---|---|
-| 문서 버전 | `v3.2.5` — `v3.2.4` 외부 계약 유지, **PostgreSQL 선정·Runtime/Chat/Profile/Catalog 내부 설명 정리** (2026-09-14) |
+| 문서 버전 | `v3.2.6` — 외부 계약 유지, **API 연동도·서비스 역할·선택적 확장 구분** (2026-09-15) |
 | 계약 기준일 | 2026-09-10, camelCase |
 | 문서 역할 | AI ↔ Backend 연동 계약. 상대편이 호출하거나 상대편이 지켜야 할 것만 담습니다 |
 
@@ -31,22 +31,36 @@
 
 ## 1. 시스템 전체 아키텍처 및 역할 분장
 
-현재 풀스택 구현 대상은 채팅과 상품 export이며, 프로파일링 계열(7.6~7.8)은 BE팀에 개발을 요청한 항목입니다.
+선잘알에서는 사용자가 예산과 상황을 말하면 AI가 실제 상품을 찾아 추천하고, FE가 상품 카드를 보여줍니다. 이때 사용자·수신자 접근 권한과 현재 상품 정보는 Backend가 책임지고, AI는 대화와 추천 결과를 책임집니다. 이 경계를 API로 고정하면 FE·Backend는 모델의 종류나 검색 구현을 알지 않아도 같은 방식으로 질문하고 답변을 받을 수 있습니다.
 
-<details>
-<summary>전체 설계 다이어그램 보기</summary>
+답변 생성 중 연결이 끊겨도 사용자가 이어서 볼 수 있도록 **질문 접수와 이벤트 구독을 나누고**, 같은 UUID의 재요청과 `afterEventId` 이후 이벤트 재생을 정의합니다. 이 문서는 호출자가 지켜야 할 계약을 다루며, AI 내부의 모듈·저장·실행 구조는 [3단계 서비스 아키텍처 모듈화](서비스-아키텍처-모듈화)에서 설명합니다.
 
-![AI 모듈과 PostgreSQL 저장소 경계](https://raw.githubusercontent.com/wiki/100-hours-a-week/KTB4-12th-wiki/assets/ai-architecture-v4.1.0/overview.png)
+### 1.1 채팅·상품 API 연동
 
-- **확정 스택**: AI 전용 PostgreSQL + pgvector. 대화·이벤트와 상품 검색 데이터를 저장하며 초기 검색은 exact search다.
-- **실행**: 하나의 Runtime이 Chat·선택적 Profile 작업을 소유한다. DB Queue·별도 Chat Worker는 기본 구성에 없다.
-- **저장형 SSE**: Chat이 커밋된 이벤트를 조회하고 Transport가 전송한다. `afterEventId` 이후 보관 이벤트를 재생한다.
-- **상품 소유권**: Backend가 정본과 `GET /internal/v1/ai/products/export`를 제공하고, Catalog가 검색용 snapshot을 만든다. FE는 Backend에서 현재 상품을 조회한다.
-- **Profile 연동**: §7.6 접수 → 결과 저장 → §7.7 콜백. Chat은 §7.8로 저장된 프로필을 조회한다.
+![FE·Backend·AI의 API 요청, HTTP·SSE 응답, 현재 상품 조회와 상품 export](https://raw.githubusercontent.com/wiki/100-hours-a-week/KTB4-12th-wiki/assets/ai-api-v3.2.6/integration.png)
 
-내부 동시성·저장·복구는 [3단계 구현 상세](서비스-아키텍처-구현-상세)를 따른다. 이 변경은 아래 외부 API 계약을 변경하지 않는다.
+그림은 각 서비스의 호출·응답 관계를 보여줍니다. 파랑 실선은 API 요청, 회색 파선은 응답·이벤트 전달입니다. 상품 export는 채팅 요청마다 실행하지 않는 별도 수동 작업입니다. [도표 원본 SVG](https://raw.githubusercontent.com/wiki/100-hours-a-week/KTB4-12th-wiki/assets/ai-api-v3.2.6/integration.svg)
 
-</details>
+| 주체 | API 경계에서 맡는 일 | 서비스에서 필요한 이유 |
+|---|---|---|
+| FE | 대화·Turn UUID 생성, 질문·구독·취소 요청, 추천 `productId`로 Backend 상품 조회 | 네트워크 재시도 시 같은 질문을 식별하고, 현재 상품 정보를 카드로 표시 |
+| Backend | 로그인·수신자 접근 권한 확인, 사용자 ID 주입, 서비스 토큰으로 AI 호출, HTTP·SSE 중계 | 사용자 인증을 한곳에서 처리하고 AI에 로그인 토큰을 전달하지 않음 |
+| AI | 질문 접수·상태·이벤트 재생 제공, 추천 `productId`·`reason` 반환 | 모델·검색 구현이 바뀌어도 화면과 Backend가 사용하는 응답 계약 유지 |
+| Backend 상품 API | 상품 정본과 전체 export 제공 | AI 검색 자료와 화면에 표시하는 현재 상품 정보의 역할 구분 |
+
+채팅 API의 직접 호출자는 Backend입니다. FE는 Backend 공개 API를 사용하며, 전체 경로 대응표는 [§7.1](#71-대화-생성복구), 상품 export 계약은 [§7.9](#79-상품-전체-export)를 따릅니다. HTTP 성공은 `{message, data}`, 오류는 `{message, error}`이며 SSE는 이벤트별 data를 그대로 전달합니다.
+
+### 1.2 선택적 Profile 확장
+
+현재 풀스택 구현 대상은 **채팅과 상품 export**입니다. 프로파일링 계열(§7.6–§7.8)은 BE팀에 개발을 요청한 확장이며, 프로필이 없어도 채팅은 동작합니다.
+
+| 연동 | 호출 방향 | 주고받는 내용 |
+|---|---|---|
+| §7.6 분석 접수 | Backend → AI | 취향·비선호·리뷰와 `sourceVersion`을 보내고 `202` 접수 응답 수신 |
+| §7.7 결과 콜백 | AI → Backend | 저장한 분석 결과와 추천 상품 ID 목록 전달. 입력의 `sourceVersion` 유지 |
+| §7.8 프로필 조회 | AI → Backend | 대화 중 필요한 시점에 저장된 프로필·상태·버전 조회 |
+
+각 연동의 입력·출력·오류·재시도는 아래 상세 명세를 따릅니다. 분석의 실행·자원 관리와 콜백 재전송은 [3단계 구현 상세](서비스-아키텍처-구현-상세#10-선택적-프로파일링)에서 다룹니다.
 
 ---
 
