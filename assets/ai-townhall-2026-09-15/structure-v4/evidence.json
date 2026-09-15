@@ -1,0 +1,330 @@
+{
+  "presentation_date": "2026-09-15",
+  "catalog_as_of": "2026-09-14",
+  "catalog_count": 4250,
+  "unique_product_ids": 4250,
+  "catalog_scope": "실험용 상품 DB; 판매 항목 수이며 고유 모델 수가 아님",
+  "collection_source": "카카오톡 선물하기",
+  "collection_method": [
+    "랭킹·카테고리·공개 검색에서 후보 ID 확인",
+    "상품 상세 응답과 대표 이미지 URL 보존",
+    "상품명·브랜드·종류·고시 속성을 정규화",
+    "기존 ID 및 동일 브랜드·정규화 이름 중복 검사; 저가·희소 분류·전자기기 보충"
+  ],
+  "description_method": "상품명·브랜드·상품 종류와 상품고시정보에서 얻은 속성을 템플릿으로 조립. LLM 생성이나 OCR 결과가 아님. 도표에서는 해당 description의 일부를 발췌.",
+  "price_basis": "각 레코드 수집 당시 표시 판매가격; 현재 가격 아님; 배송비 제외",
+  "snapshot": "444eb73e01a50b8026dd5bca4c77d73b39be901d9e4d39444c25b275486975a5",
+  "verification": {
+    "read_only_duckdb_count": 4250,
+    "read_only_duckdb_distinct_ids": 4250,
+    "selected_raw_json_matches_catalog": true
+  },
+  "examples": [
+    {
+      "record": {
+        "product_id": "KAKAO_GIFT:1163432",
+        "name": "레저렉션 아로마틱 핸드 밤",
+        "normalized_name": "레저렉션 아로마틱 핸드 밤",
+        "brand": "이솝",
+        "description": "이 상품은 이솝의 레저렉션 아로마틱 핸드 밤이며, 핸드크림 유형입니다. 용량·수량: 75ml. 주요 사양: 모든 피부 타입. 사용 방법: 큐티클에 세심한 주의를 기울여 필요할 때마다 깨끗한 손에 바르세요.",
+        "attributes": {
+          "specification": "모든 피부 타입",
+          "usage": "큐티클에 세심한 주의를 기울여 필요할 때마다 깨끗한 손에 바르세요.",
+          "volume": "75ml"
+        },
+        "product_kind": "핸드크림",
+        "category_group": "뷰티",
+        "category": "바디·핸드케어",
+        "price_krw": 39000,
+        "sold_out": false,
+        "sale_status": "ON_SALE",
+        "image_url": "https://st.kakaocdn.net/product/gift/product/20260828113558_7a2554e4307c4804bb502519a13a799e.jpg",
+        "product_url": "https://gift.kakao.com/product/1163432"
+      },
+      "slide_name_lines": [
+        "레저렉션 아로마틱",
+        "핸드 밤"
+      ],
+      "slide_description_excerpts": [
+        "용량·수량: 75ml.",
+        "주요 사양: 모든 피부 타입."
+      ],
+      "image_sha256": "47e73eac5a6efcf2bc29767e9046dd54934148d68f60a0be63979d3b59347c25",
+      "image_origin": "stored catalog image"
+    },
+    {
+      "record": {
+        "product_id": "KAKAO_GIFT:11635962",
+        "name": "\"진짜 망고 가득\" 생망고 폭탄케이크(전국배송)",
+        "normalized_name": "생망고 폭탄케이크",
+        "brand": "예맛",
+        "description": "이 상품은 예맛의 생망고 폭탄케이크이며, 케이크 유형입니다. 용량·수량: 1,100g / 1개. 식품 유형: 빵류. 원재료: 당류가공품[요거트파우더(국산)]4.03%,망고(태국산)66.01%,빵류10.63%[밀가루23.8%,설탕20%,계란(국산)42%,마가린4%,우유(국산)4%,콩기름(대두유)4%,식품첨가물혼합제제2%,베이킹파우더0.2%],가공유크림(프랑스)13.29%,식물성크림4.63%,백설탕1.11%,당류가공품[그라젤,국산]0.26%,정제수0.04%.",
+        "attributes": {
+          "food_type": "빵류",
+          "ingredients": "당류가공품[요거트파우더(국산)]4.03%,망고(태국산)66.01%,빵류10.63%[밀가루23.8%,설탕20%,계란(국산)42%,마가린4%,우유(국산)4%,콩기름(대두유)4%,식품첨가물혼합제제2%,베이킹파우더0.2%],가공유크림(프랑스)13.29%,식물성크림4.63%,백설탕1.11%,당류가공품[그라젤,국산]0.26%,정제수0.04%",
+          "volume": "1,100g / 1개"
+        },
+        "product_kind": "케이크",
+        "category_group": "식품·디저트",
+        "category": "케이크",
+        "price_krw": 59000,
+        "sold_out": false,
+        "sale_status": "ON_SALE",
+        "image_url": "https://st.kakaocdn.net/product/gift/product/20260219133838_865843b147e04ea28f3ab2ed365e989c.jpg",
+        "product_url": "https://gift.kakao.com/product/11635962"
+      },
+      "slide_name_lines": [
+        "생망고 폭탄케이크"
+      ],
+      "slide_description_excerpts": [
+        "용량·수량: 1,100g / 1개.",
+        "식품 유형: 빵류."
+      ],
+      "image_sha256": "4483116de61be650a111051f74819b483b32dbe7807431d823c28642247046ee",
+      "image_origin": "stored catalog image"
+    },
+    {
+      "record": {
+        "product_id": "KAKAO_GIFT:7262690",
+        "name": "\"도비이즈프리\" 레고 해리포터 76421 하우스 엘프 도비 (이직선물/퇴사선물)[공식]",
+        "normalized_name": "해리포터 76421 하우스 엘프 도비 (이직선물/퇴사선물)[공식]",
+        "brand": "레고",
+        "description": "이 상품은 레고의 해리포터 76421 하우스 엘프 도비 (이직선물/퇴사선물)[공식]이며, 일반블록 유형입니다. 소재: ABS수지. 크기·치수: 가로(cm):19.1cm , 세로(cm):7.2cm , 폭(cm):26.2cm무게(kg,g):440g. 권장 사용 연령: 8세 이상.",
+        "attributes": {
+          "size": "가로(cm):19.1cm , 세로(cm):7.2cm , 폭(cm):26.2cm무게(kg,g):440g",
+          "color": "혼합색상",
+          "material": "ABS수지",
+          "recommended_age": "8세 이상"
+        },
+        "product_kind": "일반블록",
+        "category_group": "유아동",
+        "category": "임산부·육아용품",
+        "price_krw": 45900,
+        "sold_out": false,
+        "sale_status": "ON_SALE",
+        "image_url": "https://st.kakaocdn.net/product/gift/product/20260416105059_3ff719f649fe46bfa50bb921a182f223.jpg",
+        "product_url": "https://gift.kakao.com/product/7262690"
+      },
+      "slide_name_lines": [
+        "해리포터 76421",
+        "하우스 엘프 도비…"
+      ],
+      "slide_description_excerpts": [
+        "소재: ABS수지.",
+        "권장 사용 연령: 8세 이상."
+      ],
+      "image_sha256": "abd02886637654d91b8c5d808b015c5dacabbf4a3f618b488ef4be19159e74d4",
+      "image_origin": "stored catalog image"
+    },
+    {
+      "record": {
+        "product_id": "KAKAO_GIFT:11765332",
+        "name": "[소니공식스토어] SONY WH-1000XM6 노이즈캔슬링 블루투스 무선 헤드폰",
+        "normalized_name": "SONY WH-1000XM6 노이즈캔슬링 블루투스 무선 헤드폰",
+        "brand": "소니",
+        "description": "이 상품은 소니의 SONY WH-1000XM6 노이즈캔슬링 블루투스 무선 헤드폰이며, 헤드폰 유형입니다.",
+        "attributes": {},
+        "product_kind": "헤드폰",
+        "category_group": "디지털·가전",
+        "category": "오디오·게이밍",
+        "price_krw": 619000,
+        "sold_out": false,
+        "sale_status": "ON_SALE",
+        "image_url": "https://st.kakaocdn.net/product/gift/product/20250917155532_19aaf2f77d46472c87274857cadb24d8.jpg",
+        "product_url": "https://gift.kakao.com/product/11765332"
+      },
+      "slide_name_lines": [
+        "SONY WH-1000XM6",
+        "노이즈캔슬링…"
+      ],
+      "slide_description_excerpts": [
+        "헤드폰"
+      ],
+      "image_sha256": "6b8d9a30a0c4704f7bf08eb2b5031a657fb5eea112832eaca605c75ca48de90d",
+      "image_origin": "exact catalog image_url fetched for presentation"
+    },
+    {
+      "record": {
+        "product_id": "KAKAO_GIFT:11062448",
+        "name": "아이스 카페 아메리카노 T 2잔 + 부드러운 생크림 카스텔라",
+        "normalized_name": "아이스 카페 아메리카노 T 2잔 + 부드러운 생크림 카스텔라",
+        "brand": "스타벅스",
+        "description": "이 상품은 스타벅스의 아이스 카페 아메리카노 T 2잔 + 부드러운 생크림 카스텔라이며, 카페세트 유형입니다.",
+        "attributes": {},
+        "product_kind": "카페세트",
+        "category_group": "교환권·상품권",
+        "category": "카페·디저트",
+        "price_krw": 13900,
+        "sold_out": false,
+        "sale_status": "ON_SALE",
+        "image_url": "https://st.kakaocdn.net/product/gift/product/20260325110428_309a0515f4494fa7b44a936d23be629f.jpg",
+        "product_url": "https://gift.kakao.com/product/11062448"
+      },
+      "slide_name_lines": [
+        "아이스 카페 아메리카노",
+        "T 2잔 + 부드러운…"
+      ],
+      "slide_description_excerpts": [
+        "카페세트"
+      ],
+      "image_sha256": "4a424babbff24fea51ae2e825429032f012d01d52b1f2921878e4ecb99e05dfe",
+      "image_origin": "stored catalog image"
+    }
+  ],
+  "source_sha256": {
+    "data-electronics-v2/merged/catalog_enriched.json": "f52855fd748e34543cadac2f3bbff95a8800c5a60566502238e6ce65952eb72a",
+    "data-expansion-v1/collect.py": "fcab674a2ee374ba076398f774ed1242aff89d289b6721a882f3bba3005e642a",
+    "data-expansion-v1/README.md": "ef189dda3908d0c43962c8e25b5ff4cfdf9eda95a2512003e7c8724c059c6458",
+    "data-electronics-v1/README.md": "d08070ac501743b86f288cffe87d20f6b7d67296b39cc9d001eafc31dd9eb4b1",
+    "data-electronics-v2/collect.py": "1c1b1b1d51f58d16ba2113b1622d6e04a0b993d62843eacdd7740343b9cdf2c1",
+    "data-electronics-v2/README.md": "f9da10f8f38070b2313421756e0b3e8fd9e6f4fa223b2605a92575e23c8980e0",
+    "data-electronics-v2/new-snapshot.json": "d4f73a154d574b5ea3211373912478d4ccfad00d3433247c6ee669d971990356"
+  },
+  "harness": {
+    "as_of": "2026-09-14",
+    "definition_name": "선물 상담 · Gemma 검증 후보",
+    "definition_version": "5ba4f9173a252c2d",
+    "scope": "작업대에서 선택 가능한 연구용 검증 후보. 도표는 검색·예산 계산의 정상 경로를 요약하며 전체 실패 해결을 주장하지 않음.",
+    "full_node_count": 13,
+    "full_edge_count": 18,
+    "diagram_groups": [
+      {
+        "label": "요청 계획",
+        "actor": "LLM",
+        "nodes": [
+          "plan"
+        ]
+      },
+      {
+        "label": "상품 검색",
+        "actor": "코드",
+        "nodes": [
+          "search",
+          "choose_input"
+        ]
+      },
+      {
+        "label": "후보 선택",
+        "actor": "LLM",
+        "nodes": [
+          "choose"
+        ]
+      },
+      {
+        "label": "검증·계산·답변",
+        "actor": "코드",
+        "nodes": [
+          "choice_check",
+          "render"
+        ]
+      }
+    ],
+    "support_nodes_not_drawn": [
+      "prepare",
+      "plan_check",
+      "route",
+      "commit"
+    ],
+    "omitted_branches": [
+      "직접 답변",
+      "검색 결과 없음",
+      "계약 복구",
+      "오류"
+    ],
+    "plan_property_order": [
+      "mode",
+      "queries",
+      "min_price",
+      "max_price",
+      "count",
+      "quantities",
+      "operation",
+      "budget",
+      "requirements",
+      "exclude",
+      "selection",
+      "clarification"
+    ],
+    "changes": [
+      "operation 다음 budget 순서",
+      "검증된 합계의 잔액·부족액 코드 계산",
+      "반복 구매 수량 보존",
+      "여러 검색 대상의 후보 묶음"
+    ],
+    "retrieval": "Jina dense + BM25, RRF30",
+    "model": "gemma-4-12b-it-qat-ud-q4-k-xl-mtp",
+    "reasoning_requested": false,
+    "evaluation_catalog_count": 2166,
+    "case": {
+      "id": "C06",
+      "source": "experiments/gemma-consolidated-confirm-v1/results.json",
+      "comparison": "동일한 실제 이전 대화와 설정의 A/B 전체 경로 재확인. 과거 Gemma ON 실행과 직접 성능 비교하지 않음.",
+      "before": {
+        "message": "13,900원 × 1 = 13,900원이에요.",
+        "calculations": [
+          {
+            "operation": "sum",
+            "terms": [
+              {
+                "product_id": "KAKAO_GIFT:11062448",
+                "quantity": 1,
+                "unit_price": 13900
+              }
+            ],
+            "value": 13900
+          }
+        ]
+      },
+      "after": {
+        "message": "13,900원 × 1 = 13,900원이에요. 예산 15,000원 이내예요. 1,100원 남아요.",
+        "plan": {
+          "mode": "calculate",
+          "queries": [
+            "아이스 카페 아메리카노 T 2잔 + 부드러운 생크림 카스텔라"
+          ],
+          "quantities": [
+            1
+          ],
+          "operation": "sum",
+          "budget": 15000
+        },
+        "calculations": [
+          {
+            "operation": "sum",
+            "terms": [
+              {
+                "product_id": "KAKAO_GIFT:11062448",
+                "quantity": 1,
+                "unit_price": 13900
+              }
+            ],
+            "value": 13900,
+            "budget": 15000,
+            "budget_balance": 1100,
+            "within_budget": true,
+            "remaining": 1100,
+            "shortfall": 0
+          }
+        ],
+        "model_calls": 2,
+        "repaired": false
+      }
+    },
+    "source_sha256": {
+      "harnesses/gemma-consolidated-v1.json": "50024ef1f01ded5abd7638fd494fa3281a981293754bf795946c2c9fd22ed999",
+      "server/consolidated_definition.py": "5dbd0a69f65888dbc81a0905cecd1e9d50f43ea814a9b6999fd5c08090677e00",
+      "server/runtime.py": "dfa98bfa79768eca9d901da2f8d4012a56db468bb5db7697678219edb2b04359",
+      "server/harness_candidates/budget_renderer.py": "3d8d4d81b22456ccc0118cbd645ae554b77e3eb67c8e1dc01d43743955881276",
+      "server/harness_candidates/quantity_harness.py": "868fe32612fb34198e36abdb5298f186e512413d16b8cf83334bfa19f7ad3a80",
+      "server/harness_candidates/layout.py": "43996d52211d88f599ae7473615fd3ad8c998873a1b1058985082837745436b6",
+      "docs/GEMMA-CONSOLIDATED40-RESULTS.md": "dff34818eaa12db7e3c4cb8cc0e87212408b4bb6a9c69aea8c308b5d64bb3c41",
+      "docs/GEMMA-WORKBENCH-INTEGRATION.md": "d02fd591ba1aeafdc1f7a28a1c2e4d5b7d4809c321108f51e97ef5372bfac07b",
+      "experiments/gemma-consolidated40-v1/protocol.json": "10e7cf5ed8ad12d5058ae28aff1ee1529dd3838466e2f7ddc7d8fc28182bb664",
+      "experiments/gemma-consolidated40-v1/summary.json": "ec739c341a9b2648e1f8a1843446896a879db37157bbb58cd1932acc929e8217",
+      "experiments/gemma-consolidated-confirm-v1/protocol.json": "ff73c47071dc07f6f3864855bce0139fbf47168f7cb741f59e25c2341becc5d7",
+      "experiments/gemma-consolidated-confirm-v1/results.json": "00ea13193004b5950b31978f98891c5996e72bd06f59ce1683a0b0f602ce0395",
+      "experiments/gemma-consolidated-confirm-v1/summary.json": "1720c83853e6e581a52d229a76087aeea4cd64563cb539d11d56e888bd2dbf39",
+      "artifacts/consolidated-restart.json": "91999f7c4c3d8248762a8be6084ec35e6c16addd29042930c9f8f02626188fc1"
+    }
+  }
+}

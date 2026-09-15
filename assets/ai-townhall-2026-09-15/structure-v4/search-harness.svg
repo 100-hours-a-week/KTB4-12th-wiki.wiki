@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="townhall-search-harness" width="2880" height="1620" viewBox="0 0 1440 810" role="img" aria-labelledby="townhall-search-harness-title townhall-search-harness-desc">
+  <title id="townhall-search-harness-title">상품 탐색 하네스</title>
+  <desc id="townhall-search-harness-desc">예산 계산의 정상 경로를 네 묶음으로 요약했다. LLM이 검색어, 예산, 수량을 계획하고, 코드가 dense와 BM25로 검색해 대상별 후보를 전달한다. LLM은 상품과 근거를 선택하고, 코드는 ID와 수량을 검증해 계산한 뒤 답변한다. 검증 후보에서는 출력 스키마의 operation 바로 뒤에 budget을 배치하고 검증된 합계에서 잔액과 부족액을 계산한다. 2026년 9월 14일 Gemma 12B 추론 OFF의 C06 재검증에서 15,000원 예산, 13,900원 상품, 잔액 1,100원을 실제로 답했다. 전체 실패 해결이나 운영 기본값 변경을 뜻하지 않는다.</desc>
+  <defs>
+    <style>
+      #townhall-search-harness { font-family: "Apple SD Gothic Neo", "Noto Sans KR", Arial, sans-serif; }
+      #townhall-search-harness text { font-variant-numeric: tabular-nums; }
+    </style>
+    <marker id="harness-arrow" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M1 1 L10 6 L1 11" fill="none" stroke="#111111" stroke-width="1.8"/>
+    </marker>
+  </defs>
+<rect width="1440" height="810" fill="#ffffff"/>
+<text x="88" y="109" font-size="46" font-weight="700" fill="#111111">상품 탐색 하네스</text>
+<text x="88" y="167" font-size="27" font-weight="400" fill="#111111">예산 계산 경로 · Gemma 검증 후보</text>
+<text x="88" y="307" font-size="25" font-weight="500" fill="#626262">LLM</text>
+<text x="88" y="366" font-size="36" font-weight="700" fill="#111111">요청 계획</text>
+<text x="88" y="435" font-size="27" font-weight="400" fill="#111111">검색어·예산·수량</text>
+<text x="88" y="478" font-size="22" font-weight="400" fill="#111111" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">operation → budget</text>
+<text x="400" y="307" font-size="25" font-weight="500" fill="#626262">코드</text>
+<text x="400" y="366" font-size="36" font-weight="700" fill="#111111">상품 검색</text>
+<text x="400" y="435" font-size="27" font-weight="400" fill="#111111">dense + BM25</text>
+<text x="400" y="478" font-size="27" font-weight="400" fill="#111111">대상별 후보</text>
+<text x="718" y="307" font-size="25" font-weight="500" fill="#626262">LLM</text>
+<text x="718" y="366" font-size="36" font-weight="700" fill="#111111">후보 선택</text>
+<text x="718" y="435" font-size="27" font-weight="400" fill="#111111">후보 번호·근거</text>
+<text x="1034" y="307" font-size="25" font-weight="500" fill="#626262">코드</text>
+<text x="1034" y="366" font-size="36" font-weight="700" fill="#111111">검증·계산·답변</text>
+<text x="1034" y="435" font-size="27" font-weight="400" fill="#111111">ID·수량 검증</text>
+<text x="1034" y="478" font-size="27" font-weight="400" fill="#111111">잔액·부족액</text>
+<path d="M311 353 H365" fill="none" stroke="#111111" stroke-width="1.8" marker-end="url(#harness-arrow)"/>
+<path d="M631 353 H683" fill="none" stroke="#111111" stroke-width="1.8" marker-end="url(#harness-arrow)"/>
+<path d="M943 353 H998" fill="none" stroke="#111111" stroke-width="1.8" marker-end="url(#harness-arrow)"/>
+<text x="88" y="620" font-size="25" font-weight="500" fill="#626262">C06 재검증</text>
+<text x="88" y="684" font-size="40" font-weight="600" fill="#111111">예산 15,000원 − 상품 13,900원 = 잔액 1,100원</text>
+</svg>
