@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="gift-agent-pipeline" width="2880" height="1620" viewBox="0 0 1440 810" role="img" aria-labelledby="gift-agent-pipeline-title gift-agent-pipeline-desc">
+  <title id="gift-agent-pipeline-title">선물 상담 AI의 처리 흐름</title>
+  <desc id="gift-agent-pipeline-desc">현재 상품 추천 하네스의 일반 추천 경로와 사실 확인 및 오류 복구 분기를 설명하는 도표</desc>
+  <defs>
+    <marker id="gift-agent-pipeline-arrow-neutral" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path d="M0 0 L9 4.5 L0 9 Z" fill="#77818b"/>
+    </marker>
+    <marker id="gift-agent-pipeline-arrow-primary" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path d="M0 0 L9 4.5 L0 9 Z" fill="#355ca8"/>
+    </marker>
+    <marker id="gift-agent-pipeline-arrow-secondary" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path d="M0 0 L9 4.5 L0 9 Z" fill="#667058"/>
+    </marker>
+    <style>
+      #gift-agent-pipeline {
+        --paper: #ffffff;
+        --ink: #18212b;
+        --body: #3f4a54;
+        --muted: #5e6873;
+        --quiet: #65717c;
+        --rule: #d9dee3;
+        --border: #bcc5cd;
+        --border-strong: #98a2ac;
+        --connector: #77818b;
+        --accent-primary: #355ca8;
+        --surface-primary: #f7f9fd;
+        --border-primary: #afbed8;
+        --accent-secondary: #667058;
+        --surface-secondary: #f5f6f1;
+        --border-secondary: #acb39c;
+        font-family: "Apple SD Gothic Neo", "Noto Sans KR", Arial, sans-serif;
+        background: var(--paper);
+      }
+      #gift-agent-pipeline text { fill: var(--ink); }
+      #gift-agent-pipeline .title { font-size: 38px; font-weight: 700; letter-spacing: -1px; }
+      #gift-agent-pipeline .display { font-size: 52px; font-weight: 650; letter-spacing: -1.5px; }
+      #gift-agent-pipeline .serif { font-family: "Iowan Old Style", "AppleMyungjo", "Noto Serif KR", Georgia, serif; }
+      #gift-agent-pipeline .subtitle { font-size: 17px; fill: var(--muted); }
+      #gift-agent-pipeline .section-title { font-size: 20px; font-weight: 700; }
+      #gift-agent-pipeline .card-title { font-size: 18px; font-weight: 700; }
+      #gift-agent-pipeline .body { font-size: 16px; fill: var(--body); }
+      #gift-agent-pipeline .small { font-size: 14px; fill: var(--quiet); }
+      #gift-agent-pipeline .label { font-size: 13px; font-weight: 700; letter-spacing: .45px; fill: var(--muted); }
+      #gift-agent-pipeline .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+      #gift-agent-pipeline .primary { fill: var(--accent-primary); }
+      #gift-agent-pipeline .secondary { fill: var(--accent-secondary); }
+      #gift-agent-pipeline .rule { stroke: var(--rule); stroke-width: 1; }
+      #gift-agent-pipeline .panel { fill: var(--paper); stroke: var(--border); stroke-width: 1.4; }
+      #gift-agent-pipeline .panel-strong { fill: var(--paper); stroke: var(--border-strong); stroke-width: 1.5; }
+      #gift-agent-pipeline .surface-primary { fill: var(--surface-primary); stroke: var(--border-primary); stroke-width: 1.5; }
+      #gift-agent-pipeline .surface-secondary { fill: var(--surface-secondary); stroke: var(--border-secondary); stroke-width: 1.5; }
+      #gift-agent-pipeline .arrow-neutral { fill: none; stroke: var(--connector); stroke-width: 1.7; marker-end: url(#gift-agent-pipeline-arrow-neutral); }
+      #gift-agent-pipeline .arrow-primary { fill: none; stroke: var(--accent-primary); stroke-width: 2; marker-end: url(#gift-agent-pipeline-arrow-primary); }
+      #gift-agent-pipeline .arrow-secondary { fill: none; stroke: var(--accent-secondary); stroke-width: 2; marker-end: url(#gift-agent-pipeline-arrow-secondary); }
+      #gift-agent-pipeline .stage-title { font-size:23px; font-weight:700; letter-spacing:-.4px; }
+      #gift-agent-pipeline .stage-body { font-size:17px; fill:var(--body); }
+      #gift-agent-pipeline .role { font-size:14px; font-weight:700; fill:var(--muted); }
+      #gift-agent-pipeline .llm-role { font-size:14px; font-weight:700; fill:var(--accent-primary); }
+      #gift-agent-pipeline .caption { font-size:15px; fill:var(--muted); }
+    </style>
+  </defs>
+
+
+
+<rect width="1440" height="810" fill="#ffffff"/>
+<text x="48" y="66" class="label" >단계 4 · 상품 추천 AI</text>
+<text x="48" y="121" class="title" >선물 상담 AI의 처리 흐름</text>
+<text x="48" y="157" class="subtitle" >모델은 요청과 적합성을 판단하고, 코드는 상품 조회·검증·계산을 맡는다.</text>
+<line x1="48" y1="183" x2="1392" y2="183" class="rule"/>
+<text x="48" y="227" class="section-title" >일반 추천 경로</text>
+<rect x="1042" y="211" width="12" height="12" fill="#355ca8" rx="2"/>
+<text x="1064" y="223" class="caption" >모델 호출</text>
+<rect x="1211" y="211" width="12" height="12" fill="#77818b" rx="2"/>
+<text x="1233" y="223" class="caption" >코드·도구</text>
+<text x="48" y="267" class="mono small" >01</text>
+<line x1="48" y1="282" x2="222" y2="282" class="rule"/>
+<text x="48" y="309" class="role" >코드</text>
+<text x="48" y="344" class="stage-title" >상담 맥락</text>
+<text x="48" y="380" class="stage-body" >현재 질문·대화 이력</text>
+<text x="48" y="407" class="stage-body" >표시 상품·수신자 취향</text>
+<line x1="48" y1="469" x2="222" y2="469" class="rule"/>
+<text x="48" y="497" class="caption" >역할과 순서 보존</text>
+<text x="248" y="267" class="mono small" >02</text>
+<rect x="248" y="282" width="204" height="162" rx="4" class="surface-primary"/>
+<text x="264" y="309" class="llm-role" >LLM 1 · 해석</text>
+<text x="264" y="344" class="stage-title" >요청 해석</text>
+<text x="264" y="380" class="stage-body" >검색어·금액·수량</text>
+<text x="264" y="407" class="stage-body" >작업 의도를 JSON으로</text>
+<line x1="248" y1="469" x2="452" y2="469" class="rule"/>
+<text x="248" y="497" class="caption" >계획 검증 · 작업 분기</text>
+<text x="480" y="267" class="mono small" >03</text>
+<line x1="480" y1="282" x2="680" y2="282" class="rule"/>
+<text x="480" y="309" class="role" >도구 + 코드</text>
+<text x="480" y="344" class="stage-title" >상품 근거 검색</text>
+<text x="480" y="380" class="stage-body" >Dense + BM25</text>
+<text x="480" y="407" class="stage-body" >후보·상세·과거 참조</text>
+<line x1="480" y1="469" x2="680" y2="469" class="rule"/>
+<text x="480" y="497" class="caption" >실제 상품 자료로 구성</text>
+<text x="708" y="267" class="mono small" >04</text>
+<rect x="708" y="282" width="200" height="162" rx="4" class="surface-primary"/>
+<text x="724" y="309" class="llm-role" >LLM 2 · 선택</text>
+<text x="724" y="344" class="stage-title" >상품 선택</text>
+<text x="724" y="380" class="stage-body" >추천·비교·계산 대상</text>
+<text x="724" y="407" class="stage-body" >자료에 근거해 선택</text>
+<line x1="708" y1="469" x2="908" y2="469" class="rule"/>
+<text x="708" y="497" class="caption" >ID · 출력 계약 검증</text>
+<text x="936" y="267" class="mono small" >05</text>
+<line x1="936" y1="282" x2="1136" y2="282" class="rule"/>
+<text x="936" y="309" class="role" >코드</text>
+<text x="936" y="344" class="stage-title" >계산·기록</text>
+<text x="936" y="380" class="stage-body" >카탈로그 가격으로 계산</text>
+<text x="936" y="407" class="stage-body" >결정·상품 표시 이력 저장</text>
+<line x1="936" y1="469" x2="1136" y2="469" class="rule"/>
+<text x="936" y="497" class="caption" >선택 결과를 먼저 확정</text>
+<text x="1164" y="267" class="mono small" >06</text>
+<rect x="1164" y="282" width="228" height="162" rx="4" class="surface-primary"/>
+<text x="1180" y="309" class="llm-role" >LLM 3 · 설명</text>
+<text x="1180" y="344" class="stage-title" >추천 설명</text>
+<text x="1180" y="380" class="stage-body" >공개 요청·선택 상품</text>
+<text x="1180" y="407" class="stage-body" >검증된 계산으로 설명</text>
+<line x1="1164" y1="469" x2="1392" y2="469" class="rule"/>
+<text x="1164" y="497" class="caption" >답변 + 상품 카드</text>
+<path d="M227 341 H241" class="arrow-neutral"/>
+<path d="M457 341 H473" class="arrow-neutral"/>
+<path d="M685 341 H701" class="arrow-neutral"/>
+<path d="M913 341 H929" class="arrow-neutral"/>
+<path d="M1141 341 H1157" class="arrow-neutral"/>
+<line x1="48" y1="538" x2="1392" y2="538" class="rule"/>
+<text x="48" y="578" class="section-title" >요청에 따라 생략하거나 복구한다</text>
+<text x="48" y="622" class="card-title" >상품의 사실을 물으면</text>
+<text x="48" y="657" class="body" >사실 설명을 작성한 뒤 기록에 반영한다.</text>
+<text x="48" y="684" class="body" >추천 설명 대신 해당 질문의 근거에 집중한다.</text>
+<text x="512" y="622" class="card-title" >검증에 실패하면</text>
+<text x="512" y="657" class="body" >오류를 전달해 해당 단계를 한 번 복구한다.</text>
+<text x="512" y="684" class="body" >복구를 포함해 모델 호출은 최대 3회다.</text>
+<text x="976" y="622" class="card-title" >검색·추가 설명이 필요 없으면</text>
+<text x="976" y="657" class="body" >안내·확인 질문은 직접 처리한다.</text>
+<text x="976" y="684" class="body" >후보가 없으면 선택 단계도 건너뛴다.</text>
+<line x1="48" y1="725" x2="1392" y2="725" class="rule"/>
+<text x="48" y="754" class="caption" >현재 18개 실행 노드를 역할별로 묶음 · 추천의 공개 문장은 결정 기록 확정 뒤 작성</text>
+<text x="48" y="781" class="small" >기준: 선물 상담 · 검색과 선택 통합</text>
+<text x="1392" y="781" class="mono small" text-anchor="end">10085f472a6e2f98</text>
+</svg>
