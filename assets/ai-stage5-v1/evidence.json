@@ -1,0 +1,36 @@
+{
+  "format": "ai-stage5-evidence/1",
+  "source": "ai-lab/chat-lab/experiments/core30-improvement-v1/F-S07/run-2.json",
+  "source_sha256": "4a26f53c07a854a6eeac97e58abd288680e771cc475874a5c536f3c7bf36e726",
+  "invocation_id": "call_12d84ee6a891",
+  "node_id": "choose",
+  "request_file": "model-request.json",
+  "request_sha256": "8f0cd8142fb785f1d0f1f9236cd6dddb8a5652b07d4f08e913a9b4f99f5b748b",
+  "request_export": "Unmodified JSON request object from invocation.input; whitespace reformatted. No headers or credentials included. Synthetic test recipient profile.",
+  "message_roles": [
+    "system",
+    "user",
+    "assistant",
+    "user"
+  ],
+  "previously_displayed_count": 2,
+  "new_search_results_count": 8,
+  "excerpt_refs": [
+    "P1",
+    "P2",
+    "P9",
+    "P10"
+  ],
+  "ref_to_product_id": {
+    "P1": "KAKAO_GIFT:11734230",
+    "P2": "KAKAO_GIFT:12054525",
+    "P9": "KAKAO_GIFT:10971860",
+    "P10": "KAKAO_GIFT:8082385"
+  },
+  "catalog_storage": {
+    "backend": "duckdb",
+    "algorithm": "jina768-bm25-rrf30/1",
+    "snapshot": "fe9ac881e4f15c39a3fd4e6113bcf9bdacea081c5238bc5529b229c604cad990"
+  },
+  "excerpt_policy": "The Wiki shows selected fields for P1/P2/P9/P10. Ellipses mark shortened product names. The remaining six new candidates, full prompts, schema, settings and history are available in model-request.json."
+}
