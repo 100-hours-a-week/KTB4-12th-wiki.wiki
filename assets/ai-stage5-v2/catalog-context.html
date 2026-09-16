@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>상품 자료를 모델의 답변 근거로</title>
+<style>
+:root{color-scheme:light;--ink:#18212b;--body:#3f4a54;--muted:#5e6873;--line:#77818b;--border:#bcc5cd}
+*{box-sizing:border-box}
+body{margin:0;background:white;color:var(--ink);font-family:"Apple SD Gothic Neo","Noto Sans KR",Arial,sans-serif}
+.figure{position:relative;width:100%;max-width:1200px;min-height:820px;margin:0 auto;padding:32px 48px 34px}
+h1,h2,h3,p{margin:0;word-break:keep-all}
+h1{font-size:36px;line-height:43px;font-weight:700;letter-spacing:-.7px}
+.subtitle{margin-top:8px;font-size:16px;line-height:24px;color:var(--muted)}
+.lane{position:relative}
+.lane h2{font-size:21px;line-height:26px;font-weight:700}
+.preparation{margin-top:25px}
+.retrieval{margin-top:39px}
+.response{margin-top:64px}
+.flow{display:grid;align-items:stretch;margin-top:20px}
+.preparation .flow{margin-top:17px;grid-template-columns:minmax(0,260fr) 42px minmax(0,300fr) 50px minmax(0,452fr)}
+.retrieval .flow{grid-template-columns:minmax(0,222fr) 35px minmax(0,208fr) 35px minmax(0,310fr) 42px minmax(0,252fr)}
+.response .flow{grid-template-columns:minmax(0,380fr) 50px minmax(0,380fr) 47px minmax(0,247fr)}
+.node{position:relative;min-width:0;min-height:110px;padding:17px 19px 4px;border:1.3px solid var(--border);border-radius:4px;background:#fff}
+.node h3{font-size:22px;line-height:27px;font-weight:700;margin-bottom:6px}
+.node p{font-size:18px;line-height:27px;color:var(--body);overflow-wrap:anywhere}
+.response .node{min-height:115px}
+.node.accent{background:#f5f8fd;border-color:#9db0d2}
+.edge{align-self:center;position:relative;height:1.6px;background:var(--line);margin-right:8px}
+.edge::after{content:"";position:absolute;right:-8px;top:50%;transform:translateY(-50%);border-top:5px solid transparent;border-bottom:5px solid transparent;border-left:10px solid var(--line)}
+.cross-edge{position:absolute;pointer-events:none;z-index:1}
+.segment{position:absolute;background:var(--line)}
+.arrow-down{position:absolute;width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:10px solid var(--line);transform:translateX(-50%)}
+.cross-label{position:absolute;white-space:nowrap;font-size:16px;line-height:22px;color:var(--muted)}
+.mobile-relation{display:none}
+footer{margin-top:39px;border-top:1px solid #d9dee3;padding-top:17px;font-size:16px;line-height:24px;color:var(--muted)}
+@media(max-width:760px){
+ .figure{padding:24px;min-height:0}
+ h1{font-size:29px;line-height:1.3}
+ .subtitle{font-size:15px;line-height:1.6}
+ .preparation,.retrieval,.response{margin-top:32px}
+ .flow,.preparation .flow,.retrieval .flow,.response .flow{display:flex;flex-direction:column;gap:0;margin-top:14px}
+ .node,.response .node{min-height:0;padding:18px}
+ .node h3{font-size:20px}
+ .node p{font-size:17px}
+ .edge{align-self:center;height:22px;width:1.6px;margin:0 0 8px}
+ .edge::after{right:auto;left:50%;top:auto;bottom:-8px;transform:translateX(-50%);border-top:10px solid var(--line);border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:0}
+ .cross-edge{display:none}
+ .mobile-relation{display:block;font-size:14px!important;color:var(--muted)!important;margin-bottom:8px}
+ footer{margin-top:30px;font-size:14px;line-height:1.6}
+}
+@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}.figure{break-inside:avoid}@page{size:1200px 820px;margin:0}}
+</style>
+</head>
+<body>
+<main id="catalog-context" class="figure" aria-labelledby="figure-title">
+<header>
+<h1 id="figure-title">상품 자료를 모델의 답변 근거로</h1>
+<p class="subtitle">현재 실험 구현 · 상품 자료는 미리 준비하고, 질문에 맞는 후보를 찾아 제공합니다.</p>
+</header>
+<section class="lane preparation" aria-labelledby="prepare-title">
+<h2 id="prepare-title">자료를 준비할 때</h2>
+<div class="flow">
+<article class="node" id="products"><h3>상품 자료</h3><p>카카오 선물하기 수집 자료</p><p>이름·설명·속성·가격</p></article>
+<span class="edge" aria-hidden="true"></span>
+<article class="node" id="documents"><h3>상품별 검색 자료</h3><p>상품 하나를 하나의 문서로</p><p>상품 ID로 원본과 연결</p></article>
+<span class="edge" aria-hidden="true"></span>
+<article class="node" id="index"><h3>검색 자료 저장</h3><p>Jina 임베딩 벡터 + BM25 색인</p><p>가격·분류·판매 상태는 별도 필드</p></article>
+</div>
+</section>
+<section class="lane retrieval" aria-labelledby="retrieve-title">
+<h2 id="retrieve-title">질문을 받을 때</h2>
+<div class="flow">
+<article class="node" id="query"><h3>검색 요청</h3><p>질문에서 얻은 검색어</p><p>예산·제외 조건</p></article>
+<span class="edge" aria-hidden="true"></span>
+<article class="node" id="filters"><h3>조건 적용</h3><p>가격·판매 상태</p><p>명시적 제외 조건</p></article>
+<span class="edge" aria-hidden="true"></span>
+<article class="node" id="search"><p class="mobile-relation">검색 자료 저장 → 후보 검색</p><h3>후보 검색</h3><p>dense + BM25</p><p>검색 순위를 RRF로 통합</p></article>
+<span class="edge" aria-hidden="true"></span>
+<article class="node" id="candidates"><h3>후보 자료</h3><p>상품 번호·이름·가격</p><p>설명·세부 속성</p></article>
+</div>
+</section>
+<section class="lane response" aria-labelledby="respond-title">
+<h2 id="respond-title">모델이 답할 때</h2>
+<div class="flow">
+<article class="node" id="history"><h3>대화에 필요한 자료</h3><p>이전 대화·보여준 상품과 순서</p><p>수신자 취향이 있으면 함께 참고</p></article>
+<span class="edge" aria-hidden="true"></span>
+<article class="node accent" id="context"><p class="mobile-relation">후보 자료 → 모델 입력 구성</p><h3>모델 입력 구성</h3><p>현재 질문 + 후보 + 대화 자료</p><p>상품 선택에 필요한 정보를 전달</p></article>
+<span class="edge" aria-hidden="true"></span>
+<article class="node" id="answer"><h3>모델의 답변</h3><p>상품 선택·추천 설명</p><p>선택 후 설명은 별도 호출</p></article>
+</div>
+</section>
+<div id="stored-link" class="cross-edge" aria-hidden="true"></div>
+<div id="candidate-link" class="cross-edge" aria-hidden="true"></div>
+<footer>파란 칸은 모델에 전달할 자료입니다. 마지막 설명 호출에서는 비공개 취향 원문을 제외합니다.</footer>
+</main>
+<script>
+// In-row arrows use CSS Grid. Only the two cross-row relationships need measured anchors.
+const figure=document.querySelector('.figure');
+function bounds(id){const r=document.getElementById(id).getBoundingClientRect(), f=figure.getBoundingClientRect();return {x:r.left-f.left,y:r.top-f.top,w:r.width,h:r.height};}
+function line(x,y,w,h){return `<i class="segment" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"></i>`;}
+function drawLinks(){
+ const index=bounds('index'),search=bounds('search'),source=bounds('candidates'),target=bounds('context');
+ // Keep the storage link in the horizontal overlap of the source and target boxes.
+ const left=Math.max(index.x,search.x),right=Math.min(index.x+index.w,search.x+search.w),x=Math.max(left+12,right-38);
+ const y=index.y+index.h,end=search.y-7;
+ document.getElementById('stored-link').innerHTML=line(x,y,1.6,end-y-10)+`<i class="arrow-down" style="left:${x+.8}px;top:${end-10}px"></i><span class="cross-label" style="left:${x+22}px;top:${y+25}px">저장한 자료 사용</span>`;
+ const sx=source.x+source.w/2,sy=source.y+source.h,tx=target.x+target.w/2,ty=target.y-7,mid=sy+50;
+ document.getElementById('candidate-link').innerHTML=line(sx,sy,1.6,mid-sy)+line(Math.min(sx,tx),mid,Math.abs(sx-tx)+1.6,1.6)+line(tx,mid,1.6,ty-mid-10)+`<i class="arrow-down" style="left:${tx+.8}px;top:${ty-10}px"></i>`;
+}
+// Overlay coordinates are relative to the figure, not to their static position.
+for(const el of document.querySelectorAll('.cross-edge')){el.style.inset='0';}
+new ResizeObserver(drawLinks).observe(figure);
+window.diagramReady=document.fonts.ready.then(drawLinks);
+</script>
+</body>
+</html>
