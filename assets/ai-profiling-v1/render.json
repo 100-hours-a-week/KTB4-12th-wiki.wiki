@@ -1,0 +1,12 @@
+{
+  "schema": "yh-editorial-diagram-render/v1",
+  "rendered_at": "2026-09-16T06:13:22.329313+00:00",
+  "source": "profiling-flow.svg",
+  "output": "profiling-flow.png",
+  "source_sha256": "24ee5516b7d710e94e1c9644ffc15b8f4aa43da9c446cc439e2f20d98bf10717",
+  "output_sha256": "0e4ab5a7a93bbba02a717c2426246ed47d1309c3875ae1be1f502d303beb6ba8",
+  "width": 2400,
+  "height": 1640,
+  "renderer": "Google Chrome (headless)",
+  "device_scale_factor": 1
+}
