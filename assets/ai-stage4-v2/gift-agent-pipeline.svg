@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="gift-flow-v2" width="2400" height="2020" viewBox="0 0 1200 1010" role="img" aria-labelledby="gift-flow-title gift-flow-desc">
+<title id="gift-flow-title">질문에서 선물 추천까지</title>
+<desc id="gift-flow-desc">질문과 대화 이력, 선택적으로 수신자 취향을 받아 같은 모델이 요청 파악, 상품 선택, 설명 작성을 맡는다. 사이에서 코드가 dense와 BM25 검색, 상품 확인과 계산을 한다. 새 상품을 추천하는 경로이며 모든 질문에서 전체 단계를 실행하지는 않는다.</desc>
+<defs>
+<marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#77818b"/></marker>
+<style>
+text{font-family:"Apple SD Gothic Neo","Noto Sans KR",Arial,sans-serif;fill:#18212b}
+.title{font-size:36px;font-weight:700;letter-spacing:-.8px}
+.subtitle{font-size:18px;fill:#5e6873}
+.heading{font-size:24px;font-weight:700}
+.body{font-size:20px;fill:#3f4a54}
+.small{font-size:16px;fill:#5e6873}
+.role{font-size:15px;font-weight:700;fill:#355ca8}
+.code{fill:#5e6873}
+.number{font-size:20px;fill:#5e6873;font-weight:600}
+.rule{stroke:#d9dee3;stroke-width:1}
+.arrow{fill:none;stroke:#77818b;stroke-width:1.6;marker-end:url(#arrow)}
+</style></defs>
+<rect width="1200" height="1010" fill="#ffffff"/>
+
+<text x="48" y="65" class="title">질문에서 선물 추천까지</text>
+<text x="48" y="101" class="subtitle">같은 모델이 요청을 이해하고 상품을 고릅니다. 검색과 계산은 코드가 처리합니다.</text>
+<rect x="48" y="131" width="1104" height="68" rx="4" fill="#f6f7f9"/>
+<text x="70" y="158" class="role code">상담에 사용하는 정보</text>
+<text x="70" y="183" class="body">현재 질문  +  이전 대화와 보여준 상품  +  수신자의 저장된 취향(있는 경우)</text>
+<line x1="81" y1="201" x2="81" y2="275" class="arrow"/>
+<text x="145" y="233" class="small">처리 단계</text>
+<text x="470" y="233" class="small">이 단계에서 하는 일</text>
+<rect x="120" y="255" width="1032" height="96" rx="4" fill="#f5f8fd" stroke="#b6c6e1" stroke-width="1.2"/>
+<text x="72" y="310" class="number">1</text>
+<text x="144" y="283" class="role">모델</text>
+<text x="144" y="319" class="heading">요청 파악</text>
+<line x1="440" y1="275" x2="440" y2="331" class="rule"/>
+<text x="470" y="295" class="body">찾을 상품과 예산, 필요한 개수를 정리합니다.</text>
+<text x="470" y="324" class="body">조건을 바꿨다면 최근 요청을 반영합니다.</text>
+<line x1="81" y1="323" x2="81" y2="399" class="arrow"/>
+<rect x="120" y="371" width="1032" height="96" rx="4" fill="#ffffff" stroke="#d9dee3" stroke-width="1.2"/>
+<text x="72" y="426" class="number">2</text>
+<text x="144" y="399" class="role code">검색 도구</text>
+<text x="144" y="435" class="heading">상품 검색</text>
+<line x1="440" y1="391" x2="440" y2="447" class="rule"/>
+<text x="470" y="411" class="body">가격·제외 조건을 적용하고 dense + BM25로 찾습니다.</text>
+<text x="470" y="440" class="body">후보의 이름·가격·설명을 다음 단계에 넘깁니다.</text>
+<line x1="81" y1="439" x2="81" y2="515" class="arrow"/>
+<rect x="120" y="487" width="1032" height="96" rx="4" fill="#f5f8fd" stroke="#b6c6e1" stroke-width="1.2"/>
+<text x="72" y="542" class="number">3</text>
+<text x="144" y="515" class="role">모델</text>
+<text x="144" y="551" class="heading">상품 선택</text>
+<line x1="440" y1="507" x2="440" y2="563" class="rule"/>
+<text x="470" y="527" class="body">후보와 이전에 보여준 상품에서 대상을 고릅니다.</text>
+<text x="470" y="556" class="body">요청과 취향에 맞는지 판단하고 상품 번호를 반환합니다.</text>
+<line x1="81" y1="555" x2="81" y2="631" class="arrow"/>
+<rect x="120" y="603" width="1032" height="96" rx="4" fill="#ffffff" stroke="#d9dee3" stroke-width="1.2"/>
+<text x="72" y="658" class="number">4</text>
+<text x="144" y="631" class="role code">코드</text>
+<text x="144" y="667" class="heading">확인과 계산</text>
+<line x1="440" y1="623" x2="440" y2="679" class="rule"/>
+<text x="470" y="643" class="body">실제 상품인지 확인하고 필요하면 금액을 계산합니다.</text>
+<text x="470" y="672" class="body">고른 상품과 표시 순서를 다음 대화를 위해 저장합니다.</text>
+<line x1="81" y1="671" x2="81" y2="747" class="arrow"/>
+<rect x="120" y="719" width="1032" height="96" rx="4" fill="#f5f8fd" stroke="#b6c6e1" stroke-width="1.2"/>
+<text x="72" y="774" class="number">5</text>
+<text x="144" y="747" class="role">모델</text>
+<text x="144" y="783" class="heading">추천 설명</text>
+<line x1="440" y1="739" x2="440" y2="795" class="rule"/>
+<text x="470" y="759" class="body">선택한 상품 자료를 바탕으로 추천 이유를 씁니다.</text>
+<text x="470" y="788" class="body">상품과 수량은 바꾸지 않고 설명을 덧붙입니다.</text>
+<line x1="81" y1="790" x2="81" y2="850" class="arrow"/>
+<rect x="48" y="859" width="1104" height="65" rx="4" fill="#f6f7f9"/>
+<text x="70" y="899" class="heading">사용자에게 전달</text>
+<text x="310" y="898" class="body">추천 설명과 상품 카드 · 계산을 요청했다면 계산 결과</text>
+<text x="48" y="962" class="small">새 상품을 추천할 때의 흐름입니다. 안내·정보 확인·계산은 필요한 단계만 거칩니다.</text>
+<text x="48" y="988" class="small">파란 칸은 모두 같은 모델을 호출합니다. 오류 수정까지 합쳐 한 요청에 최대 3회 호출합니다.</text>
+</svg>
