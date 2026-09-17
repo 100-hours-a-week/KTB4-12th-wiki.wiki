@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="seonjalal-ai-stage8" width="2560" height="2120" viewBox="0 0 1280 1060" role="img" aria-labelledby="title desc">
+<title id="title">선잘알 AI 통합 구조</title>
+<desc id="desc">Backend의 인증된 요청을 단일 AI 애플리케이션이 받아 검색과 모델 호출을 수행한다. 대화 이벤트와 상품 검색 자료는 AI PostgreSQL에 저장하며, 저장한 이벤트를 SSE로 반환한다. Catalog CLI는 상품 export를 검증해 검색 자료를 준비한다. Profile은 선택적 확장이며 저장과 조회 계약은 조정 중이다. 배포와 모니터링은 검증 전이다.</desc>
+<defs>
+<marker id="arrow" viewBox="0 0 9 9" refX="8" refY="4.5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L9 4.5 L0 9Z" fill="#596b7b"/></marker>
+<marker id="dataArrow" viewBox="0 0 9 9" refX="8" refY="4.5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L9 4.5 L0 9Z" fill="#806024"/></marker>
+</defs>
+<style>
+text{font-family:"Apple SD Gothic Neo","Noto Sans KR",Arial,sans-serif;fill:#18212b}
+.title{font-size:38px;font-weight:700;letter-spacing:-.5px}
+.section{font-size:22px;font-weight:700}
+.body{font-size:17px;fill:#3f4a54}
+.note{font-size:15px;fill:#5e6873}
+.small{font-size:14px;fill:#5e6873}
+.box{fill:#fff;stroke:#aab6c1;stroke-width:1.4;rx:4}
+.work{fill:#f5f8fc;stroke:#8b9fba;stroke-width:1.4;rx:4}
+.store{fill:#fffaf0;stroke:#aa8a48;stroke-width:1.6;rx:4}
+.optional{fill:#fff;stroke:#9aa7b4;stroke-width:1.4;stroke-dasharray:3 4;rx:4}
+.edge{fill:none;stroke:#596b7b;stroke-width:1.8;marker-end:url(#arrow)}
+.return{fill:none;stroke:#687b8d;stroke-width:1.6;stroke-dasharray:6 5;marker-end:url(#arrow)}
+.data{fill:none;stroke:#806024;stroke-width:1.8;marker-end:url(#dataArrow)}
+</style>
+<rect width="1280" height="1060" fill="#fff"/>
+
+<text x="48" y="59" class="title">선잘알 AI 통합 구조</text>
+<text x="48" y="91" class="body">2026-09-17 설계 기준 · API와 내부 책임을 연결하고, 실험 결과는 적용 범위와 함께 확인합니다.</text>
+<text x="48" y="120" class="small">청색: AI 처리 모듈 · 황토색: 저장소 · 실선: 호출·저장 · 파선: 응답·이벤트 반환 · 점선 테두리: 선택적 확장</text>
+<g><rect x="48" y="150" width="230" height="96" class="box"/>
+<text x="68" y="183" class="section">FE · 상담 화면</text>
+<text x="68" y="211" class="body">질문·구독·취소</text>
+<text x="68" y="236" class="body">현재 상품 카드 조회</text>
+</g>
+<g><rect x="384" y="150" width="482" height="96" class="box"/>
+<text x="404" y="183" class="section">Backend · API와 상품 정본</text>
+<text x="404" y="211" class="body">사용자·수신자 접근 권한 확인, AI 호출·SSE 중계</text>
+<text x="404" y="236" class="body">MySQL: 상품·사용자·취향·리뷰 원본</text>
+</g>
+<path d="M278 181 H384" class="edge"/>
+<path d="M384 221 H278" class="return"/>
+<text x="294" y="172" class="small">요청</text>
+<text x="290" y="213" class="small">응답·SSE</text>
+<rect x="48" y="311" width="850" height="510" rx="5" fill="#fbfcfe" stroke="#9caebe" stroke-width="1.5"/>
+<text x="386" y="341" class="section">AI 애플리케이션 · 단일 활성 Runtime</text>
+<path d="M585 246 V284 H245 V363" class="edge"/>
+<text x="600" y="276" class="note">인증된 요청</text>
+<path d="M136 363 V266 H449 V246" class="return"/>
+<text x="165" y="258" class="small">HTTP·SSE</text>
+<g><rect x="80" y="363" width="240" height="110" class="work"/>
+<text x="100" y="396" class="section">Transport · AI API</text>
+<text x="100" y="424" class="body">입출력·인증·취소</text>
+<text x="100" y="449" class="body">저장 이벤트를 SSE로 전달</text>
+</g>
+<g><rect x="386" y="363" width="480" height="135" class="work"/>
+<text x="406" y="396" class="section">Chat · 상담 단계 실행</text>
+<text x="406" y="424" class="body">요청 파악 → 검색 → 선택 → 검증·계산 → 설명</text>
+<text x="406" y="449" class="body">질문·이전 상품·검색 근거를 모델에 전달</text>
+<text x="406" y="474" class="body">Model adapter로 호출 · 내부 연결은 함수</text>
+</g>
+<path d="M320 397 H386" class="edge"/>
+<path d="M386 453 H320" class="return"/>
+<text x="331" y="389" class="small">실행</text>
+<text x="329" y="444" class="small">이벤트</text>
+<g><rect x="950" y="363" width="282" height="135" class="box"/>
+<text x="970" y="396" class="section">모델 서버 / 외부 API</text>
+<text x="970" y="424" class="body">서빙 실험: Qwen·Gemma</text>
+<text x="970" y="449" class="body">운영 모델·제공사 미정</text>
+<text x="970" y="474" class="body">기한·오류·호출량 관리</text>
+</g>
+<path d="M866 405 H950" class="edge"/>
+<path d="M950 464 H866" class="return"/>
+<text x="882" y="396" class="small">모델 호출</text>
+<text x="883" y="455" class="small">생성 결과</text>
+<g><rect x="80" y="564" width="370" height="110" class="work"/>
+<text x="100" y="597" class="section">Search · 상품 근거 검색 (RAG)</text>
+<text x="100" y="625" class="body">운영: 조건 필터 + pgvector exact</text>
+<text x="100" y="650" class="body">실험: Jina dense + BM25 / RRF</text>
+</g>
+<g><rect x="506" y="564" width="360" height="110" class="work"/>
+<text x="526" y="597" class="section">ChatStore · 대화와 이벤트</text>
+<text x="526" y="625" class="body">Turn 상태·답변 이벤트를 함께 저장</text>
+<text x="526" y="650" class="body">commit 후 조회·전송, 커서 재생</text>
+</g>
+<path d="M610 498 V528 H266 V564" class="edge"/>
+<path d="M610 528 H686 V564" class="edge"/>
+<text x="83" y="546" class="note">후보·상품 근거 조회</text>
+<text x="695" y="546" class="note">상태·이벤트 저장/조회</text>
+<g><rect x="950" y="654" width="282" height="146" class="store"/>
+<text x="970" y="687" class="section">AI PostgreSQL</text>
+<text x="970" y="715" class="body">대화 상태·저장 이벤트</text>
+<text x="970" y="740" class="body">상품·벡터·카탈로그 버전</text>
+<text x="970" y="765" class="body">pgvector · 작업별 버전 고정</text>
+</g>
+<path d="M266 674 V707 H950" class="data"/>
+<path d="M686 674 V707" fill="none" stroke="#806024" stroke-width="1.8"/>
+<text x="716" y="700" class="note">검색·저장 접근</text>
+<rect x="80" y="748" width="786" height="54" class="optional"/>
+<text x="98" y="771" class="body">Profile · v3 선택 확장: 취향·리뷰 분석 → Search·Model 공유 → 결과 콜백</text>
+<text x="98" y="792" class="small">프로필 보관·조회 주체와 콜백 필드는 1·3·6단계와 4·5단계 사이 조정 필요</text>
+<g><rect x="48" y="852" width="818" height="88" class="box"/>
+<text x="68" y="885" class="section">Catalog CLI · 상품 검색 자료 준비</text>
+<text x="68" y="913" class="body">Backend export → 검증·임베딩 → 시험 조회 → 활성화 / 초기에는 접수 정지 후 교체</text>
+</g>
+<path d="M866 896 H1090 V800" class="data"/>
+<text x="885" y="884" class="note">검색 자료 반영</text>
+<path d="M48 967 H1232" stroke="#d9dee3" stroke-width="1"/>
+<text x="48" y="995" class="body">운영 · 단일 실행권·접수 한도·종료 복구 / 첫 답변·완료율·거절률 관측 — 배포·부하 검증 전</text>
+<text x="48" y="1023" class="note">MCP는 현재 미도입. 모듈별 독립 배포·다중 실행·무중단 운영은 후속 검토 범위입니다.</text>
+</svg>

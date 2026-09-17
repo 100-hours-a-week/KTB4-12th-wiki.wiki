@@ -1,0 +1,23 @@
+{
+  "schema": "yh-editorial-diagram-render/v1",
+  "rendered_at": "2026-09-17T01:34:26.638036+00:00",
+  "source": "integration.svg",
+  "output": "integration.png",
+  "source_sha256": "17e8e7095a33826337d2b46463f807d0a1d3d51ebb8d9b8916ea615f03587dfe",
+  "output_sha256": "dfd0e35b6d41e2d5d878447280dcb52def0b66a510cb12e2f8d384109e971440",
+  "width": 2560,
+  "height": 2120,
+  "renderer": "Google Chrome 152.0.7977.84",
+  "device_scale_factor": 1,
+  "visual_review": {
+    "status": "passed",
+    "reviewer": "Codex",
+    "checks": [
+      "Korean labels and 2x PNG inspected",
+      "service and runtime boundaries",
+      "request, model and stored-SSE return directions",
+      "database and Catalog connections",
+      "SVG text bounds and rendered Markdown tables"
+    ]
+  }
+}

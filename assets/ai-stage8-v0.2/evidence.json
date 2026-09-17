@@ -1,0 +1,107 @@
+{
+  "schema": "seonjalal-stage8-evidence/v1",
+  "scope": "Preserved experiment aggregates; no new benchmark or production validation.",
+  "qwen": {
+    "date": "2026-09-03",
+    "gpu": "NVIDIA A100 40GB",
+    "model": "Qwen3.8 27B UD-Q4_K_XL",
+    "runtime": "llama.cpp",
+    "catalog": "real500 v2, approximately 500 products",
+    "scenarios": 14,
+    "repetitions": 3,
+    "episodes_per_configuration": 42,
+    "quality": {
+      "mtp_off": "42/42",
+      "mtp_on": "42/42",
+      "regression_observed": false
+    },
+    "metrics": {
+      "server_decode_weighted_tokens_per_second": {
+        "mtp_off": 46.06386966410085,
+        "mtp_on": 77.21066177309082,
+        "mtp_on_uplift_percent": 67.6165340344034
+      },
+      "client_completion_tokens_per_llm_second": {
+        "mtp_off": 34.41756726044458,
+        "mtp_on": 46.096087973796934,
+        "mtp_on_uplift_percent": 33.93185992774757
+      },
+      "episode_latency_ms_p50": {
+        "mtp_off": 8389.199625500169,
+        "mtp_on": 6230.809149499919,
+        "mtp_on_reduction_percent": 25.72820498202849
+      },
+      "episode_latency_ms_p95": {
+        "mtp_off": 12578.60669839988,
+        "mtp_on": 9393.9528325001,
+        "mtp_on_reduction_percent": 25.31801766490481
+      },
+      "llm_call_latency_ms_p50": {
+        "mtp_off": 3140.595501500002,
+        "mtp_on": 2288.558407499977,
+        "mtp_on_reduction_percent": 27.129794129587125
+      },
+      "llm_call_latency_ms_p95": {
+        "mtp_off": 4323.389310699986,
+        "mtp_on": 3171.1555719998387,
+        "mtp_on_reduction_percent": 26.651167773590867
+      },
+      "max_vram_mib": {
+        "mtp_off": 17554,
+        "mtp_on": 19162,
+        "mtp_on_delta_mib": 1608
+      }
+    },
+    "workload_difference": {
+      "mtp_off_prompt_tokens": 276294,
+      "mtp_on_prompt_tokens": 275460,
+      "mtp_off_completion_tokens": 13401,
+      "mtp_on_completion_tokens": 13203,
+      "interpretation": "Same service benchmark contract, but not a token-paired microbenchmark. Decode uplift is an aggregate workload result."
+    },
+    "source_sha256": "4c81200a76785c0d06338ba9d56a9dbca5baa73014c2c22697df68af3d1ad372"
+  },
+  "gemma": {
+    "date": "2026-09-15",
+    "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+    "model": "Gemma 4 12B UD-Q4_K_XL QAT + MTP depth 4",
+    "runtime": "llama.cpp",
+    "harness": "5ba4f9173a252c2d",
+    "catalog_products": 4250,
+    "conversations": 10,
+    "turns_per_conversation": 4,
+    "repetitions_per_condition": 1,
+    "exclusions": [
+      "web UI",
+      "external network round trip",
+      "model and search loading",
+      "initial warmup"
+    ],
+    "conditions": {
+      "sequential": {
+        "wall_seconds": 90.22328449899987,
+        "mean_turn_seconds": 2.255001656674949,
+        "responses_received": 40,
+        "turns": 40,
+        "request_complete_turns": 34,
+        "complete_conversations": 6,
+        "scored_conversations": 10,
+        "pending_review": false,
+        "metrics_source_sha256": "28b2db3a0901789d5455d66f1c5ce492e23cd87598b42c091b048e9984b60e15",
+        "reviewed_scores_source_sha256": "fc0a5ca453362ddee68b4ecec44f9467db01ff62c0c4eda8bc0ab02e1be31766"
+      },
+      "concurrent": {
+        "wall_seconds": 59.84720541199977,
+        "mean_turn_seconds": 14.531766388150027,
+        "responses_received": 40,
+        "turns": 40,
+        "request_complete_turns": 32,
+        "complete_conversations": 4,
+        "scored_conversations": 10,
+        "pending_review": false,
+        "metrics_source_sha256": "231e8808767dd9b2f2af60dea614b0efd21518dc5a53d8893e3f74990e81c3fc",
+        "reviewed_scores_source_sha256": "cdf0a1d04a1710d77358a7436f225ee14566b4fe905e25bb9c9fea89b358d746"
+      }
+    }
+  }
+}
