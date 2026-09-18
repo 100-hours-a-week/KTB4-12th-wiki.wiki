@@ -2,7 +2,7 @@
 
 | 항목 | 내용 |
 |---|---|
-| 문서 버전 | `v3.2.7` — `v3.2.6` 기준. **7.7·7.8에서 태그 필드 제거(태그는 AI가 보관)** · 7.6 `reviewText` Nullable Y. 상세는 맨 아래 AI 파트 변경 코멘트 |
+| 문서 버전 | `v3.2.6` — 외부 계약 유지, **API 연동도·서비스 역할·선택적 확장 구분** (2026-09-15) |
 | 계약 기준일 | 2026-09-10, camelCase |
 | 문서 역할 | AI ↔ Backend 연동 계약. 상대편이 호출하거나 상대편이 지켜야 할 것만 담습니다 |
 
@@ -57,8 +57,8 @@
 | 연동 | 호출 방향 | 주고받는 내용 |
 |---|---|---|
 | §7.6 분석 접수 | Backend → AI | 취향·비선호·리뷰와 `sourceVersion`을 보내고 `202` 접수 응답 수신 |
-| §7.7 결과 콜백 | AI → Backend | 추천 상품 ID 목록(≤30) 전달. 입력의 `sourceVersion` 유지. **선호·비선호 태그는 AI가 보관하며 보내지 않음** |
-| §7.8 프로필 조회 | AI → Backend | 저장된 상태·버전·추천 상품 ID 조회. 태그는 AI 내부 테이블에서 읽으므로 **AI가 이 조회를 필요로 하지 않음** (Backend/FE 용도로 유지 여부 확인) |
+| §7.7 결과 콜백 | AI → Backend | 저장한 분석 결과와 추천 상품 ID 목록 전달. 입력의 `sourceVersion` 유지 |
+| §7.8 프로필 조회 | AI → Backend | 대화 중 필요한 시점에 저장된 프로필·상태·버전 조회 |
 
 각 연동의 입력·출력·오류·재시도는 아래 상세 명세를 따릅니다. 분석의 실행·자원 관리와 콜백 재전송은 [3단계 구현 상세](서비스-아키텍처-구현-상세#10-선택적-프로파일링)에서 다룹니다.
 
@@ -729,7 +729,7 @@ Backend는 수신자의 취향·리뷰 변경을 **즉시 호출하지 않고 �
 | Body | `reviews` | array | 필수 | N | **최대 10개**, 작성일 최신순; 없으면 `[]` |
 | Body | `reviews[].productId` | integer | 필수 | N | 안전한 양의 정수; 상품 ID |
 | Body | `reviews[].rating` | integer | 필수 | N | `1` 이상 `5` 이하 정수 |
-| Body | `reviews[].reviewText` | string | 필수 | **Y** | 리뷰 본문. 글이 없으면 `null` (별점 필수·글 선택) |
+| Body | `reviews[].reviewText` | string | 필수 | N | 리뷰 본문 |
 
 #### 요청 구성
 
@@ -846,7 +846,9 @@ POST /api/internal/v1/recipients/{recipientUserId}/profile
 | Body | `recipientUserId` | integer | 필수 | N | 안전한 양의 정수; **Path의 `{recipientUserId}`와 반드시 일치** |
 | Body | `sourceVersion` | integer | 필수 | N | 0 이상 정수; 7.6 요청으로 받은 값을 그대로 실어 보냄 |
 | Body | `profileStatus` | string | 필수 | N | 이 콜백에서는 **항상 `"COMPLETED"`** (§2.3) |
-| Body | `recommendedProductIds` | integer[] | 필수 | N | **최대 30개**. **배열 순서가 곧 추천 순위**이며 유사도 점수는 보내지 않음. 선호·비선호 태그는 **보내지 않음** — AI `ai_profile.recipient_profiles`에 보관 (DR-035) |
+| Body | `preferredTags` | string[] | 필수 | N | 선호 태그. 없으면 `[]` |
+| Body | `dislikedTags` | string[] | 필수 | N | 비선호 태그. 없으면 `[]` |
+| Body | `recommendedProductIds` | integer[] | 필수 | N | **최대 30개**. **배열 순서가 곧 추천 순위**이며 유사도 점수는 보내지 않음 |
 
 #### 요청 구성
 
@@ -865,6 +867,8 @@ POST /api/internal/v1/recipients/{recipientUserId}/profile
   "recipientUserId": 9871,
   "sourceVersion": 3,
   "profileStatus": "COMPLETED",
+  "preferredTags": ["실용적인", "생활용품", "미니멀"],
+  "dislikedTags": ["캠핑용품"],
   "recommendedProductIds": [101, 205, 318]
 }
 ```
@@ -962,6 +966,8 @@ GET /api/internal/v1/recipients/{recipientUserId}/profile
 | `data.recipientUserId` | 안전한 양의 정수 | 필수 | N | 조회한 수신자 ID |
 | `data.sourceVersion` | 0 이상 정수 | 필수 | N | **저장된 프로필이 만들어진 버전**입니다. 현재 취향 데이터의 버전이 아닙니다 |
 | `data.profileStatus` | 문자열 | 필수 | N | `NONE`/`PENDING`/`COMPLETED`/`FAILED` (§2.3) |
+| `data.preferredTags` | 문자열 배열 | 필수 | N | `COMPLETED`가 아니면 빈 배열 |
+| `data.dislikedTags` | 문자열 배열 | 필수 | N | `COMPLETED`가 아니면 빈 배열 |
 | `data.recommendedProductIds` | 정수 배열, 최대 30개 | 필수 | N | `COMPLETED`가 아니면 빈 배열 |
 
 #### 응답 예시 · 200 OK
@@ -973,6 +979,8 @@ GET /api/internal/v1/recipients/{recipientUserId}/profile
     "recipientUserId": 9871,
     "sourceVersion": 3,
     "profileStatus": "COMPLETED",
+    "preferredTags": ["실용적인", "생활용품", "미니멀"],
+    "dislikedTags": ["캠핑용품"],
     "recommendedProductIds": [101, 205, 318]
   }
 }
@@ -984,8 +992,8 @@ GET /api/internal/v1/recipients/{recipientUserId}/profile
 
 | 상황 | 응답 |
 |---|---|
-| 분석 완료 | `profileStatus: "COMPLETED"` + 상품 ID 채움 |
-| 분석 중 | `profileStatus: "PENDING"`, 상품 ID는 빈 배열 |
+| 분석 완료 | `profileStatus: "COMPLETED"` + 태그·상품 ID 채움 |
+| 분석 중 | `profileStatus: "PENDING"`, 태그·상품 ID는 빈 배열 |
 | 아직 분석된 적 없음 | `profileStatus: "NONE"`, `sourceVersion: 0`, 빈 배열 |
 | 분석 실패 (§2.3 타임아웃 판정) | `profileStatus: "FAILED"`, 빈 배열 |
 | 해당 행 자체가 없음 | 위 "아직 분석된 적 없음"과 같은 형태로 정규화해 반환 |
@@ -1321,33 +1329,3 @@ AI Agent가 대화 도중 **도구(Tool)로 호출**해 저장된 프로필을 �
 |---|---|---|
 | 디바운스 최대 대기 상한 | 6시간 | AI팀 제안값 — 팀 확정 필요 |
 | `FAILED` 판정 타임아웃 | 10분 | AI팀 제안값 — BE 운영 기준에 맞게 조정 가능 |
-
----
-
-### AI 파트 변경 코멘트 — 2026-09-16 / emet (v3.2.7)
-
-`v3.2.6` 대비 **본문에 적용한 것**입니다. 팀원이 v3.2.6에서 바꾼 것(§1을 API 연동도·역할표·1.2 선택적 Profile 확장으로 재구성)은 그대로 두었고 외부 계약은 아래 두 가지만 다릅니다.
-
-## 1. 7.7·7.8에서 태그 필드 제거 — 태그는 AI가 보관
-
-| 항목 | 확정본 v3.2.6 | 이 버전 |
-|---|---|---|
-| 7.7 요청 본문 | `recipientUserId` · `sourceVersion` · `profileStatus` · `preferredTags` · `dislikedTags` · `recommendedProductIds` | **`preferredTags`·`dislikedTags` 삭제** |
-| 7.8 응답 `data` | 위와 같은 스키마 | **`preferredTags`·`dislikedTags` 삭제** |
-| §1.2 표 | "저장한 분석 결과와 추천 상품 ID" / "저장된 프로필·상태·버전 조회" | 추천 상품 ID만 / AI는 7.8을 호출하지 않음 |
-| 태그 저장 위치 | Backend (`recipient_profile_caches`) | **AI `ai_profile.recipient_profiles`** (사용자 ID PK) — 담당파트 상세설계서 §1.7 |
-
-**이유**: 태그는 AI가 만들고 AI(채팅·검색)만 쓰는 값입니다. Backend는 태그로 하는 일이 없고, AI는 외부용 2필드 외에 내부 3축·근거·검증 판정을 함께 보관해야 합니다. Backend 계약에서 빼면 추출 규칙을 바꿔도 계약이 흔들리지 않습니다.
-
-**Backend에 확인할 것**: (1) `recipient_profile_caches`의 태그 컬럼 삭제 (2) 7.8 유지 여부 — AI는 더 이상 호출하지 않으며 FE 상태 표시용이면 `profileStatus`·`recommendedProductIds`로 충분 (3) 사용자 데이터 삭제 시 AI 테이블 삭제 경로.
-
-## 2. 7.6 `reviews[].reviewText` — Nullable Y (2026-09-15 코멘트, 본문 반영)
-
-
-| 항목 | 확정본 v3.2.5 | 이 버전 |
-|---|---|---|
-| `reviews[].reviewText` | 필수 · Nullable **N** | 필수 · Nullable **Y** — 글이 없으면 `null` |
-| `reviews` 규칙 | (없음) | 리뷰는 **수정·삭제 없음**, 별점 필수·글 선택, 글 없는 리뷰도 포함 |
-| §2.1 `sourceVersion` | 취향·비선호·리뷰 "등록·수정" | 취향·비선호 "등록·수정", 리뷰 "등록" |
-
-**이유**: 서비스의 리뷰는 별점 필수·글 선택이고 작성 후 수정·삭제가 없습니다(2026-09-15 확인). 기존 계약은 `reviewText`가 null 불가라 **별점만 있는 리뷰를 보낼 방법이 없었습니다.** 별점만으로도 카테고리 수준 선호 신호가 되므로 제외하지 않고 `null`로 싣습니다. 리뷰 수정이 없으므로 디바운스의 근거는 취향·비선호 수정과 리뷰 연속 작성으로 좁혀집니다.
