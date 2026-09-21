@@ -1,6 +1,6 @@
 # 1. ERD 다이어그램
 
-<img width="auto" height="auto" alt="{746600AC-6668-4E6E-A196-4B4B1F7C6100}" src="https://github.com/user-attachments/assets/001040b2-ce86-4471-960f-9d368556aff6" />
+<img width="auto" height="auto" alt="image" src="https://github.com/user-attachments/assets/747a35c0-938e-4124-8652-48e094a64529" />
 
 ---
 
