@@ -1,7 +1,6 @@
 # 1. ERD 다이어그램
 
-<img width="auto" height="auto" alt="image" src="https://github.com/user-attachments/assets/dc87f70e-3939-45da-863c-f5638a649c3d" />
-
+<img width="auto" height="auto" alt="image" src="https://github.com/user-attachments/assets/c58ca07d-c134-42b3-a88d-84cf6c6687c3" />
 
 ---
 
@@ -607,105 +606,231 @@
 | `CHECK (expires_at > created_at)` | 생성 전에 만료되는 오류 방지 |
 | `CHECK (revoked_at IS NULL OR revoked_at >= created_at)` | 생성 전에 폐기되는 오류 방지 |
 
+---
 
-## 14. recipient_profiles
+## 14. `recipient_profiles`
 
-- 수신자별 AI 추천 생성 상태와 추천 결과의 버전을 관리하는 테이블
-- 사용자 한 명당 하나의 수신자 프로필만 유지한다.
-- 사용자의 취향·비선호 등 추천 기준 정보가 변경되었는지와 현재 저장된 AI 추천 결과가 최신 상태인지 판단하기 위해 사용한다.
+수신자별 AI 추천 프로파일의 처리 상태와 입력 변경 여부, 추천 결과 버전 및 재시도 상태를 관리한다.
 
-| 한국어 필드명 | 영문 필드명 | 데이터 타입 | Null 가능 여부 | 기본값 | 키 |
-| --- | --- | --- | --- | --- | --- |
-| 프로필 ID | `id` | BIGINT | N | Auto Increment | PK |
-| 수신자 ID | `recipient_id` | BIGINT | N | 없음 | FK → `users.id`, UNIQUE |
-| 프로필 상태 | `profile_status` | VARCHAR(20) | N | `'NONE'` |  |
-| 마지막 전송 시도 버전 | `source_version` | BIGINT | N | `0` |  |
-| 현재 저장된 추천 결과 버전 | `analyzed_source_version` | BIGINT | N | `0` |  |
-| 마지막 변경 시각 | `last_changed_at` | DATETIME | Y | NULL |  |
-| 최초 미반영 변경 시각 | `window_started_at` | DATETIME | Y | NULL |  |
-| 현재 PENDING 시작 시각 | `pending_since` | DATETIME | Y | NULL |  |
-| 생성 일시 | `created_at` | DATETIME | N | `now()` |  |
-| 수정 일시 | `updated_at` | DATETIME | N | `now()` |  |
+사용자 한 명은 최대 하나의 수신자 프로파일을 가진다. 비선호 카테고리가 변경되면 해당 프로파일의 변경 시각을 갱신하고, 스케줄러가 AI 추천 생성 요청 시점을 판단한다.
+
+| 한글명 | 컬럼명 | 타입 | NULL 허용 | 기본값 | 키/제약조건 | 설명 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 프로파일 ID | `id` | BIGINT | N | Auto Increment | PK | 수신자 프로파일 식별자 |
+| 수신자 ID | `recipient_id` | BIGINT | N | - | FK → `users.id`, UNIQUE | 추천 결과가 적용되는 사용자 ID |
+| 프로파일 상태 | `profile_status` | VARCHAR(20) | N | `NONE` | CHECK | AI 추천 프로파일 처리 상태 |
+| 마지막 전송 시도 버전 | `source_version` | BIGINT | N | `0` | CHECK (`source_version >= 0`) | AI 서버에 전송한 입력 데이터의 최신 버전 |
+| 현재 저장된 추천 결과 버전 | `analyzed_source_version` | BIGINT | N | `0` | CHECK (`analyzed_source_version >= 0`) | BE에 정상적으로 저장된 추천 결과의 버전 |
+| 재시도 횟수 | `retry_count` | TINYINT UNSIGNED | N | `0` | CHECK (`retry_count BETWEEN 0 AND 2`) | 현재 `source_version`의 AI 요청 재시도 횟수 |
+| 마지막 비선호 변경 시각 | `last_changed_at` | DATETIME | Y | NULL | - | 사용자의 비선호 카테고리가 마지막으로 변경된 시각 |
+| 최초 미반영 변경 시각 | `window_started_at` | DATETIME | Y | NULL | - | 아직 AI 추천에 반영되지 않은 변경 구간의 최초 시작 시각 |
+| 현재 PENDING 시작 시각 | `pending_since` | DATETIME | Y | NULL | - | 현재 버전의 AI 추천 요청이 PENDING 상태로 시작된 시각 |
+| 생성 일시 | `created_at` | DATETIME | N | `now()` | - | 프로파일 생성 시각 |
+| 수정 일시 | `updated_at` | DATETIME | N | `now()` | - | 프로파일 수정 시각 |
 
 ### 각 필드가 필요한 이유
 
 - `id`
-  - 수신자 프로필 자체를 고유하게 식별하기 위한 대리키
-  - `recipient_id`를 PK로 직접 사용하는 대신 별도의 PK를 두어 ORM 엔티티 식별 및 확장을 단순화
+  - 수신자 프로파일 자체를 고유하게 식별하기 위한 대리키
+  - `recipient_id`를 PK로 직접 사용하는 대신 별도의 PK를 두어 ORM 엔티티 식별과 향후 확장을 단순화
 
 - `recipient_id`
   - AI 추천 대상이 되는 사용자를 식별
   - `users.id`를 외래키로 참조
-  - 사용자 한 명당 하나의 수신자 프로필만 생성되도록 UNIQUE 제약 적용
+  - 사용자 한 명당 하나의 수신자 프로파일만 생성되도록 UNIQUE 제약 적용
 
 - `profile_status`
   - 해당 수신자의 AI 추천 처리 상태를 관리
-  - `NONE`, `PENDING`, `COMPLETED`, `FAILED` 등의 상태를 통해 추천 요청 및 처리 결과를 구분
+  - `NONE`, `PENDING`, `COMPLETED`, `FAILED` 상태를 통해 추천 요청 및 처리 결과를 구분
 
 - `source_version`
-  - 추천 생성의 기준이 되는 사용자 데이터의 변경 버전
-  - 취향, 비선호 등 AI 추천에 영향을 주는 데이터가 변경되었는지 판단하기 위해 사용
+  - AI 서버에 전달하는 추천 입력 데이터의 버전
+  - 취향 및 비선호 데이터 변경에 따라 새로운 추천 요청을 생성할 때 증가
+  - 동일 요청의 재시도에서는 기존 버전을 유지
 
 - `analyzed_source_version`
-  - 현재 저장된 AI 추천 결과가 어떤 `source_version`을 기준으로 생성되었는지 저장
-  - `source_version`과 비교하여 현재 추천 결과가 최신인지 판단
+  - 현재 BE에 정상적으로 저장된 추천 결과가 어떤 입력 버전을 기준으로 생성되었는지 저장
+  - `source_version`과 비교하여 현재 추천 결과가 최신 상태인지 판단
+
+- `retry_count`
+  - 현재 `source_version`에 대한 AI 추천 요청 재시도 횟수
+  - 최대 재시도 횟수를 제한하고 최종 실패 여부를 판단하기 위해 사용
 
 - `last_changed_at`
-  - AI 추천 입력 데이터가 마지막으로 변경된 시각
-  - 추천 재생성 여부 및 변경 시점 추적에 사용
+  - 사용자의 비선호 카테고리가 마지막으로 변경된 시각
+  - 마지막 변경 이후 일정 시간이 지났는지 확인하여 AI 추천 요청 시점을 결정하는 데 사용
 
 - `window_started_at`
-  - 아직 AI 추천 결과에 반영되지 않은 변경이 최초 발생한 시각
-  - 일정 시간 동안 발생하는 변경을 하나의 추천 갱신 단위로 처리하기 위한 기준 시각
+  - 아직 AI 추천에 반영되지 않은 변경이 최초 발생한 시각
+  - 변경이 반복되는 경우에도 최대 대기 시간을 판단하기 위한 기준으로 사용
 
 - `pending_since`
-  - 현재 추천 요청이 `PENDING` 상태로 전환된 시각
-  - 장시간 처리되지 않는 요청이나 비정상적인 PENDING 상태를 확인하기 위해 사용
+  - 현재 추천 요청이 `PENDING` 상태로 시작된 시각
+  - 일정 시간 이상 처리되지 않은 요청의 재시도 여부를 판단하는 데 사용
 
 - `created_at`
-  - 수신자 프로필이 최초 생성된 시각
+  - 수신자 프로파일이 최초 생성된 시각
 
 - `updated_at`
-  - 수신자 프로필 상태 또는 버전 정보가 마지막으로 수정된 시각
+  - 수신자 프로파일 상태 또는 버전 정보가 마지막으로 수정된 시각
 
-### 대리키를 기본키로 설정한 이유
+### `profile_status`
 
-`id`는 수신자 프로필 자체를 독립적으로 식별하기 위한 대리키이다.
-
-`recipient_id`를 PK로 직접 사용하는 대신 별도의 `id`를 PK로 두어 ORM 엔티티 식별과 향후 연관관계 확장을 단순화하였다.
-
-사용자 한 명당 하나의 수신자 프로필만 존재해야 하므로 `recipient_id`에는 별도로 UNIQUE 제약을 적용한다.
-
-### 제약 사항
-
-| 제약사항 | 설명 |
+| 상태 | 설명 |
 | --- | --- |
-| `PRIMARY KEY (id)` | 수신자 프로필을 고유하게 식별 |
-| `FOREIGN KEY (recipient_id)` | 실제 존재하는 사용자만 수신자 프로필을 가질 수 있도록 보장 |
-| `UNIQUE (recipient_id)` | 사용자 한 명당 하나의 수신자 프로필만 생성 가능 |
-| `CHECK (source_version >= 0)` | 추천 기준 버전이 음수가 되는 것을 방지 |
-| `CHECK (analyzed_source_version >= 0)` | 분석 완료 버전이 음수가 되는 것을 방지 |
-| `CHECK (profile_status IN ('NONE', 'PENDING', 'COMPLETED', 'FAILED'))` | 정의된 추천 처리 상태만 저장 |
-| `NOT NULL (recipient_id, profile_status, source_version, analyzed_source_version, created_at, updated_at)` | 추천 상태 관리에 필요한 필수값 보장 |
+| `NONE` | 아직 AI 추천 생성 요청이 없거나 초기 상태 |
+| `PENDING` | AI 서버에 추천 생성을 요청했고 결과를 기다리는 상태 |
+| `COMPLETED` | 현재 요청 버전의 추천 결과가 정상적으로 저장된 상태 |
+| `FAILED` | 재시도 한도를 초과했거나 추천 생성에 최종 실패한 상태 |
+
+### 주요 컬럼 관리 기준
+
+#### `source_version`
+
+AI 서버에 요청하는 추천 입력 데이터의 버전이다.
+
+- 새로운 입력 변경을 AI 서버에 요청하기 직전에 1 증가시킨다.
+- 같은 입력에 대한 재시도에서는 증가시키지 않는다.
+- AI 요청과 콜백에 동일한 `sourceVersion`을 사용한다.
+- 새로운 비선호 변경이 발생하여 새 추천 요청을 생성할 때만 다음 버전으로 증가한다.
+
+#### `analyzed_source_version`
+
+BE에 정상적으로 저장된 추천 결과의 버전이다.
+
+- AI 콜백 결과와 추천 상품 목록이 모두 정상적으로 저장된 경우에만 갱신한다.
+- 저장에 실패하면 기존 값을 유지한다.
+- 정상 저장 시 콜백의 `sourceVersion` 값으로 갱신한다.
+- 항상 `analyzed_source_version <= source_version`을 만족해야 한다.
+
+#### `retry_count`
+
+현재 `source_version` 요청의 재시도 횟수이다.
+
+- 최초 요청 시 `0`으로 초기화한다.
+- 동일한 `source_version`으로 재요청할 때마다 1 증가시킨다.
+- 최대 재시도 횟수는 2회이다.
+- 추천 결과가 정상적으로 저장되면 `0`으로 초기화한다.
+- 새 `source_version` 요청이 시작되면 이전 버전의 재시도 횟수와 관계없이 `0`으로 초기화한다.
+- 최대 재시도 횟수를 초과하면 `profile_status`를 `FAILED`로 변경한다.
+
+재시도 상태를 DB에 저장함으로써 서버가 재시작되거나 여러 BE 인스턴스가 동시에 동작하더라도 동일한 재시도 횟수를 기준으로 처리할 수 있다.
+
+#### `last_changed_at`
+
+사용자의 비선호 카테고리가 마지막으로 변경된 시각이다.
+
+- 비선호 카테고리가 변경될 때마다 현재 시각으로 갱신한다.
+- 마지막 변경 이후 일정 시간이 지나야 AI 추천 요청 대상이 된다.
+- 요청에 포함된 변경 사항만 존재하면 AI 요청이 정상 접수된 후 NULL로 초기화한다.
+
+#### `window_started_at`
+
+아직 추천 결과에 반영되지 않은 변경 구간의 최초 시작 시각이다.
+
+- 미반영 변경이 처음 발생했을 때만 현재 시각을 저장한다.
+- 같은 변경 대기 구간에서 비선호 카테고리가 다시 변경되더라도 기존 값을 유지한다.
+- 장기간 변경이 반복되는 경우에도 최대 대기 시간을 판단하는 기준으로 사용한다.
+- 요청에 포함된 변경 사항만 존재하면 AI 요청이 정상 접수된 후 NULL로 초기화한다.
+
+#### `pending_since`
+
+현재 버전의 추천 요청이 시작된 시각이다.
+
+- AI 서버가 요청을 정상 접수하면 현재 시각을 저장한다.
+- 추천 결과가 정상적으로 저장되면 NULL로 초기화한다.
+- 일정 시간 이상 PENDING 상태가 유지되면 재시도 대상을 조회하는 기준으로 사용한다.
+- 최종 실패 처리 시에도 NULL로 초기화한다.
+
+### 재시도 정책
+
+1. BE가 AI 서버로 새로운 추천 생성 요청을 보내기 전에 `source_version`을 증가시킨다.
+2. AI 서버가 요청을 정상 접수하면 다음과 같이 변경한다.
+   - `profile_status = PENDING`
+   - `pending_since = now()`
+   - `retry_count = 0`
+3. AI 결과 저장에 실패하면 기존 추천 결과와 `analyzed_source_version`을 유지한다.
+4. 정해진 재시도 대기 시간이 지난 후 동일한 `source_version`으로 재요청한다.
+5. 재요청 직전에 `retry_count`를 1 증가시킨다.
+6. 최대 2회까지 재시도한다.
+7. 추천 결과가 정상적으로 저장되면 다음과 같이 변경한다.
+   - `analyzed_source_version = source_version`
+   - `profile_status = COMPLETED`
+   - `pending_since = NULL`
+   - `retry_count = 0`
+8. 최대 재시도 횟수를 초과하면 다음과 같이 변경한다.
+   - `profile_status = FAILED`
+   - `pending_since = NULL`
+   - 기존 추천 결과는 유지
+
+### 기본키 설계
+
+`recipient_id`를 기본키로 직접 사용하지 않고 별도의 `id`를 대리키로 사용한다.
+
+- `id`
+  - 테이블 내부 식별을 위한 PK
+  - ORM 엔티티 매핑과 식별을 단순화
+
+- `recipient_id`
+  - `users.id`를 참조하는 FK
+  - 한 사용자당 최대 하나의 수신자 프로파일만 생성되도록 UNIQUE 제약 적용
+
+### 제약조건
+
+```sql
+CONSTRAINT uk_recipient_profiles_recipient
+    UNIQUE (recipient_id),
+
+CONSTRAINT chk_recipient_profiles_status
+    CHECK (
+        profile_status IN ('NONE', 'PENDING', 'COMPLETED', 'FAILED')
+    ),
+
+CONSTRAINT chk_recipient_profiles_source_version
+    CHECK (source_version >= 0),
+
+CONSTRAINT chk_recipient_profiles_analyzed_version
+    CHECK (
+        analyzed_source_version >= 0
+        AND analyzed_source_version <= source_version
+    ),
+
+CONSTRAINT chk_recipient_profiles_retry_count
+    CHECK (retry_count BETWEEN 0 AND 2)
+```
+
+### 권장 인덱스
+
+```sql
+CREATE INDEX idx_recipient_profiles_last_changed_at
+    ON recipient_profiles (last_changed_at);
+
+CREATE INDEX idx_recipient_profiles_window_started_at
+    ON recipient_profiles (window_started_at);
+
+CREATE INDEX idx_recipient_profiles_status_pending
+    ON recipient_profiles (profile_status, pending_since);
+```
 
 ---
 
-## 15. recipient_recommended_products
+## 15. `recipient_recommended_products`
 
-- 수신자별 AI 추천 상품 결과를 저장하는 테이블
-- AI 서버가 반환한 상품 배열의 순서를 `rank_order`로 관계형 데이터에 저장한다.
-- 한 수신자에게 여러 상품이 추천될 수 있고, 하나의 상품 역시 여러 수신자에게 추천될 수 있으므로 `recipient_profiles`와 `products` 사이의 N:M 관계를 연결하는 엔티티 역할을 한다.
-- 추천 결과의 과거 버전을 누적하지 않고, 새로운 추천 결과가 생성되면 해당 수신자의 기존 추천 데이터를 전체 교체하여 최신 결과만 유지한다.
+수신자별 AI 추천 상품과 추천 순서를 저장하는 테이블이다.
 
-| 한국어 필드명 | 영문 필드명 | 데이터 타입 | Null 가능 여부 | 기본값 | 키 |
-| --- | --- | --- | --- | --- | --- |
-| AI 추천 상품 ID | `id` | BIGINT | N | Auto Increment | PK |
-| 수신자 ID | `recipient_id` | BIGINT | N | 없음 | FK → `recipient_profiles.recipient_id` |
-| 상품 ID | `product_id` | BIGINT | N | 없음 | FK → `products.id` |
-| 배열 순위 | `rank_order` | TINYINT UNSIGNED | N | 없음 |  |
-| 결과 생성 버전 | `source_version` | BIGINT | N | 없음 |  |
-| 생성 일시 | `created_at` | DATETIME | N | `now()` |  |
-| 수정 일시 | `updated_at` | DATETIME | N | `now()` |  |
+AI 서버가 전달한 상품 ID 배열의 순서를 `rank_order`로 저장하며, 하나의 수신자에게 최대 30개의 추천 상품을 저장한다.
+
+추천 결과의 과거 버전을 누적하지 않고, 새로운 추천 결과가 생성되면 기존 추천 결과를 전체 교체하여 최신 결과만 유지한다.
+
+| 한글명 | 컬럼명 | 타입 | NULL 허용 | 기본값 | 키/제약조건 | 설명 |
+| --- | --- | --- | --- | --- | --- | --- |
+| AI 추천 상품 ID | `id` | BIGINT | N | Auto Increment | PK | 추천 상품 행 식별자 |
+| 수신자 ID | `recipient_id` | BIGINT | N | - | FK → `recipient_profiles.recipient_id` | 추천 결과가 적용되는 사용자 ID |
+| 상품 ID | `product_id` | BIGINT | N | - | FK → `products.id` | AI가 추천한 상품 ID |
+| 배열 순위 | `rank_order` | TINYINT UNSIGNED | N | - | CHECK (`rank_order BETWEEN 1 AND 30`) | AI 서버가 반환한 배열 내 상품 순위 |
+| 결과 생성 버전 | `source_version` | BIGINT | N | - | CHECK (`source_version >= 0`) | 해당 추천 결과를 생성한 입력 데이터 버전 |
+| 생성 일시 | `created_at` | DATETIME | N | `now()` | - | 추천 결과 생성 시각 |
+| 수정 일시 | `updated_at` | DATETIME | N | `now()` | - | 추천 결과 수정 시각 |
 
 ### 각 필드가 필요한 이유
 
@@ -723,11 +848,11 @@
 
 - `rank_order`
   - AI 서버가 반환한 추천 상품 배열의 순서를 저장
-  - 1~30 범위의 값을 사용하여 상품 목록을 AI 추천순으로 정렬하는 데 사용
+  - 1~30 범위의 값을 사용하여 상품 목록을 AI 추천순으로 정렬
 
 - `source_version`
   - 해당 추천 결과가 어떤 수신자 데이터 버전을 기준으로 생성되었는지 저장
-  - `recipient_profiles.analyzed_source_version`과 함께 현재 추천 결과의 기준 버전을 확인하는 데 사용
+  - 추천 결과 이력을 구분하기 위한 키가 아니라 현재 추천 결과가 어떤 입력 버전을 기반으로 생성되었는지 확인하기 위해 사용
 
 - `created_at`
   - 해당 추천 상품 결과가 최초 저장된 시각
@@ -739,30 +864,180 @@
 
 `id`는 하나의 AI 추천 상품 관계를 독립적으로 식별하기 위한 대리키이다.
 
-`(recipient_id, product_id)` 복합키를 PK로 사용하는 대신 단일 PK를 사용하여 ORM 엔티티 매핑과 관계 관리를 단순화하였다.
+`(recipient_id, product_id)`를 복합 PK로 사용하는 대신 단일 PK를 사용하여 ORM 엔티티 매핑과 관계 관리를 단순화하였다.
 
 동일한 수신자에게 동일한 상품이 중복 추천 결과로 저장되는 것은 허용하지 않으므로 `(recipient_id, product_id)`에는 별도로 UNIQUE 제약을 적용한다.
 
+### 저장 정책
+
+- AI 서버가 반환한 `recommendedProductIds` 배열 순서를 `rank_order`로 변환하여 저장한다.
+- 배열의 첫 번째 상품은 `rank_order = 1`로 저장한다.
+- 한 수신자에게 최대 30개의 상품을 저장한다.
+- 동일한 수신자와 상품 조합은 중복 저장할 수 없다.
+- AI 서버에서 추천 상품 배열과 정상적인 `rank_order`를 보장한다고 가정한다.
+- 따라서 `(recipient_id, rank_order)`에는 별도의 UNIQUE 제약을 두지 않는다.
+- 콜백의 `sourceVersion`이 현재 처리 대상 버전과 일치하는 경우에만 추천 결과를 반영한다.
+- 추천 상품 전체 저장과 `recipient_profiles` 상태 변경은 하나의 트랜잭션으로 처리한다.
+- 일부 상품만 저장되는 경우 전체 저장 실패로 간주하고 롤백한다.
+
 ### 추천 결과 교체 정책
 
-- 수신자별 추천 결과는 최신 결과만 유지한다.
-- 새로운 `source_version`에 대한 AI 추천 결과가 생성되면 기존 수신자의 추천 상품 데이터를 삭제한 후 새로운 추천 결과를 저장한다.
-- 따라서 과거 `source_version`별 추천 상품 이력을 동일 테이블에 누적하지 않는다.
-- `source_version`은 추천 결과의 이력을 구분하기 위한 복합 UNIQUE 키가 아니라, 현재 결과가 어떤 입력 버전을 기준으로 생성되었는지 확인하기 위해 저장한다.
-- AI 서버에서 상품 배열의 순서와 중복되지 않는 `rank_order`를 보장하므로 `(recipient_id, rank_order)`에는 별도의 UNIQUE 제약을 두지 않는다.
+추천 결과는 버전별 이력을 누적하지 않고 수신자별 최신 결과만 유지한다.
 
-### 제약 사항
+새로운 추천 결과를 저장할 때는 다음과 같이 처리한다.
 
-| 제약사항 | 설명 |
-| --- | --- |
-| `PRIMARY KEY (id)` | AI 추천 상품 관계를 고유하게 식별 |
-| `FOREIGN KEY (recipient_id)` | 실제 수신자 프로필에 대해서만 추천 결과를 저장 |
-| `FOREIGN KEY (product_id)` | 실제 존재하는 상품만 추천 결과에 저장 |
-| `UNIQUE (recipient_id, product_id)` | 한 수신자에게 동일 상품이 중복 저장되는 것을 방지 |
-| `CHECK (rank_order BETWEEN 1 AND 30)` | AI 추천 순위를 1~30 범위로 제한 |
-| `NOT NULL (recipient_id, product_id, rank_order, source_version, created_at, updated_at)` | 추천 결과 저장에 필요한 필수값을 보장 |
+1. `recipient_profiles` 행을 조회하고 현재 처리 대상 `sourceVersion`인지 검증한다.
+2. AI 서버가 전달한 추천 상품 ID 배열을 검증한다.
+3. 해당 수신자의 기존 추천 상품 데이터를 삭제한다.
+4. 새로운 추천 결과를 `rank_order` 순서와 함께 저장한다.
+5. 전체 추천 상품 저장이 성공한 경우에만 프로파일 상태를 갱신한다.
+   - `analyzed_source_version = sourceVersion`
+   - `profile_status = COMPLETED`
+   - `pending_since = NULL`
+   - `retry_count = 0`
+6. 처리 도중 오류가 발생하면 전체 트랜잭션을 롤백하여 기존 추천 결과를 유지한다.
+
+### `source_version`을 UNIQUE 조건에 포함하지 않는 이유
+
+추천 결과는 과거 버전별 데이터를 누적하는 방식이 아니라 새로운 결과가 생성될 때 기존 데이터를 전체 교체하는 방식이다.
+
+따라서 하나의 수신자에 대해 동시에 여러 `source_version`의 추천 결과가 존재하지 않는다.
+
+`source_version`은 추천 상품 행의 유일성을 결정하기 위한 값이 아니라, 해당 결과가 어떤 입력 데이터 버전을 기준으로 생성되었는지 확인하기 위한 용도로 사용한다.
+
+따라서 추천 상품 중복 방지는 다음 제약으로 처리한다.
+
+```sql
+UNIQUE (recipient_id, product_id)
+```
+
+### 제약조건
+
+```sql
+CONSTRAINT uk_recipient_recommended_product
+    UNIQUE (recipient_id, product_id),
+
+CONSTRAINT chk_recipient_recommended_rank_order
+    CHECK (rank_order BETWEEN 1 AND 30),
+
+CONSTRAINT chk_recipient_recommended_source_version
+    CHECK (source_version >= 0)
+```
+
+### 권장 인덱스
+
+수신자별 AI 추천 상품을 `rank_order` 순서로 조회하는 것이 주요 조회 패턴이므로 다음 인덱스를 사용한다.
+
+```sql
+CREATE INDEX idx_recipient_recommended_products_recipient_rank
+    ON recipient_recommended_products (
+        recipient_id,
+        rank_order
+    );
+```
+
+`UNIQUE (recipient_id, product_id)`는 동일 상품의 중복 저장을 막기 위한 정합성 제약이고,
+
+`(recipient_id, rank_order)` 인덱스는 특정 수신자의 추천 상품을 추천 순서대로 조회하기 위한 조회 성능 최적화 목적이다.
+
+### 조회 기준
+
+현재 추천 상품 결과는 최신 결과만 유지하기 때문에 특정 수신자의 데이터를 `rank_order` 순서로 조회한다.
+
+```sql
+SELECT
+    product_id,
+    rank_order,
+    source_version
+FROM recipient_recommended_products
+WHERE recipient_id = :recipientId
+ORDER BY rank_order ASC;
+```
+
+추천 상품에 품절, 삭제 또는 판매 중지된 상품이 포함된 경우 해당 상품을 제외하고 반환한다.
+
+부족한 상품 수를 일반 상품으로 보충할지는 상품 탐색 API의 추천 정렬 정책에 따라 처리한다.
+
 ---
 
+## 복합 인덱스 추가
+
+```sql
+-- 수신자 AI 추천 프로파일
+
+CREATE UNIQUE INDEX uk_recipient_profiles_recipient
+    ON recipient_profiles (recipient_id);
+
+CREATE INDEX idx_recipient_profiles_last_changed_at
+    ON recipient_profiles (last_changed_at);
+
+CREATE INDEX idx_recipient_profiles_window_started_at
+    ON recipient_profiles (window_started_at);
+
+CREATE INDEX idx_recipient_profiles_status_pending
+    ON recipient_profiles (
+        profile_status,
+        pending_since
+    );
+
+
+-- AI 추천 상품
+
+CREATE UNIQUE INDEX uk_recipient_recommended_products_recipient_product
+    ON recipient_recommended_products (
+        recipient_id,
+        product_id
+    );
+
+CREATE INDEX idx_recipient_recommended_products_recipient_rank
+    ON recipient_recommended_products (
+        recipient_id,
+        rank_order
+    );
+```
+
+---
+
+## 테이블 간 관계 추가
+
+| 부모 테이블 | 자식 테이블 | FK | 관계 | 식별 여부 | 이렇게 설정한 이유 |
+| --- | --- | --- | --- | --- | --- |
+| `users` | `recipient_profiles` | `recipient_id` | 1 : 0..1 | 비식별 | `recipient_profiles`는 자체 PK `id`를 가지며 사용자 한 명당 하나의 수신자 프로파일만 존재하도록 `recipient_id`에 UNIQUE 제약을 적용했기 때문 |
+| `recipient_profiles` | `recipient_recommended_products` | `recipient_id` | 1 : 0..N | 비식별 | 하나의 수신자 프로파일에는 여러 AI 추천 상품이 존재할 수 있으며 `recipient_recommended_products`는 자체 PK `id`를 가지기 때문 |
+| `products` | `recipient_recommended_products` | `product_id` | 1 : 0..N | 비식별 | 하나의 상품은 여러 수신자에게 추천될 수 있으며 `product_id`는 추천 상품 테이블의 PK가 아닌 일반 FK이기 때문 |
+
+### 전체 관계 구조
+
+```text
+users
+  1
+  │
+  │ 0..1
+  ▼
+recipient_profiles
+  1
+  │
+  │ 0..N
+  ▼
+recipient_recommended_products
+  N
+  │
+  │ 1
+  ▼
+products
+```
+
+`recipient_profiles`와 `products`는 전체적으로 N:M 관계이며, `recipient_recommended_products`가 두 테이블 사이의 연결 엔티티 역할을 한다.
+
+각 `recipient_recommended_products` 행은 하나의 수신자와 하나의 상품을 연결하지만, 하나의 수신자는 여러 추천 상품을 가질 수 있고 하나의 상품 역시 여러 수신자에게 추천될 수 있다.
+
+### 삭제 정책
+
+- `users`와 연결된 `recipient_profiles` 데이터가 존재하는 상태에서 사용자가 물리적으로 삭제되는 것을 방지하기 위해 `recipient_profiles.recipient_id`에는 `ON DELETE RESTRICT`를 적용한다.
+- `recipient_profiles`를 물리적으로 삭제하는 경우 해당 프로파일에 종속된 추천 상품도 함께 삭제할 수 있도록 `recipient_recommended_products.recipient_id`에는 `ON DELETE CASCADE` 적용을 고려할 수 있다.
+- `products`는 소프트 삭제를 사용하므로 추천 상품과 연결되어 있더라도 일반적으로 물리 삭제하지 않고 `deleted_at`을 통해 삭제 상태를 관리한다.
+
+---
 ## 복합 인덱스 선정
 
 ```sql
