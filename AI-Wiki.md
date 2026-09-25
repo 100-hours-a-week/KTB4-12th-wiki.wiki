@@ -4,7 +4,7 @@
 
 - [AI Repository](https://github.com/100-hours-a-week/KTB4-12th-AI)
 - [상품 검색 데모](https://wjo-ai-search-demo.hf.space/) — 접속 토큰은 Discord에서 별도 공유
-- [검색기 실행·연동 안내](상품-검색기-실행-안내) — 웹 체험, Docker 이미지, 현재 구현 상태
+- [검색기 실행·연동 안내](상품-검색기-실행-안내) — Docker 실행, API 호출, 데이터 준비
 
 <br />
 
