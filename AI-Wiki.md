@@ -1,7 +1,10 @@
 # 선잘알 AI Wiki
 
-### [서비스 바로가기](#)
-[AI Repository](https://github.com/100-hours-a-week/KTB4-12th-AI)
+### 바로가기
+
+- [AI Repository](https://github.com/100-hours-a-week/KTB4-12th-AI)
+- [상품 검색 데모](https://wjo-ai-search-demo.hf.space/) — 접속 토큰은 Discord에서 별도 공유
+- [검색기 실행·연동 안내](상품-검색기-실행-안내) — 웹 체험, Docker 이미지, 현재 구현 상태
 
 <br />
 
@@ -73,9 +76,9 @@ MVP의 비선호 카테고리 우선순위 정렬(PB4)은 Backend에서 처리�
 
 ## 기술 스택
 
-2026-09-14 확정: **Python·FastAPI·Uvicorn + AI 전용 PostgreSQL·pgvector**. DB 연동은 SQLAlchemy·psycopg, 마이그레이션은 Alembic, 외부 HTTP는 HTTPX를 사용한다.
+통합 AI 서비스 설계(2026-09-14)의 기준은 **Python·FastAPI·Uvicorn + AI 전용 PostgreSQL·pgvector**다. DB 연동은 SQLAlchemy·psycopg, 마이그레이션은 Alembic, 외부 HTTP는 HTTPX를 사용한다. [선정 이유](서비스-아키텍처-모듈화#5-기술-선정) · [DB 설계](서비스-아키텍처-구현-상세#16-postgresql-저장-설계)
 
-초기 검색은 조건 필터 + exact search이며 별도 검색 서버·DB Queue는 도입하지 않는다. LLM·임베딩 모델, 한국어 키워드 처리와 운영 수치는 검증 후 정한다. [선정 이유](서비스-아키텍처-모듈화#5-기술-선정) · [DB 설계](서비스-아키텍처-구현-상세#16-postgresql-저장-설계)
+현재 공유한 검색기는 **독립 FastAPI HTTP 서비스**로, Kiwi·BM25F와 Jina nano 임베딩 검색을 사용한다. 상품·벡터는 파일 snapshot으로 관리하며 실행에 PostgreSQL·pgvector나 MCP가 필요하지 않다. 챗봇·프로파일러 및 실제 Backend와의 연동은 아직 검증하지 않았다. [구현·실행 기준](상품-검색기-실행-안내)
 
 <br />
 
