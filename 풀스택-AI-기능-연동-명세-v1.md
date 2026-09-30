@@ -4,11 +4,35 @@
 |---|---|
 | 작성자 | Dylan |
 | 계약 기준일 | 2026-09-09, camelCase |
-| 문서 정리 | 2026-09-09, 합의된 채팅 질문 상한 200자 복원 |
+| 문서 정리 | 2026-09-30, 현재 구현·테스트 환경·연동 준비 조건 반영 |
 | 대상 | FE·Backend 구현 담당자 |
-| 범위 | 채팅 API·SSE, Backend 상품 export와 DB 반영 요청 |
+| 범위 | 채팅 API·SSE, 상품·카테고리 동기화, Backend DB 반영 요청, 선택적 취향 조회 |
 
-AI 채팅 연동과 상품 export는 이 문서를 기준으로 합니다. 로그인, 친구, 일반 상품 조회처럼 이미 있는 기능은 각 도메인 명세를 따릅니다. AI 내부 DB, Worker, embedding, pgvector 구현은 풀스택 범위에 포함하지 않습니다.
+AI 채팅 연동과 상품 export는 이 문서를 기준으로 합니다. 로그인, 친구, 일반 상품 조회처럼 이미 있는 기능은 각 도메인 명세를 따릅니다. AI 내부 실행·저장·검색 인덱스는 풀스택 범위에 포함하지 않습니다. 별도 Worker·DB Queue·pgvector 도입을 요구하는 문서가 아닙니다.
+
+## 현재 연동 상태 · 2026-09-30
+
+**AI 서버에 직접 연결하는 시험은 가능하지만, 제품 FE → Backend → AI 통합 완료를 뜻하지 않습니다.** 아래 Backend 공개 경로·binding·export는 구현 계약이며 배포된 API 목록이 아닙니다.
+
+| 구분 | 확인된 범위와 남은 일 |
+|---|---|
+| AI 채팅 | 네 API, PostgreSQL 대화·이벤트 저장, SSE 복구·취소 구현. 실제 서비스 프록시 환경의 검증은 별도 |
+| FE·Backend | 원격 `develop` FE `b8dc80a`, BE `d3f0f2c`에서 채팅 화면·채팅 컨트롤러·SSE 중계·상품 export 경로를 찾지 못함. 다른 작업 브랜치·운영 배포 상태까지 확인한 것은 아님 |
+| 상품 데이터 | 파일 snapshot 기반 검색기와 export 갱신 도구 준비. 실제 Backend export·카테고리 인증 및 상품 ID 일치 확인 필요 |
+| 수신자 취향 | AI 조회 어댑터 준비. 9월 29일 검증 기록상 HF의 실사용자 연결은 비활성. v2 기본 채팅의 필수 선행조건 아님 |
+
+### 연결 테스트 환경
+
+| 환경 | API origin | 용도 |
+|---|---|---|
+| 실제 모델 | `https://wjo-ai-chat-demo.hf.space` | 실제 검색·모델 응답과 추천 품질 확인. [연결 안내·클라이언트](https://wjo-ai-chat-demo.hf.space/guide) |
+| 고정 응답 Mock | `https://wjo-ai-chat-mock.hf.space` | 모델 호출 없이 API·SSE·오류·취소 반복 시험. [시나리오·클라이언트](https://wjo-ai-chat-mock.hf.space/guide) |
+
+두 환경의 기본 네 API와 `{message}` 요청·SSE 계약은 같습니다. 웹·문서는 팀 접속 인증, API는 서비스 Bearer 토큰이 필요하며 토큰은 Backend에만 보관합니다. 각 `/guide/backend-client.py`에서 인증 후 독립 Python 클라이언트를 받을 수 있습니다. `/demo/*`는 AI 팀용 화면 경로로 제품 Backend 연동 대상이 아닙니다.
+
+Mock 질문은 `/mock cards`, `/mock text`, `/mock no_match`, `/mock slow`, `/mock failed`입니다. `/healthz`의 `mode: mock`을 먼저 확인합니다. Mock은 별도 테스트 DB를 사용하며 가상 상품 ID를 반환하므로 실제 상품 상세 조회·추천 품질의 검증 자료로 쓰지 않습니다. 실제 모델 서버도 검색 snapshot의 상품 ID와 현재 Backend DB가 일치하는지 대조해야 합니다.
+
+HF에서는 간헐적 HTML `502/503`이 관측됐습니다. 게이트웨이 오류가 항상 공통 JSON 형식이라고 가정하지 않고, 응답 유실 시 원래 UUID·질문으로 복구합니다. 현재 시험 환경을 운영 가용성·부하 검증 완료로 안내하지 않습니다.
 
 ## 빠른 찾기
 
@@ -20,6 +44,7 @@ AI 채팅 연동과 상품 export는 이 문서를 기준으로 합니다. 로�
 - [상품 전체 동기화](#6-상품-전체-동기화)
 - [Backend DB 반영](#7-backend-db-반영)
 - [구현 확인표](#8-구현-확인표)
+- [선택적 수신자 취향 연결](#9-선택적-수신자-취향-연결)
 
 ## 1. 먼저 보는 구현 범위
 
@@ -32,6 +57,8 @@ AI 채팅 연동과 상품 export는 이 문서를 기준으로 합니다. 로�
 | FE | `GET` | `/api/v1/recommendations/conversations/{conversationId}/turns/{turnId}/events` | 답변 이벤트 구독·재생 |
 | FE | `PUT` | `/api/v1/recommendations/conversations/{conversationId}/turns/{turnId}/cancellation` | 답변 생성 취소 |
 | AI | `GET` | `/internal/v1/ai/products/export` | 전체 상품 동기화 |
+
+검색기에는 위 export와 함께 카테고리 계층 자료가 필요합니다(§6.2). 서비스 인증 경로는 Backend와 확인해야 합니다. 선택적 수신자 프로필 조회는 §9에서 별도로 다룹니다. 경로의 `/api` 접두사가 프록시에서 제거되는지 확인하고, 외부 URL과 Backend 컨트롤러 경로를 구분합니다.
 
 Backend는 위 API와 함께 AI의 `/v1/chat` API를 호출하는 연동 코드를 둡니다. 채팅 실행과 SSE 이벤트 생성은 AI가 담당합니다.
 
@@ -66,7 +93,7 @@ sequenceDiagram
 | 사용자 확인 | Backend의 기존 로그인·접근 정책 사용 |
 | FE → Backend 인증 | 로그인 Access Token |
 | Backend → AI 인증 | 서비스 토큰. 로그인 토큰은 전달하지 않음 |
-| AI → Backend 인증 | 상품 export용 서비스 토큰 |
+| AI → Backend 인증 | 상품·카테고리 동기화와 선택적 프로필 조회의 서비스 인증. 카테고리 조회의 허용 경로·토큰 검증 방식은 합의 필요 |
 | 채팅의 상품 데이터 | `productId`, `reason` |
 | 카드의 최신 정보 | 기존 Backend 상품 API에서 조회 |
 
@@ -84,9 +111,6 @@ sequenceDiagram
 | export | Backend 상품 목록을 AI에 한 번에 전달하는 응답 |
 
 ### ID와 입력
-
-
-
 
 숫자 ID는 FE의 JavaScript에서도 안전하게 다룰 수 있도록 `1..9007199254740991` 범위만 사용합니다.
 
@@ -233,6 +257,7 @@ HTTP 오류 응답은 아래 형식입니다. `message`는 안내, `error.code`�
 | `403` | 로그인 사용자의 접근 권한 없음 |
 | `404` | Conversation·Turn 없음 또는 만료 |
 | `409` | ID·입력 충돌, 동시 Turn 또는 잘못된 cursor |
+| `413` | 요청 본문 크기 제한 초과. 질문 길이 초과의 `400`과 구분 |
 | `429` | 요청 제한. 같은 UUID로 재시도 가능 |
 | `503` | AI 연결·인증·처리 실패. 같은 UUID로 재시도 가능 |
 
@@ -353,6 +378,8 @@ Accept: text/event-stream
 
 Backend는 AI에서 받은 SSE를 버퍼링하거나 변환하지 않고 전달합니다.
 
+Backend HTTP 클라이언트와 외부 프록시 모두 스트리밍을 유지합니다. 프록시 버퍼링·응답 압축을 끄고, `X-Accel-Buffering: no`가 실제 경로에 적용되는지 확인합니다. 현재 AI heartbeat는 10초이므로 읽기 유휴 제한은 30초 이상으로 설정하고, 요청 전체 제한은 AI 생성 상한 180초에 연결 여유를 더해 설정합니다. heartbeat 수신은 답변 완료를 뜻하지 않습니다.
+
 ```http
 Content-Type: text/event-stream
 Cache-Control: no-store, no-transform
@@ -416,12 +443,20 @@ AI가 `turnId`가 해당 Conversation에 속하는지 확인합니다. Backend�
 | AI 응답·상황 | Backend 공개 API 처리 |
 |---|---|
 | `200`, `201`, `202` | 상태와 본문을 그대로 전달 |
-| `400`, `404`, `409`, `429` | 같은 HTTP status와 오류 본문 전달 |
+| `400`, `404`, `409`, `413`, `429` | 같은 HTTP status와 오류 본문 전달 |
 | AI `401`, `403` | 사용자 인증 오류로 보이지 않도록 `503` 반환 |
 | AI `5xx`, 연결 실패, timeout | `503` 반환. 같은 UUID로 재시도 가능 |
 | SSE `200` 응답 시작 뒤 upstream 단절 | 이벤트를 만들지 않고 연결 종료. FE가 재연결 |
 
 Backend가 임의의 `turn.finished` 이벤트를 만들지는 않습니다. 종료 이벤트는 AI가 저장한 뒤 전송해야 재연결에서도 같은 상태를 복구할 수 있습니다.
+
+AI가 `429/503`과 함께 `Retry-After`를 보내면 Backend도 전달하고 FE는 해당 대기 시간을 따릅니다. 헤더가 없으면 간격을 늘려 재시도합니다. 처리 결과를 모르는 재시도에는 같은 UUID·같은 질문을 사용하며, `413`은 본문을 수정하지 않은 자동 재시도 대상이 아닙니다. SSE 시작 뒤 단절은 HTTP 오류로 바꾸거나 성공으로 확정하지 않고 §5의 복구 절차를 따릅니다.
+
+### 실제 모델 서버의 선택적 모델 지정
+
+제품 기본 계약은 기존 `{message}`를 유지합니다. 실제 모델 AI API는 선택 필드 `model`(OpenRouter `provider/model` ID)을 지원하며 생략하면 AI 서버 기본 모델을 사용합니다. 모델 선택을 제품 FE·Backend 공개 API에 노출하는 것은 별도 합의 사항이며, 이 문서의 FE 질문 요청에 자동으로 추가하지 않습니다.
+
+Backend가 별도 시험에서 `model`을 지정했다면 같은 Turn UUID 재전송 시 **지정 여부와 값을 유지**합니다. 같은 UUID에 다른 모델을 보내면 `409`입니다. Mock 서버에는 `model`을 보내지 않습니다(`400`). 최신 모델 선택 예제는 [실행 안내](https://wjo-ai-chat-demo.hf.space/guide)를 따릅니다.
 
 ## 5. SSE 이벤트와 FE 처리
 
@@ -610,6 +645,21 @@ export의 아래 필드는 키를 모두 포함합니다. `description`은 값�
 
 상품 vector 검색은 export 이후 AI 내부에서 수행합니다. Backend 범위는 전체 상품을 일관되게 반환하는 곳까지입니다.
 
+### 6.2 카테고리 계층과 실제 갱신 절차
+
+현재 검색 갱신 도구는 **상품 export와 카테고리 계층을 함께 입력**받습니다. 카테고리는 BE `develop`의 `GET /products/categories` 응답인 `{message, data: {categories: [{categoryId, name, children: [{categoryId, name}]}]}}`를 기준으로 합니다. 각 상품의 `categoryId`·`categoryName`은 하위 카테고리와 일치해야 하며, 두 자료가 불일치하면 갱신을 거부합니다. 평면 목록·페이지네이션 응답을 가정하지 않습니다.
+
+**인증은 공동 확인이 필요합니다.** 현재 도구는 두 URL에 동일한 `BACKEND_SERVICE_TOKEN`을 보내지만, BE 카테고리 API는 사용자 JWT 인증을 사용합니다. export용 서비스 토큰만으로 접근된다고 가정하지 않습니다. 기존 API에 서비스 인증을 추가할지, 동일 응답의 내부 경로를 제공할지 Backend와 결정한 뒤 URL을 설정합니다. 새 내부 경로를 이 문서에서 임의로 확정하지 않습니다.
+
+| 갱신 항목 | 현재 구현 |
+|---|---|
+| 호출 시점 | AI 측에서 동기화 명령 실행. 채팅 메시지마다 Backend 전체 상품을 조회하지 않음. 자동 스케줄러 없음 |
+| 적용 | 기본은 검증·변경량 확인. `--apply` 시 임베딩·인덱스 검증 후 활성 snapshot 교체, 실패 시 기존 자료 유지 |
+| 연결 | export·categories는 동일 origin. 리다이렉트 금지, HTTPS 기본. 신뢰하는 사설망 HTTP는 명시적 설정 필요 |
+| 상품 카드 | export에 이미지가 없으므로 생성하지 않음. 제품 화면은 §5의 Backend 상품 상세로 보완 |
+
+실행 명령·배포 설정은 [상품 검색기 실행 안내](https://github.com/100-hours-a-week/KTB4-12th-wiki/wiki/상품-검색기-실행-안내)를 따릅니다. export와 카테고리의 실제 접속·인증·ID 대조를 통과하기 전에는 실데이터 동기화 완료로 보지 않습니다.
+
 ## 7. Backend DB 반영
 
 JSON 이름과 DB 컬럼은 아래처럼 매핑합니다. camelCase 개정 때문에 DB 컬럼을 바꾸지 않습니다. 이 절은 AI 측의 반영 요청이며 Backend ERD·실제 테이블에 반영되었다는 확인이 아닙니다. 표의 UUID·시간 타입은 논리 타입으로 보고, Backend DBMS의 실제 저장 타입은 Backend가 결정합니다.
@@ -674,7 +724,24 @@ embedding, pgvector index와 채팅 실행 데이터는 AI가 관리하며 Backe
 |---|---|
 | FE | UUID 생성·재사용, SSE 누적·복구, 취소, 상품 카드 최신 정보 조회 |
 | Backend 공개 API | 채팅 API 4개, 로그인과 Conversation binding 확인 |
-| Backend AI 연동 | 서비스 토큰, AI API 4개 호출, 오류 매핑, SSE 무버퍼 중계 |
-| Backend 상품 | 전체 export API 1개, 삭제 행 제외, 재고 0 상품은 `available: false` |
+| Backend AI 연동 | 서비스 토큰, AI API 4개 호출, `413`·`Retry-After` 처리, SSE 무버퍼·무압축 중계와 timeout |
+| Backend 상품 | 전체 export와 카테고리 계층 조회의 서비스 인증 확인, 삭제 행 제외, 재고 0 상품은 `available: false`, 실제 상품 ID 대조 |
 | Backend DB | binding 테이블 1개 추가, 기존 상품 컬럼 갱신 규칙 확인 |
 | AI | `/v1/chat` API와 저장형 SSE 제공. 풀스택 서버의 구현 대상은 아님 |
+
+연결 검증은 Mock에서 텍스트·카드·카드 없는 완료·부분 실패·취소를 확인한 뒤, 실제 서비스 경로에서 권한 검사·응답 유실 후 같은 UUID 재시도·SSE 단절 복구·상품 상세 결합을 확인합니다. Mock 카드 표시 시험에 필요한 상품 자료는 테스트 fixture로 분리합니다. 취향 조회는 활성화할 경우에만 아래 항목을 추가합니다.
+
+## 9. 선택적 수신자 취향 연결
+
+v2 기본 채팅은 사용자가 대화에서 알려준 조건으로 동작할 수 있습니다. 실사용자 취향 연결을 필수 선행조건으로 만들지 않으며, 리뷰 기반 개인화 등 후속 범위와 구분합니다.
+
+| 항목 | 현재 구현·계약 |
+|---|---|
+| 방향·경로 | AI → Backend, `GET /api/internal/v1/recipients/{recipientUserId}/profile` ([모델 API §7.8](https://github.com/100-hours-a-week/KTB4-12th-wiki/wiki/모델-API-설계#78-수신자-프로필-캐시-조회)) |
+| 호출 시점 | 설정이 활성화된 실제 사용자 대화에서 **각 새 답변 생성 초기에 조회**. 현재 구현은 LLM이 필요할 때마다 도구를 호출하는 방식이 아님 |
+| 사용자 식별 | Conversation에 바인딩된 수신자의 `users.id`를 AI 서버가 주입. 모델이나 사용자 메시지가 임의 ID를 선택하지 않음 |
+| 설정 | `BACKEND_PROFILE_URL`(Backend origin)과 `BACKEND_PROFILE_TOKEN`을 함께 설정. 프록시의 `/api` 처리 확인 필요 |
+| 응답·실패 | `COMPLETED` 프로필만 활용. 미설정·미완료·조회 실패·ID 불일치는 프로필 없이 대화 조건으로 진행 |
+| 확인 범위 | AI 어댑터·가상 취향 시험과 실제 사용자 DB 연결은 별개. Backend API·서비스 인증 준비 후 활성화하고 실제 연결 확인 |
+
+프로필 부재·분석 미완료는 계약상 HTTP `200`과 `profileStatus`로 표현합니다. 오류가 발생해도 현재 AI 구현은 채팅 전체를 중단하지 않습니다. 과거 문서의 도구 호출 시점 설명과 구분하며, 조회 주기를 바꾸려면 별도로 합의합니다. 기존 대화 복구·SSE 재생만으로 새 답변이나 프로필 조회를 다시 시작하지 않습니다.
