@@ -113,78 +113,9 @@ sequenceDiagram
 
 ### 6.1 Backend 제공 · 상품 전체 export
 
-AI가 상품 데이터를 갱신하고 싶을 때 호출합니다. Backend에 별도 호출 주기나 scheduler는 두지 않습니다.
+`GET /internal/v1/ai/products/export`의 요청·응답 필드·JSON 예제·오류·일관 읽기 규칙은 [모델 API §7.9](모델-API-설계#79-상품-전체-export)에서 관리합니다. Backend가 전체 상품 스냅샷을 제공하고 AI가 동기화 명령으로 가져갑니다. Body·Query 없이 AI 서비스 토큰으로 호출하며 채팅 메시지마다 요청하지 않습니다.
 
-#### 요청
-
-```http
-GET /internal/v1/ai/products/export
-Authorization: Bearer <service_token>
-Accept: application/json
-```
-
-Body와 Query는 없습니다. `data.products`에는 삭제되지 않고 카테고리가 유효한 전체 상품을 `productId` 오름차순으로 담습니다. 재고가 없는 상품도 `available: false`로 포함합니다.
-
-#### 성공 응답 · 200 OK
-
-```json
-{
-  "message": "상품 목록을 조회했습니다.",
-  "data": {
-    "generatedAt": "2026-09-04T09:00:00Z",
-    "products": [
-      {
-        "productId": 1203,
-        "name": "데일리 텀블러",
-        "brand": "브랜드명",
-        "description": "가볍게 들고 다니기 좋은 텀블러",
-        "categoryId": 12,
-        "categoryName": "리빙",
-        "price": 79000,
-        "available": true,
-        "updatedAt": "2026-09-04T08:30:00Z"
-      }
-    ]
-  }
-}
-```
-
-JSON 예시는 원소 1개만 표시합니다. 실제 응답에는 조건에 맞는 전체 상품이 들어갑니다.
-
-#### 응답 필드
-
-export의 아래 필드는 키를 모두 포함합니다. `description`은 값이 없으면 `null`이며 키를 생략하지 않습니다. `brand`는 현행 문자열 계약을 따르고, 원본 값이 없는 상품의 처리 정책은 Backend 확인 대상입니다.
-
-| 응답 필드 | 타입 | 원본·계산 | 설명 |
-|---|---|---|---|
-| `data.generatedAt` | UTC ISO 8601 | Backend 생성 시각 | 목록을 만든 시각 |
-| `data.products` | array | 동일 스냅샷의 일관 읽기 결과 | 동기화 대상 전체 상품 |
-| `data.products[].productId` | 안전한 양의 정수 | `products.id` | 상품 ID |
-| `data.products[].name` | 문자열 | `products.name` | 상품명 |
-| `data.products[].brand` | 문자열 | `products.brand` | 브랜드명 |
-| `data.products[].description` | 문자열 또는 `null` | `products.description` | 상품 설명 |
-| `data.products[].categoryId` | 안전한 양의 정수 | `products.category_id` | 카테고리 ID |
-| `data.products[].categoryName` | 문자열 | `categories.name` | 카테고리명 |
-| `data.products[].price` | 0 이상 정수 | `products.price` | 현재 가격 |
-| `data.products[].available` | boolean | Backend의 판매 가능 판정 | 현재 판매·추천 가능 여부. 별도 상태 정책이 없는 현재 ERD에서는 `quantity > 0` |
-| `data.products[].updatedAt` | UTC ISO 8601 | 상품과 카테고리 DB 컬럼 `updated_at` 중 늦은 값 | 이름·브랜드·설명·카테고리·가격·재고가 마지막으로 바뀐 시각 |
-
-| 처리 | 기준 |
-|---|---|
-| 조회 일관성 | 단일 일관 읽기 또는 동일 스냅샷을 유지하는 트랜잭션; read-only만으로는 불충분 |
-| 제외 대상 | `products.deleted_at` 또는 `categories.deleted_at`이 있는 행 |
-| 재고 0 | 목록에는 포함하고 `available: false` 반환 |
-| 정렬 | `productId` 오름차순 |
-| 호출 시점 | AI가 결정 |
-
-| HTTP | 의미 |
-|---:|---|
-| `200` | 전체 목록 반환. 상품이 없으면 `data.products: []` |
-| `401` | 서비스 토큰 오류 |
-| `403` | 서비스 접근 권한 없음 |
-| `5xx` | Backend 또는 DB 오류 |
-
-상품 vector 검색은 export 이후 AI 내부에서 수행합니다. Backend 범위는 전체 상품을 일관되게 반환하는 곳까지입니다.
+BE의 export 구현·배포와 실제 인증·ID 대조는 별도 확인 대상입니다. 아래는 카테고리 입력과 AI 측 적용 절차입니다.
 
 ### 6.2 카테고리 계층과 실제 갱신 절차
 

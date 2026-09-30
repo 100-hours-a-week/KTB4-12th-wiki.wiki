@@ -1,7 +1,7 @@
 # 모델 API 설계
 
 > 2026-09-30 정리 · AI 외부 계약의 안내와 선택적 프로파일링 설계.
-> 채팅의 요청·응답·SSE는 [AI 채팅 API 명세서](AI-백엔드-채팅-API-명세서)에서만 관리한다. FE·BE 구현 순서와 상품 export는 [풀스택 AI 연동 안내](풀스택-AI-기능-연동-명세-v1)를 따른다. 문서에 API가 있다는 것과 상대 팀 구현·배포 완료는 구분한다.
+> 채팅의 요청·응답·SSE는 [AI 채팅 API 명세서](AI-백엔드-채팅-API-명세서)에서만 관리한다. 프로파일링·캐시 조회·상품 export의 요청·응답은 이 문서에서 관리한다. FE·BE 구현 순서와 동기화 절차는 [풀스택 AI 연동 안내](풀스택-AI-기능-연동-명세-v1)를 따른다. 문서에 API가 있다는 것과 상대 팀 구현·배포 완료는 구분한다.
 
 ## 1. 역할과 데이터 소유
 
@@ -373,4 +373,83 @@ BE는 수신자 유효성과 서비스 접근 범위를 검증한다. 사용자�
 
 ### 7.9 상품 전체 export
 
-`GET /internal/v1/ai/products/export`. 상품·카테고리 읽기는 AI 전용 서비스 인증을 사용한다. 사용자 JWT를 재사용하지 않는다. 실제 허용 경로·토큰 검증은 BE 연결 시 확인한다. 전체 스냅샷·필드·카테고리 인증·검증 규칙은 [풀스택 AI 연동 안내 §6](풀스택-AI-기능-연동-명세-v1#6-상품-전체-동기화)를 따른다. 이미지·실시간 재고 조회를 대신하지 않는다.
+Backend가 AI 검색용 전체 상품 스냅샷을 제공합니다. AI가 동기화할 때 호출하며 채팅 메시지마다 호출하지 않습니다. Backend에 별도 호출 주기나 scheduler는 두지 않습니다.
+
+| 제공 | 호출 | 인증 |
+|---|---|---|
+| Backend | AI 상품 동기화 도구 | AI 전용 서비스 Bearer 토큰. 사용자 JWT를 재사용하지 않음 |
+
+**이 절은 BE 구현 대상 명세입니다. 실제 export 배포·인증·상품 ID 대조까지 완료됐다는 뜻은 아닙니다.**
+
+#### 요청
+
+```http
+GET /internal/v1/ai/products/export
+Authorization: Bearer <service_token>
+Accept: application/json
+```
+
+Body와 Query는 없습니다. `data.products`에는 삭제되지 않고 카테고리가 유효한 전체 상품을 `productId` 오름차순으로 담습니다. 재고가 없는 상품도 `available: false`로 포함합니다.
+
+#### 성공 응답 · 200 OK
+
+```json
+{
+  "message": "상품 목록을 조회했습니다.",
+  "data": {
+    "generatedAt": "2026-09-04T09:00:00Z",
+    "products": [
+      {
+        "productId": 1203,
+        "name": "데일리 텀블러",
+        "brand": "브랜드명",
+        "description": "가볍게 들고 다니기 좋은 텀블러",
+        "categoryId": 12,
+        "categoryName": "리빙",
+        "price": 79000,
+        "available": true,
+        "updatedAt": "2026-09-04T08:30:00Z"
+      }
+    ]
+  }
+}
+```
+
+JSON 예시는 원소 1개만 표시합니다. 실제 응답에는 조건에 맞는 전체 상품이 들어갑니다.
+
+#### 응답 필드
+
+export의 아래 필드는 키를 모두 포함합니다. `description`은 값이 없으면 `null`이며 키를 생략하지 않습니다. `brand`는 현행 문자열 계약을 따르고, 원본 값이 없는 상품의 처리 정책은 Backend 확인 대상입니다.
+
+| 응답 필드 | 타입 | 원본·계산 | 설명 |
+|---|---|---|---|
+| `data.generatedAt` | UTC ISO 8601 | Backend 생성 시각 | 목록을 만든 시각 |
+| `data.products` | array | 동일 스냅샷의 일관 읽기 결과 | 동기화 대상 전체 상품 |
+| `data.products[].productId` | 안전한 양의 정수 | `products.id` | 상품 ID |
+| `data.products[].name` | 문자열 | `products.name` | 상품명 |
+| `data.products[].brand` | 문자열 | `products.brand` | 브랜드명 |
+| `data.products[].description` | 문자열 또는 `null` | `products.description` | 상품 설명 |
+| `data.products[].categoryId` | 안전한 양의 정수 | `products.category_id` | 카테고리 ID |
+| `data.products[].categoryName` | 문자열 | `categories.name` | 카테고리명 |
+| `data.products[].price` | 0 이상 정수 | `products.price` | 현재 가격 |
+| `data.products[].available` | boolean | Backend의 판매 가능 판정 | 현재 판매·추천 가능 여부. 별도 상태 정책이 없는 현재 ERD에서는 `quantity > 0` |
+| `data.products[].updatedAt` | UTC ISO 8601 | 상품과 카테고리 DB 컬럼 `updated_at` 중 늦은 값 | 이름·브랜드·설명·카테고리·가격·재고가 마지막으로 바뀐 시각 |
+
+| 처리 | 기준 |
+|---|---|
+| 조회 일관성 | 단일 일관 읽기 또는 동일 스냅샷을 유지하는 트랜잭션; read-only만으로는 불충분 |
+| 제외 대상 | `products.deleted_at` 또는 `categories.deleted_at`이 있는 행 |
+| 재고 0 | 목록에는 포함하고 `available: false` 반환 |
+| 정렬 | `productId` 오름차순 |
+| 호출 시점 | AI가 결정 |
+
+| HTTP | 의미 |
+|---:|---|
+| `200` | 전체 목록 반환. 상품이 없으면 `data.products: []` |
+| `401` | 서비스 토큰 오류 |
+| `403` | 서비스 접근 권한 없음 |
+| `5xx` | Backend 또는 DB 오류 |
+
+`productId`·`categoryId`의 안전한 정수 범위는 `1..9007199254740991`입니다. 상품 ID는 BE가 발급한 값을 그대로 사용하며 외부 수집 ID에서 숫자를 추출해 만들지 않습니다.
+
+Backend 범위는 전체 상품을 일관되게 반환하는 곳까지입니다. 검색 자료 생성·검증·활성화는 AI가 담당합니다. 카테고리 계층은 별도 조회하며 인증·실제 갱신 절차는 [풀스택 AI 연동 안내 §6.2](풀스택-AI-기능-연동-명세-v1#62-카테고리-계층과-실제-갱신-절차)를 따릅니다. export는 제품 화면의 이미지·실시간 가격·재고 조회를 대신하지 않습니다.
