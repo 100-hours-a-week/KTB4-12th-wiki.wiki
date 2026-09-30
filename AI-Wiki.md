@@ -33,8 +33,11 @@
 <br />
 
 ## 연동 명세
-- [[풀스택 AI 기능 연동 명세 v1]] — FE·BE 구현 순서, 권한·취향 전달, 상품 동기화 안내
-- [[AI 백엔드 채팅 API 명세서]] — 채팅 요청·응답·SSE의 단일 계약
+- [[풀스택 AI 기능 연동 명세 v1]] — FE·BE 역할, 프로필 GET 전환, 상품 동기화·현재 구현 상태
+- [[모델 API 설계]] — 프로파일링 POST·프로필 GET·상품 전체 export의 상세 계약
+- [[AI 백엔드 채팅 API 명세서]] — 차기 v1.6 계약과 현재 v1.5 호환 범위
+
+현재 HF 채팅은 v1.5다. AI가 프로필 GET으로 원본을 조회하는 v1.6은 구현·배포 전이며, 요청에서 recipientContext를 생략하는 것만으로 자동 조회가 켜지지 않는다.
 - [[풀스택_BE_요청_제안서_202609008]] — 과거 요청 기록. 현재 계약은 위 두 문서를 따른다.
 
 <br />
@@ -78,7 +81,7 @@ MVP의 비선호 카테고리 우선순위 정렬(PB4)은 Backend에서 처리�
 
 통합 AI 서비스 설계(2026-09-14)의 기준은 **Python·FastAPI·Uvicorn + AI 전용 PostgreSQL·pgvector**다. DB 연동은 SQLAlchemy·psycopg, 마이그레이션은 Alembic, 외부 HTTP는 HTTPX를 사용한다. [선정 이유](서비스-아키텍처-모듈화#5-기술-선정) · [DB 설계](서비스-아키텍처-구현-상세#16-postgresql-저장-설계)
 
-현재 공유한 검색기는 **독립 FastAPI HTTP 서비스**로, Kiwi·BM25F와 Jina nano 임베딩 검색을 사용한다. 상품·벡터는 파일 snapshot으로 관리하며 실행에 PostgreSQL·pgvector나 MCP가 필요하지 않다. 챗봇·프로파일러 및 실제 Backend와의 연동은 아직 검증하지 않았다. [구현·실행 기준](상품-검색기-실행-안내)
+현재 공유한 검색기는 **독립 FastAPI HTTP 서비스**로, Kiwi·BM25F와 Jina nano 임베딩 검색을 사용한다. 상품·벡터는 파일 snapshot으로 관리하며 실행에 PostgreSQL·pgvector나 MCP가 필요하지 않다. HF 채팅에서 독립 검색 API 호출은 검증했다. 실제 BE의 상품 ID·프로필 GET과 선택적 프로파일러의 연동은 별도 검증 대상이다. [구현·실행 기준](상품-검색기-실행-안내)
 
 <br />
 
