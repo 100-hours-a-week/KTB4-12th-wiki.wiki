@@ -13,7 +13,7 @@
 | 대화·턴·SSE·실행 기록 | AI. 취향 입력을 접수 시 고정하며 공개 응답에는 원본 필드를 반환하지 않음 |
 | 상품 원본 | BE export → AI 검색 snapshot. 카드 현재 정보는 BE 조회 |
 
-기본 채팅은 비동기 프로파일링 완료를 기다리지 않는다. 실제 데모의 분석 태그 DB 결합은 별도 작업이다. 아래 §7.6·§7.7은 선택적 프로파일링 계약이며 BE의 구현·연동 확인이 필요하다.
+기본 채팅은 비동기 프로파일링 완료를 기다리지 않는다. 실제 데모의 분석 태그 DB 결합은 별도 작업이다. 아래 §7.6·§7.7·§7.8은 선택적 프로파일링·캐시 조회 계약이며 BE의 구현·연동 확인이 필요하다.
 
 ### 1.1 채팅·운영 적용 기준
 
@@ -29,7 +29,7 @@
 
 ### 2.3 프로파일 상태 모델 — `profileStatus`
 
-`profileStatus`는 7.6 응답·7.7 요청/응답에 등장하고, 설계상 Backend의 프로필 캐시에 저장합니다. 실제 테이블명과 저장 구현은 BE가 결정합니다. **채팅의 `Turn.status`, `recipientContext.status`와는 다른 필드입니다.** 분석 결과가 `PENDING`/`FAILED`라는 이유만으로 원본 조회 상태를 `UNAVAILABLE`로 바꾸지 않습니다. 원본이 조회됐다면 분석 결과 없이 해당 원본으로 상담할 수 있습니다.
+`profileStatus`는 7.6 응답·7.7 요청/응답·7.8 응답에 등장하고, 설계상 Backend의 프로필 캐시에 저장합니다. 실제 테이블명과 저장 구현은 BE가 결정합니다. **채팅의 `Turn.status`, `recipientContext.status`와는 다른 필드입니다.** 분석 결과가 `PENDING`/`FAILED`라는 이유만으로 원본 조회 상태를 `UNAVAILABLE`로 바꾸지 않습니다. 원본이 조회됐다면 분석 결과 없이 해당 원본으로 상담할 수 있습니다.
 
 | 값 | 세팅 주체·시점 |
 |---|---|
@@ -229,7 +229,7 @@ POST /api/internal/v1/recipients/{recipientUserId}/profile
 | 항목 | 규칙 |
 |---|---|
 | Query | 없음 |
-| Method | 같은 수신자·원본 버전·결과를 재전송. GET 프로필 조회는 채팅 계약에서 제외 |
+| Method | POST는 같은 수신자·원본 버전·결과를 재전송. 같은 경로의 GET 조회는 §7.8 |
 | 발신 주체 | Profile 모듈이 저장된 결과를 Backend adapter로 전달 |
 
 > **참조**: [프로파일 상태 모델](#23-프로파일-상태-모델--profilestatus) · [오류 응답 적용 범위](#3-오류-응답-적용-범위)
@@ -301,9 +301,75 @@ POST /api/internal/v1/recipients/{recipientUserId}/profile
 
 <a id="78-수신자-취향-프로필-조회"></a>
 
-**2026-09-30 대체:** `GET /api/internal/v1/recipients/{recipientUserId}/profile`은 채팅 연동의 신규 구현 요구에서 제외한다. BE가 매 턴 취향 원본과 버전을 전달하고 AI가 접수 시 고정한다. [현재 계약](AI-백엔드-채팅-API-명세서#4-수신자-취향-전달).
+```http
+GET /api/internal/v1/recipients/{recipientUserId}/profile
+Authorization: Bearer <serviceToken>
+```
 
-AI 분석 태그는 AI가 보관한다. 이것은 BE가 보관하는 사용자 취향 원본과 구분된다. §7.7의 추천풀 POST 콜백은 별도 기능으로 유지한다. 기존 §7.8 링크를 위해 이 절을 남긴다.
+**2026-09-30 추가 결정:** Backend가 §7.7로 저장한 추천풀 캐시를 AI가 필요할 때 조회한다. 같은 경로의 POST는 저장, GET은 조회다. **BE 구현과 AI 호출 연동은 별도 작업이며 현재 데모에는 연결되어 있지 않다.**
+
+| 항목 | 규칙 |
+|---|---|
+| 제공 / 호출 | Backend / AI Chat의 선택적 조회 도구 |
+| 인증 | AI 전용 서비스 Bearer 토큰. 사용자 JWT를 재사용하지 않음 |
+| Path | `recipientUserId`: 안전한 양의 정수. BE에서 권한 검증한 대화 binding의 ID를 AI 서버가 주입하며 LLM 도구 인자로 받지 않음 |
+| Body / Query | 없음 |
+| 캐시 내용 | 추천 상품 ID·분석 상태·분석 원본 버전. 취향 원문·비선호 카테고리·분석 태그·근거는 반환하지 않음 |
+
+취향 원본은 계속 BE가 매 턴 `recipientContext`로 전달한다. 이 GET은 원본 전달을 대체하지 않는다. 분석 태그는 AI가 보관하고 BE에는 §7.7의 추천풀과 메타데이터만 저장한다.
+
+#### 성공 응답 · 200 OK
+
+```json
+{
+  "message": "수신자 프로필을 조회했습니다.",
+  "data": {
+    "recipientUserId": 9871,
+    "sourceVersion": 3,
+    "profileStatus": "COMPLETED",
+    "recommendedProductIds": [101, 205, 318]
+  }
+}
+```
+
+| 응답 필드 | 타입 | 규칙 |
+|---|---|---|
+| `message` | string | 공통 성공 봉투의 안내 문구 |
+| `data.recipientUserId` | 안전한 양의 정수 | Path ID와 일치 |
+| `data.sourceVersion` | 0 이상 안전한 정수 | COMPLETED면 캐시를 만든 원본 버전. 현재 취향 버전이라는 보장은 없음. 그 외 상태는 관리 중인 분석 버전, 분석 이력이 없으면 0 |
+| `data.profileStatus` | string | `NONE` / `PENDING` / `COMPLETED` / `FAILED` (§2.3) |
+| `data.recommendedProductIds` | integer[] | 안전한 양의 상품 ID 최대 30개, 중복 없음, 배열 순서가 추천 순위. COMPLETED가 아니면 `[]` |
+
+필드는 모두 필수이며 null을 허용하지 않는다. 추천 가능한 상품이 없으면 COMPLETED도 빈 배열일 수 있다. 캐시가 없는 **유효하고 접근 가능한 수신자**는 오류 대신 아래처럼 반환한다.
+
+```json
+{
+  "message": "수신자 프로필을 조회했습니다.",
+  "data": {
+    "recipientUserId": 9871,
+    "sourceVersion": 0,
+    "profileStatus": "NONE",
+    "recommendedProductIds": []
+  }
+}
+```
+
+#### 사용·실패 처리
+
+- `COMPLETED`이고 응답 수신자와 `sourceVersion`이 해당 턴의 recipientContext와 일치할 때만 추천 후보로 사용한다. NONE/PENDING/FAILED·버전 불일치·취향 입력 미제공/UNAVAILABLE이면 캐시를 사용하지 않는다. 원본의 NONE과 분석 상태의 NONE은 서로 다른 뜻이다.
+- 캐시는 후보 목록이다. 대화 조건·비선호·현재 상품 유효성을 확인하며, 캐시 순서를 그대로 최종 답변으로 내보내지 않는다. [취향 공개 정책](AI-백엔드-채팅-API-명세서#41-취향-공개-정책--2026-09-30-확정)은 동일하게 적용한다.
+- 한 턴에서는 최대 한 번 조회하고, 채택한 결과는 비공개 실행 기록에 저장해 재사용한다. 같은 turnId 재전송·SSE 재연결 때문에 다시 조회하거나 결과를 바꾸지 않는다. 기한 내 응답이 없으면 캐시 없이 원본·대화 기반 검색을 진행한다. 호출 기한과 저장 구현은 연동 시 검증한다.
+- 응답의 ID 불일치·스키마 오류는 캐시를 폐기하고 연동 오류로 기록한다. 캐시 조회 실패를 recipientContext의 UNAVAILABLE로 바꾸거나 분석 실패로 단정하지 않는다.
+
+| HTTP | 의미·처리 |
+|---|---|
+| `200` | 조회 성공. 캐시 미생성·분석 중·분석 실패도 profileStatus로 구분 |
+| `400` | 잘못된 Path ID. 재시도하지 않음 |
+| `401` / `403` | 인증·권한 오류. 재시도하거나 권한 확인을 우회하지 않고 요청 실패로 처리 |
+| `404` | 수신자가 없거나 삭제됨. 캐시 미생성과 구분하며 요청 실패로 처리 |
+| `429` / `5xx` / timeout | 해당 턴에서 추가 조회 재시도 없이 캐시를 생략하고 일반 검색 진행 |
+
+BE는 수신자 유효성과 서비스 접근 범위를 검증한다. 사용자별 수신자 권한은 기존 BE 채팅 진입점에서 검증하며 서비스 토큰으로 대체하지 않는다. HTTP 오류 봉투·code 문자열은 BE 규격을 따르고, AI는 HTTP 상태로 분기한다.
 
 ### 7.9 상품 전체 export
 
