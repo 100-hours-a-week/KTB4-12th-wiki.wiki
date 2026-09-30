@@ -15,15 +15,25 @@
 
 기본 채팅은 비동기 프로파일링 완료를 기다리지 않는다. 실제 데모의 분석 태그 DB 결합은 별도 작업이다. 아래 §7.6·§7.7은 선택적 프로파일링 계약이며 BE의 구현·연동 확인이 필요하다.
 
+### 1.1 채팅·운영 적용 기준
+
+- BE는 매 새 턴에 `recipientContext`를 제공하고, AI는 접수 시 고정한다. 재전송은 같은 입력을 사용하며 BE의 기존 DB에 원래 요청을 보관한다.
+- 저장 취향 원문·비선호 목록은 추천에 사용하되 발신자에게 직접 공개하거나 요약해 알려주지 않는다. 최종 답변 모델과의 정보 분리는 아직 미구현·미검증이다. [취향 공개 정책](AI-백엔드-채팅-API-명세서#41-취향-공개-정책--2026-09-30-확정).
+- 취향 조회 실패는 `UNAVAILABLE`로 일반 상담을 계속한다. `NONE`이나 개인화 성공으로 취급하지 않는다. 수신자 접근 권한이 없으면 BE에서 차단한다.
+- 테스트 QA는 보존한다. 실제 서비스의 보존 기간·탈퇴/삭제 요청·백업 반영 범위는 출시 전 확정하며, 새 삭제 API가 구현됐다고 가정하지 않는다.
+- 상품·카테고리 동기화에는 AI 전용 서비스 인증을 사용하고 사용자 JWT를 재사용하지 않는다. 허용 경로·범위와 BE 접속 검증은 남아 있다.
+
+담당과 남은 구현은 [확정 운영 정책](풀스택-AI-기능-연동-명세-v1#41-확정한-운영-정책과-구현-책임)을 따른다. 아래 선택적 프로파일링 계약과 실제 배포된 채팅 계약을 구분한다.
+
 ## 2. 상태와 오류
 
 ### 2.3 프로파일 상태 모델 — `profileStatus`
 
-`profileStatus`는 7.6 응답·7.7 요청/응답에 등장하고, Backend의 `recipient_profile_caches`에 저장됩니다. **채팅의 `Turn.status`와는 완전히 다른 필드이므로 혼동하지 마세요.**
+`profileStatus`는 7.6 응답·7.7 요청/응답에 등장하고, 설계상 Backend의 프로필 캐시에 저장합니다. 실제 테이블명과 저장 구현은 BE가 결정합니다. **채팅의 `Turn.status`, `recipientContext.status`와는 다른 필드입니다.** 분석 결과가 `PENDING`/`FAILED`라는 이유만으로 원본 조회 상태를 `UNAVAILABLE`로 바꾸지 않습니다. 원본이 조회됐다면 분석 결과 없이 해당 원본으로 상담할 수 있습니다.
 
 | 값 | 세팅 주체·시점 |
 |---|---|
-| `NONE` | **Backend**. 분석할 리뷰·태그가 하나도 없는 콜드스타트 수신자의 기본값 (이때 `sourceVersion`은 `0`) |
+| `NONE` | **Backend**. 분석 결과가 없는 초기 수신자의 기본값. 최초 원본 미등록은 버전 0이며, 기존 취향 삭제 시 원본 버전을 0으로 되돌리지 않음 |
 | `PENDING` | **AI**가 7.6 응답(`202`)으로 전달, Backend가 저장 |
 | `COMPLETED` | **AI**가 7.7 콜백으로 전달, Backend가 저장 |
 | `FAILED` | **Backend가 자체 판단**. `PENDING`이면서 **처리 대기 중인 수정이 없는 상태**(디바운스 시각이 비어 있음)로 일정 시간(제안: 10분, 조정 가능) 이상 지속되면 Backend가 세팅 |
@@ -87,7 +97,7 @@ Backend는 수신자의 취향·리뷰 변경을 **즉시 호출하지 않고 �
 | Header | `Authorization` | string | 필수 | N | `Bearer <serviceToken>`; Backend → AI 서비스 인증 |
 | Header | `Content-Type` | string | 필수 | N | `application/json` |
 | Body | `recipientUserId` | integer | 필수 | N | 안전한 양의 정수; 분석 대상 수신자 |
-| Body | `sourceVersion` | integer | 필수 | N | 0 이상 정수; 호출 시점의 최신 값. 등록 데이터가 없으면 `0` |
+| Body | `sourceVersion` | integer | 필수 | N | 0 이상 정수; 호출 시점의 최신 값. 최초 미등록은 `0`, 기존 원본 삭제는 증가한 현재 버전 유지 |
 | Body | `dislikedCategories` | array | 필수 | N | 없으면 `[]`; 필드 생략 불가 |
 | Body | `dislikedCategories[].categoryId` | integer | 필수 | N | 안전한 양의 정수; 감점 대상 판정 키 |
 | Body | `dislikedCategories[].categoryName` | string | 필수 | N | LLM이 의미를 이해하는 용도 |
@@ -104,7 +114,7 @@ Backend는 수신자의 취향·리뷰 변경을 **즉시 호출하지 않고 �
 | Path 변수 | 없음 — 고정 경로 |
 | Query | 없음 |
 | 호출 시점 | Backend의 디바운스 판정 결과. 위 1시간·6시간 규칙을 따르며 AI가 주기를 정하지 않음 |
-| Nullable 열 | `giftPreference`만 `null` 허용. 나머지는 값이 없어도 `[]`·`0`으로 채워 보냄 |
+| Nullable 열 | `giftPreference`만 `null` 허용. 배열은 값이 없으면 `[]`. sourceVersion은 현재 원본 버전 유지 |
 
 > **참조**: [프로파일 상태 모델](#23-프로파일-상태-모델--profilestatus) · [오류 응답 적용 범위](#3-오류-응답-적용-범위)
 
@@ -280,7 +290,7 @@ POST /api/internal/v1/recipients/{recipientUserId}/profile
 | `401` / `403` | `UNAUTHORIZED` / `FORBIDDEN` | 서비스 토큰 오류 · 접근 권한 없음 | 재시도하지 않음. 토큰 설정 확인 |
 | `500` / `503` | `INTERNAL_SERVER_ERROR` / `SERVICE_UNAVAILABLE` | Backend 오류 | 최대 3회 재시도 후 로그·메트릭만 남기고 종료 |
 
-> **code 문자열은 AI팀 제안값입니다.** 7.7·7.8은 Backend가 반환하므로 확정은 BE팀 몫입니다. **AI는 code가 아니라 HTTP 상태로만 분기**하므로 Backend가 자체 체계로 바꿔도 연동은 깨지지 않습니다 — 단 `400`과 `409`는 위 표의 조건대로 구분해 주세요.
+> **code 문자열은 AI팀 제안값입니다.** 7.7 콜백 응답은 Backend가 반환하므로 확정은 BE팀 몫입니다. **AI는 code가 아니라 HTTP 상태로만 분기**하므로 Backend가 자체 체계로 바꿔도 연동은 깨지지 않습니다 — 단 `400`과 `409`는 위 표의 조건대로 구분해 주세요.
 
 이 콜백의 `profileStatus`는 항상 `"COMPLETED"`입니다. 7.6 응답의 `PENDING`과 짝을 이뤄 프로파일링 생애주기를 표현하며, 전체 값 정의는 §2.3을 따릅니다.
 
@@ -297,4 +307,4 @@ AI 분석 태그는 AI가 보관한다. 이것은 BE가 보관하는 사용자 �
 
 ### 7.9 상품 전체 export
 
-`GET /internal/v1/ai/products/export`. 전체 스냅샷·필드·카테고리 인증·검증 규칙은 [풀스택 AI 연동 안내 §6](풀스택-AI-기능-연동-명세-v1#6-상품-전체-동기화)를 따른다. 이미지·실시간 재고 조회를 대신하지 않는다.
+`GET /internal/v1/ai/products/export`. 상품·카테고리 읽기는 AI 전용 서비스 인증을 사용한다. 사용자 JWT를 재사용하지 않는다. 실제 허용 경로·토큰 검증은 BE 연결 시 확인한다. 전체 스냅샷·필드·카테고리 인증·검증 규칙은 [풀스택 AI 연동 안내 §6](풀스택-AI-기능-연동-명세-v1#6-상품-전체-동기화)를 따른다. 이미지·실시간 재고 조회를 대신하지 않는다.
