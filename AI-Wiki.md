@@ -93,3 +93,5 @@ MVP의 비선호 카테고리 우선순위 정렬(PB4)은 Backend에서 처리�
 ## 아키텍처 제안
 
 - [AI 메시지 큐 통신 아키텍처 제안](https://github.com/100-hours-a-week/KTB4-12th-wiki/wiki/AI-%EB%A9%94%EC%8B%9C%EC%A7%80-%ED%81%90-%ED%86%B5%EC%8B%A0-%EC%95%84%ED%82%A4%ED%85%8D%EC%B2%98-%EC%A0%9C%EC%95%88) — 검토용 제안, 구조·처리 순서 도표와 도입 근거
+
+- [2026년 10월 2일 Alex PL 미팅 — 추천 갱신과 MQ 도입 기준](https://github.com/100-hours-a-week/KTB4-12th-wiki/wiki/AI-PL-%EB%AF%B8%ED%8C%85-2026-10-02-%EC%B6%94%EC%B2%9C-%EA%B0%B1%EC%8B%A0%EA%B3%BC-MQ-%EB%8F%84%EC%9E%85-%EA%B8%B0%EC%A4%80) — DB 영속 대기·HTTP 재시도와 RabbitMQ 비교
