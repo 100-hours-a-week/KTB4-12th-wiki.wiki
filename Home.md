@@ -3,6 +3,8 @@
 ### 프로젝트 기간: 2026.08.24 ~ 2026.11.17 <br>
 ### [서비스 바로가기](https://www.seonjalal.com/)
 
+[MVP1시연영상](https://github.com/user-attachments/assets/1d62dd82-bf76-49f2-a2d8-2fe2df579d06)
+
 <br>
 
 ##  목차
@@ -14,6 +16,9 @@
 > - [아키텍처 구조](#아키텍처-구조)
 > - [API 명세서](#api-명세서)
 > - [하위 위키 보기](#하위-위키-보기)
+
+
+
 
 <br>
 
