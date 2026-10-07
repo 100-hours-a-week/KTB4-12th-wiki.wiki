@@ -1,20 +1,22 @@
 # AI 백엔드 채팅 API 명세서
 
-대화를 만들 때 senderUserId·recipientUserId를 보내고, 질문을 보낼 때 message를 보냅니다. 답변은 텍스트와 상품 ID를 담은 Turn으로 반환됩니다. 아래 예시는 현재 배포 API의 필수 필드로 구성한 기본 요청입니다.
+대화를 만들 때 senderUserId·recipientUserId를 보내고, 질문을 보낼 때 message를 보냅니다. 답변과 처리 상태는 Turn으로 반환됩니다. 상품 추천이 있으면 카드에 상품 ID와 추천 이유를 담습니다. 아래 예시는 현재 배포 API의 필수 필드로 구성한 기본 요청입니다.
 
 ## 1. 연결과 인증
 
-- HF 연동 테스트용 제품 API Base URL: `https://wjo-ai-chat-demo.hf.space/v1/chat/conversations`
+- 서비스 API Base URL: `https://wjo-ai-chat-demo.hf.space/v1/chat/conversations`
 - 인증: 모든 요청에 `Authorization: Bearer <AI_SERVICE_TOKEN>`
 - JSON PUT: `Content-Type: application/json`; SSE GET: `Accept: text/event-stream`
 
-제품 API는 AI_SERVICE_TOKEN으로 인증합니다. 체험 코드로 사용하는 경로는 아래 [접속 경로 안내](https://wjo-ai-chat-demo.hf.space/guide#testing)를 참고하면 됩니다. HF 제품 API에는 브라우저 교차 출처 접근을 위한 CORS 허용이 설정되어 있지 않습니다. 운영 URL과 서비스 토큰은 AI 담당자가 전달합니다.
+아래 요청·응답과 SSE는 이 서비스 API를 기준으로 합니다. AI_SERVICE_TOKEN으로 인증하며 체험 로그인이나 세션 쿠키는 필요하지 않습니다. HF 서비스 API에는 브라우저 교차 출처 접근을 위한 CORS 허용이 설정되어 있지 않습니다. 운영 URL과 서비스 토큰은 AI 담당자가 전달합니다.
 
-`senderUserId`·`recipientUserId`는 발신자·수신자를 식별하는 양의 정수입니다. 대화에 연결한 두 ID는 고정되므로 수신자를 바꿀 때는 새 conversationId를 사용합니다.
+서비스 토큰은 호출 서비스를 인증합니다. 대화 조회·취소는 서비스 토큰과 UUID를 기준으로 허용되며, 최종 사용자별 소유권·수신자 접근 정책은 제품 연결 시 별도 확인할 항목입니다.
+
+`senderUserId`·`recipientUserId`는 발신자·수신자를 식별하는 양의 정수입니다. 현재 API는 ID 형식과 대화에 저장된 ID의 일치를 검사합니다. 실제 회원 DB와의 연결은 별도 확인 항목입니다. 대화에 연결한 두 ID는 고정되므로 수신자를 바꿀 때는 새 conversationId를 사용합니다.
 
 ## 2. 요청과 응답
 
-JSON은 UTF-8·camelCase를 사용합니다. 대화·턴 ID는 요청 측에서 생성한 UUID v4, 사용자·상품 ID는 숫자형 정수 `1..9007199254740991`입니다. 숫자 문자열·boolean·필수 필드의 null은 받지 않습니다. 질문은 trim 후 1~200 Unicode 코드 포인트, body는 최대 20,000 bytes까지 받습니다. 정의되지 않은 필드를 보내면 400을 반환합니다.
+JSON은 UTF-8·camelCase를 사용합니다. 대화·턴 ID는 요청 측에서 생성한 UUID v4, 사용자·상품 ID는 숫자형 정수 `1..9007199254740991`입니다. 숫자 문자열·boolean·필수 필드의 null은 받지 않습니다. 질문은 trim 후 1~200 Unicode 코드 포인트입니다. Content-Length가 20,000 bytes를 초과하는 요청은 413을 반환합니다. 정의되지 않은 필드를 보내면 400을 반환합니다.
 
 | Method | Base URL 뒤 경로 | 응답 |
 |---|---|---|
@@ -37,7 +39,9 @@ JSON은 UTF-8·camelCase를 사용합니다. 대화·턴 ID는 요청 측에서 
 {"message":"3만원 이하 선물 추천해줘"}
 ```
 
-GET과 취소 PUT에는 body를 보내지 않습니다. Query는 이벤트 GET의 `afterEventId`만 받습니다(선택, 0 이상 정수, 기본 0).
+GET과 취소 PUT에는 body를 보내지 않습니다. 이벤트 GET의 `afterEventId`는 선택이며 0 이상 정수, 기본값은 0입니다. 이벤트 GET의 다른 Query는 400을 반환합니다. 나머지 요청은 Query를 사용하지 않습니다.
+
+위 예시는 필수 필드로 구성한 기본 요청입니다. 현재 서비스 스키마의 추가 선택 필드·제약은 서비스 인증 후 OpenAPI에서 확인할 수 있습니다. 선택 필드를 사용한 경우에도 재시도는 처음 보낸 전체 요청을 유지합니다.
 
 턴 PUT이 202를 반환하면 질문이 저장·접수된 상태입니다. 답변은 SSE 또는 GET 턴으로 확인합니다. PROCESSING 턴은 COMPLETED·FAILED·CANCELLED 중 하나로 종료되고, 이후에는 PROCESSING으로 돌아가지 않습니다.
 
@@ -101,7 +105,7 @@ Heartbeat는 약 10초마다 `: keep-alive` 주석과 빈 줄로 오며 id는 �
 
 ## 4. 재시도와 오류
 
-재시도할 때는 원래 입력을 유지합니다. 대화 PUT은 같은 두 사용자 ID, 턴 PUT은 같은 conversationId·turnId·정규화된 질문으로 보냅니다. turnId는 다른 대화에도 재사용하지 않습니다. 같은 ID에 다른 입력을 보내면 409입니다. 종료된 턴에 같은 요청을 보내면 저장된 결과를 받으며 답변을 다시 생성하지 않습니다. 한 대화에는 PROCESSING 턴 하나만 허용합니다.
+재시도할 때는 원래 입력을 유지합니다. 대화 PUT은 같은 두 사용자 ID, 턴 PUT은 같은 conversationId·turnId와 처음 보낸 전체 body를 유지합니다. 질문은 trim, 선택 필드는 스키마의 정규화 규칙을 적용한 뒤 비교합니다. turnId는 다른 대화에도 재사용하지 않습니다. 같은 ID에 다른 입력을 보내면 409입니다. 동일 질문이어도 선택 필드의 값을 바꾸면 같은 턴으로 처리되지 않습니다. 종료된 턴에 같은 요청을 보내면 저장된 결과를 받으며 답변을 다시 생성하지 않습니다. 한 대화에는 PROCESSING 턴 하나만 허용합니다.
 
 ```json
 {"message":"요청 형식이나 값이 올바르지 않습니다.","error":{"code":"INVALID_REQUEST","traceId":"33333333-3333-4333-8333-333333333333"}}
@@ -110,7 +114,7 @@ Heartbeat는 약 10초마다 `: keep-alive` 주석과 빈 줄로 오며 id는 �
 | HTTP | error.code | 처리 |
 |---|---|---|
 | 400 | INVALID_REQUEST | 필드·타입·길이 수정 |
-| 401 / 403 | UNAUTHORIZED / FORBIDDEN | 인증·권한 확인 |
+| 401 | UNAUTHORIZED | 서비스 토큰 확인 |
 | 404 | NOT_FOUND | 대화·턴 연결 확인 |
 | 405 | METHOD_NOT_ALLOWED | HTTP Method 확인 |
 | 409 | CONFLICT | ID 재사용·활성 턴·수신자·cursor 확인 |
@@ -131,7 +135,7 @@ Heartbeat는 약 10초마다 `: keep-alive` 주석과 빈 줄로 오며 id는 �
 ```json
 {"turnId":"11111111-1111-4111-8111-111111111111","status":"FAILED","message":"3만원 이하 선물 추천해줘","blocks":[],"lastEventId":1,"error":{"message":"답변 생성에 실패했습니다."}}
 ```
-HF gateway가 반환하는 HTML 502/503은 위 JSON 형식과 다를 수 있습니다. 오류를 공유할 때는 traceId를 사용하고, 토큰이나 비공개 취향 원문은 로그에 남기지 않습니다.
+HF gateway의 502/503은 위 JSON 형식과 다를 수 있으므로 Content-Type과 HTTP 상태도 확인합니다. 오류를 공유할 때는 traceId를 사용하고, 토큰이나 비공개 취향 원문은 로그에 남기지 않습니다.
 
 <a id="recipient-context"></a>
 
@@ -147,6 +151,16 @@ HF gateway가 반환하는 HTML 502/503은 위 JSON 형식과 다를 수 있습�
 
 ## 6. 현재 확인 범위
 
-HF의 [연동 테스트](https://wjo-ai-chat-demo.hf.space/guide#testing)에서 HTTP·저장형 SSE·재연결·취소·멱등성을 확인할 수 있습니다. 테스트용 체험 코드와 제품 서비스 토큰은 구분해서 사용합니다. 프로파일링 자료 연결, 실상품 ID 대조, 제품의 전체 연동 흐름과 운영 부하는 별도 확인 항목입니다.
+서비스 API를 직접 확인할 때는 위 Base URL에 대화·턴 UUID를 붙여 대화 PUT → 턴 PUT → SSE GET 순서로 호출합니다. 매 요청에 같은 AI_SERVICE_TOKEN을 사용하고, turn.finished의 status로 최종 결과를 확인합니다. OpenAPI(`/docs`, `/openapi.json`)와 준비 상태(`/readyz`)도 같은 서비스 토큰으로 조회합니다.
 
-채팅 연동에 필요한 요청과 응답은 위 내용을 기준으로 구현하면 됩니다. OpenAPI(`/docs`, `/openapi.json`)는 서비스 인증 후 참고할 수 있습니다.
+기존 AI 소스의 `app/integration_client.py`는 Python 3.10+·httpx로 실행하는 서비스 토큰용 클라이언트입니다. 실행환경에 `AI_CHAT_URL=https://wjo-ai-chat-demo.hf.space`와 AI_SERVICE_TOKEN을 설정합니다. AI_CHAT_URL에는 `/v1/chat` 경로 없이 서버 origin만 넣습니다. 토큰 값을 코드나 명령행 인자에 넣지 않습니다. 클라이언트 파일은 AI 담당자로부터 전달받거나 접근 권한이 있는 AI 소스에서 가져옵니다.
+
+```sh
+python app/integration_client.py probe
+python app/integration_client.py start --sender 7 --recipient 42 --message "안녕! 짧은 응원 한 문장만 써줘." --state live-smoke.json
+python app/integration_client.py status --state live-smoke.json
+```
+
+probe는 유료 모델을 호출하지 않고 준비 상태를 조회합니다. 위 start는 실제 모델을 호출하므로 승인된 비용 범위에서 실행합니다. 예제의 7·42는 합성 테스트 ID이며 실제 회원 연결을 검증한 값이 아닙니다. state 파일에는 원래 UUID·질문·수신 결과가 저장되며, 복구할 때 같은 파일을 사용합니다. 고정 응답으로 통신만 확인하는 방법은 [별도 테스트 절](https://wjo-ai-chat-demo.hf.space/guide#testing)을 참고합니다.
+
+[채팅 체험 화면](https://wjo-ai-chat-demo.hf.space/)은 체험 코드로 로그인해 사용합니다. 이전 화면 테스트는 실제 모델·제품 턴/SSE와 서버 내부 서비스 인증을 확인한 결과이며, 외부 BE의 대화 생성부터 이어지는 직접 호출 검증은 아닙니다. 프로파일링 자료 연결, 실상품 ID 대조, 제품의 전체 연동 흐름과 운영 부하는 별도 확인 항목입니다.
