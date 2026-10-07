@@ -10,7 +10,7 @@
 
 BE의 대화 입력은 senderUserId·recipientUserId이며 새 턴 입력은 message다. recipientUserId는 수신자의 users.id다. FE는 AI 서비스 토큰이나 비공개 취향 원문을 받지 않는다.
 
-Base URL·서비스 인증·6개 endpoint·필수 필드·응답·SSE·재시도·취소·오류는 [채팅 API 명세](AI-백엔드-채팅-API-명세서)에 모았다. 같은 계약을 [공개 웹 가이드](https://wjo-ai-chat-demo.hf.space/guide)에서 바로 읽을 수 있다.
+Base URL·서비스 인증·6개 endpoint·필수 필드·응답·SSE·재시도·취소·오류는 [채팅 API 명세](AI-백엔드-채팅-API-명세서)에 모았다. 같은 계약을 [공개 웹 가이드](https://wjo-ai-chat-demo.hf.space/guide)에서 바로 읽을 수 있다. 턴 PUT의 202는 접수 상태이며 최종 결과는 SSE/GET으로 확인한다. 응답 유실은 같은 UUID·body로 복구하고, 취소는 먼저 저장된 종료 상태를 따른다.
 
 ## 2. 수신자 취향과 프로파일링
 
@@ -20,7 +20,7 @@ AI는 프로파일러가 받아온 취향 자료를 내부 활용한다. BE는 �
 
 ## 3. 상품 연결
 
-AI 검색 productId·categoryId와 BE DB ID를 대조하고 같은 동기화 자료 버전을 사용한다. 카드의 가격·재고·이미지·삭제·상세 조회 실패는 BE 상품 조회와 연결한다. 전체 상품 export와 카테고리 인증은 [모델 API §7.9](모델-API-설계#79-상품-전체-export)의 별도 연동 계약이며 실제 접속 확인이 필요하다.
+AI 검색 productId·categoryId와 BE DB ID를 대조하고 같은 동기화 자료 버전을 사용한다. AI 카드가 반환하는 필드는 productId·reason이다. 상품명·가격·재고·이미지·삭제·상세 조회 실패는 BE 상품 조회와 연결한다. 추천 결과 없음은 카드 없이 텍스트로 완료될 수 있으며 생성 실패와 구분한다. 전체 상품 export와 카테고리 인증은 [모델 API §7.9](모델-API-설계#79-상품-전체-export)의 별도 연동 계약이며 실제 접속 확인이 필요하다.
 
 ## 4. 완료 기준
 
