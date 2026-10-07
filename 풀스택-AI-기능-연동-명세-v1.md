@@ -1,35 +1,7 @@
-# 풀스택 AI 기능 연동
+# 풀스택 AI 채팅 연동
 
-<a id="1-채팅-역할과-계약"></a>
+BE에서 `https://wjo-ai-chat-demo.hf.space/v1/chat/conversations`를 호출하며, 모든 요청에 `Authorization: Bearer <AI_SERVICE_TOKEN>`을 사용합니다.
 
-## 1. 채팅 API
+대화 PUT에는 senderUserId·recipientUserId, 턴 PUT에는 message가 필수입니다. 턴 PUT의 202는 접수 상태이며, 최종 결과는 SSE 또는 GET 턴으로 받습니다. 상품 카드에는 productId·reason이 포함됩니다.
 
-| 요청·응답 | 현재 배포 API |
-|---|---|
-| 대화 생성 | senderUserId·recipientUserId를 담은 PUT |
-| 질문 접수 | message를 담은 PUT |
-| 답변 | 처리 상태와 blocks를 담은 Turn; 상품 추천 시 카드에 상품 ID 포함 |
-| 수신·복구·취소 | SSE 구독, GET 상태 조회, cancellation PUT |
-
-구현 대상은 `/v1/chat/conversations` 서비스 API입니다. 모든 요청에 AI_SERVICE_TOKEN을 사용하며 체험 세션 쿠키는 필요하지 않습니다. 필수 필드의 타입과 기본 요청 예시는 아래 채팅 API 명세에서 확인할 수 있습니다.
-
-Base URL, 인증, 요청·응답, SSE와 복구 방법은 [채팅 API 명세](AI-백엔드-채팅-API-명세서) 또는 [웹 가이드](https://wjo-ai-chat-demo.hf.space/guide)에서 확인할 수 있습니다. 턴 PUT의 202는 접수 상태이며 최종 결과는 SSE/GET으로 받습니다. 응답을 받지 못하면 같은 UUID·body로 복구하고, 취소할 때는 먼저 저장된 종료 상태를 따릅니다.
-
-## 2. 수신자 취향과 프로파일링
-
-프로파일링 요청·콜백은 [모델 API 설계](모델-API-설계)의 별도 제안입니다. 이 문서에서는 현재 채팅 API의 입력과 응답을 안내합니다.
-
-## 3. 상품 연결
-
-AI 검색의 productId·categoryId와 BE DB ID를 맞추고 같은 동기화 자료 버전을 사용합니다. AI 카드는 productId·reason을 반환합니다. 상품명·가격·재고·이미지와 삭제된 상품의 처리는 상품 상세 조회를 연결할 때 확인할 항목입니다. 추천할 상품이 없으면 카드 없이 텍스트로 완료할 수 있습니다. 전체 상품 export와 카테고리 인증은 [모델 API §7.9](모델-API-설계#79-상품-전체-export)의 별도 제안이며 연결 전에 구현·접속 상태를 확인합니다.
-
-## 4. 완료 기준
-
-| 범위 | 확인할 것 |
-|---|---|
-| 통신·권한 | 서비스 토큰 직접 호출, HTTP·SSE·동일 요청 복구·취소; 제품의 사용자·수신자 접근 정책 별도 확인 |
-| 개인화 | 프로파일러 자료 연결·버전·실패 처리와 응답 내용 확인 |
-| 상품 | 실제 BE 상품·카테고리 ID와 동기화 자료 버전 대조, 상세 조회 연결 |
-| 제품 정책 | 사용자 크레딧 차감·환불, 보존·삭제 범위 |
-
-서비스 API 직접 확인 절차는 [채팅 API §6](AI-백엔드-채팅-API-명세서#6-현재-확인-범위)을 따릅니다. 실제 모델 없이 통신·상태 복구를 확인하는 서비스 토큰용 고정 응답 테스트는 [별도 테스트 절](https://wjo-ai-chat-demo.hf.space/guide#testing)에 안내합니다. [채팅 체험 화면](https://wjo-ai-chat-demo.hf.space/)의 세션 기반 성공과 BE 직접 호출 성공은 구분합니다. 실제 FE → BE → AI 전체 흐름은 제품 환경에서 확인합니다. 운영 URL과 서비스 토큰은 AI 담당자가 전달합니다.
+메서드·필드·응답과 재연결·재시도·취소·오류 규칙은 [AI 채팅 API 명세](AI-백엔드-채팅-API-명세서)에서 확인합니다. 같은 내용의 [웹 가이드](https://wjo-ai-chat-demo.hf.space/guide)에는 실제 생성 없이 호출하는 고정 응답 테스트도 포함되어 있습니다.
