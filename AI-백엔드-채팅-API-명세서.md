@@ -147,6 +147,6 @@ AI는 프로파일러 자료의 취향 활용·버전 처리·실패 대응을 �
 
 ## 6. 현재 확인 범위
 
-HF에서는 위 HTTP·저장형 SSE·재연결·취소·멱등성을 시험할 수 있다. [무료 시험 인증과 경로](https://wjo-ai-chat-demo.hf.space/guide#testing)는 제품 서비스 인증과 구분한다. AI 내부 프로파일러 자료 연결, 실상품 ID 대조, 제품 FE → BE → AI 종단 검증과 운영 부하는 별도 확인 대상이다.
+HF에서는 위 HTTP·저장형 SSE·재연결·취소·멱등성을 시험할 수 있다. [무료 시험 인증·9개 시나리오·복구 확인](https://wjo-ai-chat-demo.hf.space/guide#testing)는 제품 서비스 인증과 구분한다. AI 내부 프로파일러 자료 연결, 실상품 ID 대조, 제품 FE → BE → AI 종단 검증과 운영 부하는 별도 확인 대상이다.
 
 필수 채팅 계약은 이 문서에 모두 있다. OpenAPI(`/docs`, `/openapi.json`)는 기존 인증을 유지하는 참고 자료다.
