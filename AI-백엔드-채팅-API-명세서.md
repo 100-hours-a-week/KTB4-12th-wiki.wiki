@@ -1,6 +1,6 @@
 # AI 백엔드 채팅 API 명세서
 
-BE에서 로그인, 대화 소유권, 수신자 접근 권한을 확인한 뒤 사용자 ID와 질문을 보내면 AI가 답변과 상품 ID를 반환합니다. 수신자 취향은 AI가 프로파일러 자료를 내부에서 활용합니다. BE는 취향·recipientContext·sourceVersion·preparedContext·모델·추론 설정을 채팅 요청에 넣지 않습니다.
+대화를 만들 때 senderUserId·recipientUserId를 보내고, 질문을 보낼 때 message를 보냅니다. 답변은 텍스트와 상품 ID를 담은 Turn으로 반환됩니다. 아래 예시는 현재 배포 API의 필수 필드로 구성한 기본 요청입니다.
 
 ## 1. 연결과 인증
 
@@ -8,13 +8,13 @@ BE에서 로그인, 대화 소유권, 수신자 접근 권한을 확인한 뒤 �
 - 인증: 모든 요청에 `Authorization: Bearer <AI_SERVICE_TOKEN>`
 - JSON PUT: `Content-Type: application/json`; SSE GET: `Accept: text/event-stream`
 
-서비스 토큰은 BE의 비공개 설정에 보관합니다. 제품 API는 이 토큰으로 인증하며 체험 코드나 쿠키는 사용하지 않습니다. 사용자 로그인과 대화 소유권은 BE에서 확인해야 합니다. FE는 BE를 거쳐 AI를 호출합니다. HF에는 제품 FE origin의 CORS가 열려 있지 않으므로 FE → BE 인증·CORS는 BE에서 관리합니다. 운영 URL과 서비스 토큰은 AI 담당자가 전달합니다.
+제품 API는 AI_SERVICE_TOKEN으로 인증합니다. 체험 코드로 사용하는 경로는 아래 [접속 경로 안내](https://wjo-ai-chat-demo.hf.space/guide#testing)를 참고하면 됩니다. HF 제품 API에는 브라우저 교차 출처 접근을 위한 CORS 허용이 설정되어 있지 않습니다. 운영 URL과 서비스 토큰은 AI 담당자가 전달합니다.
 
-`senderUserId`는 BE의 로그인 정보에서 가져옵니다. `recipientUserId`에는 친구 관계 ID가 아닌 수신자의 `users.id`를 넣습니다. 대화에 연결한 두 ID는 고정되므로 수신자를 바꿀 때는 새 conversationId를 사용합니다.
+`senderUserId`·`recipientUserId`는 발신자·수신자를 식별하는 양의 정수입니다. 대화에 연결한 두 ID는 고정되므로 수신자를 바꿀 때는 새 conversationId를 사용합니다.
 
 ## 2. 요청과 응답
 
-JSON은 UTF-8·camelCase를 사용합니다. 대화·턴 ID는 BE에서 생성한 UUID v4, 사용자·상품 ID는 숫자형 정수 `1..9007199254740991`입니다. 숫자 문자열·boolean·필수 필드의 null은 받지 않습니다. 질문은 trim 후 1~200 Unicode 코드 포인트, body는 최대 20,000 bytes까지 받습니다. 정의되지 않은 필드를 보내면 400을 반환합니다.
+JSON은 UTF-8·camelCase를 사용합니다. 대화·턴 ID는 요청 측에서 생성한 UUID v4, 사용자·상품 ID는 숫자형 정수 `1..9007199254740991`입니다. 숫자 문자열·boolean·필수 필드의 null은 받지 않습니다. 질문은 trim 후 1~200 Unicode 코드 포인트, body는 최대 20,000 bytes까지 받습니다. 정의되지 않은 필드를 보내면 400을 반환합니다.
 
 | Method | Base URL 뒤 경로 | 응답 |
 |---|---|---|
@@ -67,7 +67,7 @@ HTTP 성공 응답은 문자열 `message`와 대화 또는 턴을 담은 `data`�
 {"type":"cards","products":[{"productId":101,"reason":"조건에 맞는 상품입니다."}]}
 ```
 
-예제의 회원·상품 ID는 형식을 설명하기 위한 값입니다. 카드에는 productId·reason만 담기므로 상품명·가격·이미지·재고는 BE에서 상품을 조회해 연결합니다. 조회되지 않은 정보는 확정된 값으로 표시하지 않습니다. 추천할 상품이 없으면 카드 없이 텍스트로 COMPLETED가 될 수 있습니다.
+예제의 회원·상품 ID는 형식을 설명하기 위한 값입니다. 카드에는 productId·reason이 담깁니다. 상품명·가격·이미지·재고는 별도 상품 조회로 연결할 수 있습니다. 조회되지 않은 정보는 확정된 값으로 표시하지 않습니다. 추천할 상품이 없으면 카드 없이 텍스트로 COMPLETED가 될 수 있습니다.
 
 ## 3. SSE·재연결·취소
 
@@ -137,7 +137,7 @@ HF gateway가 반환하는 HTML 502/503은 위 JSON 형식과 다를 수 있습�
 
 ## 5. 제품 연결 확인
 
-프로파일러 자료의 취향 활용·버전 처리·실패 대응은 AI가 내부에서 담당합니다. BE는 취향 snapshot을 보내거나 채팅용 프로필 GET을 추가할 필요가 없습니다. 비공개 원문·비선호 목록·snapshot은 공개 응답과 SSE에 포함하지 않습니다.
+공개 응답은 §2의 Turn 스키마를 사용합니다. 텍스트는 text 블록, 상품은 productId·reason을 담은 cards 블록으로 반환됩니다.
 
 | 확인 항목 | 남은 범위 |
 |---|---|
@@ -147,6 +147,6 @@ HF gateway가 반환하는 HTML 502/503은 위 JSON 형식과 다를 수 있습�
 
 ## 6. 현재 확인 범위
 
-HF의 [연동 테스트](https://wjo-ai-chat-demo.hf.space/guide#testing)에서 HTTP·저장형 SSE·재연결·취소·멱등성을 확인할 수 있습니다. 테스트용 체험 코드와 제품 서비스 토큰은 구분해서 사용합니다. AI 내부 프로파일러 자료 연결, 실상품 ID 대조, 제품 FE → BE → AI 종단 연동과 운영 부하는 제품 환경에서 별도로 확인해야 합니다.
+HF의 [연동 테스트](https://wjo-ai-chat-demo.hf.space/guide#testing)에서 HTTP·저장형 SSE·재연결·취소·멱등성을 확인할 수 있습니다. 테스트용 체험 코드와 제품 서비스 토큰은 구분해서 사용합니다. 프로파일링 자료 연결, 실상품 ID 대조, 제품의 전체 연동 흐름과 운영 부하는 별도 확인 항목입니다.
 
 채팅 연동에 필요한 요청과 응답은 위 내용을 기준으로 구현하면 됩니다. OpenAPI(`/docs`, `/openapi.json`)는 서비스 인증 후 참고할 수 있습니다.
