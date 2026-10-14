@@ -1,0 +1,83 @@
+# I-s8 교착 5 — 피해 수신자 9707414 · 추정 상대 9707416 · BE 09:41:11.520
+
+## BE — 이 요청(traceId)의 로그 줄
+177751: 2026-10-14T09:41:11.520 WARN  [http-nio-8080-exec-8] [traceId=8916293511c344b4803bed3bc15e238d] org.hibernate.orm.jdbc.error - HHH000247: ErrorCode: 1213, SQLState: 40001
+177752: 2026-10-14T09:41:11.520 WARN  [http-nio-8080-exec-8] [traceId=8916293511c344b4803bed3bc15e238d] org.hibernate.orm.jdbc.error - Deadlock found when trying to get lock; try restarting transaction
+177879: 2026-10-14T09:41:11.521 ERROR [http-nio-8080-exec-8] [traceId=8916293511c344b4803bed3bc15e238d] c.g.g.g.e.GlobalExceptionHandler - 예상하지 못한 오류가 발생했습니다. traceId=8916293511c344b4803bed3bc15e238d
+178117: 2026-10-14T09:41:11.529 ERROR [http-nio-8080-exec-8] [traceId=8916293511c344b4803bed3bc15e238d] c.g.g.g.common.RequestLoggingFilter - HTTP request failed. method=POST, path=/api/internal/v1/recipients/{recipientUserId}/profile, status=500, durationMs=15
+
+## BE — 예외 사슬(Caused by)과 BE 코드 프레임(com.gift)
+org.springframework.dao.CannotAcquireLockException: could not execute statement [Deadlock found when trying to get lock; try restarting transaction] [insert into recipient_recommended_products (created_at,product_id,rank_order,recipient_id,source_version,updated_at) values (?,?,?,?,?,?)]; SQL [insert into recipient_recommended_products (created_at,product_id,rank_order,recipient_id,source_version,updated_at) values (?,?,?,?,?,?)]
+	at com.gift.gift.domain.recommendation.profiling.service.ProfileCallbackService.saveCallback(ProfileCallbackService.java:85)
+	at com.gift.gift.domain.recommendation.profiling.service.ProfileCallbackService$$SpringCGLIB$$0.saveCallback(<generated>)
+	at com.gift.gift.domain.recommendation.profiling.controller.InternalRecipientProfileController.saveProfile(InternalRecipientProfileController.java:36)
+	at com.gift.gift.global.security.ServiceTokenAuthenticationFilter.doFilterInternal(ServiceTokenAuthenticationFilter.java:67)
+	at com.gift.gift.global.common.RequestLoggingFilter.doFilterInternal(RequestLoggingFilter.java:36)
+Caused by: org.hibernate.exception.LockAcquisitionException: could not execute statement [Deadlock found when trying to get lock; try restarting transaction] [insert into recipient_recommended_products (created_at,product_id,rank_order,recipient_id,source_version,updated_at) values (?,?,?,?,?,?)]
+Caused by: com.mysql.cj.jdbc.exceptions.MySQLTransactionRollbackException: Deadlock found when trying to get lock; try restarting transaction
+
+## BE — 교착 직전 SQL 출력 40줄(be.log 177711~177759줄, show-sql 은 스레드 표시가 없어 여러 요청이 섞여 있음)
+    delete rrp1_0 
+    from
+        recipient_recommended_products rrp1_0 
+    where
+        rrp1_0.recipient_id=?
+Hibernate: 
+    delete rrp1_0 
+    from
+        recipient_recommended_products rrp1_0 
+    where
+        rrp1_0.recipient_id=?
+Hibernate: 
+    insert 
+    into
+        recipient_recommended_products
+        (created_at, product_id, rank_order, recipient_id, source_version, updated_at) 
+    values
+        (?, ?, ?, ?, ?, ?)
+Hibernate: 
+    insert 
+    into
+        recipient_recommended_products
+        (created_at, product_id, rank_order, recipient_id, source_version, updated_at) 
+    values
+        (?, ?, ?, ?, ?, ?)
+Hibernate: 
+    insert 
+    into
+        recipient_recommended_products
+        (created_at, product_id, rank_order, recipient_id, source_version, updated_at) 
+    values
+        (?, ?, ?, ?, ?, ?)
+Hibernate: 
+    insert 
+    into
+        recipient_recommended_products
+        (created_at, product_id, rank_order, recipient_id, source_version, updated_at) 
+    values
+        (?, ?, ?, ?, ?, ?)
+2026-10-14T09:41:11.520 WARN  [http-nio-8080-exec-8] [traceId=8916293511c344b4803bed3bc15e238d] org.hibernate.orm.jdbc.error - HHH000247: ErrorCode: 1213, SQLState: 40001
+2026-10-14T09:41:11.520 WARN  [http-nio-8080-exec-8] [traceId=8916293511c344b4803bed3bc15e238d] org.hibernate.orm.jdbc.error - Deadlock found when trying to get lock; try restarting transaction
+Hibernate: 
+    insert 
+    into
+        recipient_recommended_products
+        (created_at, product_id, rank_order, recipient_id, source_version, updated_at) 
+    values
+        (?, ?, ?, ?, ?, ?)
+
+## AI — 두 수신자의 7.6 · 7.7 로그
+2026-10-14 09:41:08,485 INFO profiling.intake: 7.6 접수 recipient=9707414 source_version=1 disliked=1 reviews=1 pref=True
+2026-10-14 09:41:08,488 INFO profiling.intake: 7.6 중복 판정 recipient=9707414 source_version=1 → analyze (첫 접수)
+2026-10-14 09:41:08,502 INFO profiling.intake: 7.6 접수 recipient=9707416 source_version=1 disliked=1 reviews=0 pref=False
+2026-10-14 09:41:11,470 INFO profiling.intake: 7.6 중복 판정 recipient=9707416 source_version=1 → analyze (첫 접수)
+2026-10-14 09:41:11,497 WARNING profiling.pipeline: tag_extract empty recipient=9707414 source_version=1 model=sim-3s prompt=tag3-56098b49 reviews=1 pref=y prompt_chars=232 guard=g4:- wall_ms=3007 in_tok=561 out_tok=6 load_ms=None in_ms=None out_ms=None llm_ms=3000.0 stop=stop out_chars=12 parsed=0 kept=0 dropped=0 axes=- drops=-
+2026-10-14 09:41:11,512 INFO profiling.pipeline: profile recipient=9707416 source_version=1 → RESULT_READY pool=30/30 disliked=1 scores=0 tags=0 tagger=skip catalog_version=44375124-6bc2-4739-aa79-a30b8aa6373b rule=v2-d:exclude-search+cap10+dedupe
+2026-10-14 09:41:11,513 INFO profiling.pipeline: profile recipient=9707414 source_version=1 → RESULT_READY pool=30/30 disliked=1 scores=1 tags=0 tagger=empty catalog_version=44375124-6bc2-4739-aa79-a30b8aa6373b rule=v2-d:exclude-search+cap10+dedupe
+2026-10-14 09:41:11,529 WARNING profiling.backend: 7.7 콜백 recipient=9707414 source_version=1 → 500 CALLBACK_UNREACHABLE code=INTERNAL_SERVER_ERROR (재시도 대상) (0.02s)
+2026-10-14 09:41:11,529 INFO profiling.intake: 7.7 콜백 결과 recipient=9707414 source_version=1 시도 1/3 → RESULT_READY (CALLBACK_UNREACHABLE: 500 INTERNAL_SERVER_ERROR)
+2026-10-14 09:41:11,529 WARNING profiling.intake: 7.7 미전달 recipient=9707414 source_version=1 — 0.5초 뒤 다시 보낸다 (2/3)
+2026-10-14 09:41:11,533 INFO profiling.backend: 7.7 콜백 recipient=9707416 source_version=1 → 200 DELIVERED ids=30 (0.02s)
+2026-10-14 09:41:11,533 INFO profiling.intake: 7.7 콜백 결과 recipient=9707416 source_version=1 시도 1/3 → DELIVERED
+2026-10-14 09:41:12,064 INFO profiling.backend: 7.7 콜백 recipient=9707414 source_version=1 → 200 DELIVERED ids=30 (0.03s)
+2026-10-14 09:41:12,064 INFO profiling.intake: 7.7 콜백 결과 recipient=9707414 source_version=1 시도 2/3 → DELIVERED

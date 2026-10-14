@@ -1,0 +1,82 @@
+# I-s8 교착 1 — 피해 수신자 9707002 · 추정 상대 9707001 · BE 09:37:04.401
+
+## BE — 이 요청(traceId)의 로그 줄
+1170: 2026-10-14T09:37:04.401 WARN  [http-nio-8080-exec-2] [traceId=4a12088d2bda44fe96f5897595faa7b1] org.hibernate.orm.jdbc.error - HHH000247: ErrorCode: 1213, SQLState: 40001
+1171: 2026-10-14T09:37:04.401 WARN  [http-nio-8080-exec-2] [traceId=4a12088d2bda44fe96f5897595faa7b1] org.hibernate.orm.jdbc.error - Deadlock found when trying to get lock; try restarting transaction
+1402: 2026-10-14T09:37:04.409 ERROR [http-nio-8080-exec-2] [traceId=4a12088d2bda44fe96f5897595faa7b1] c.g.g.g.e.GlobalExceptionHandler - 예상하지 못한 오류가 발생했습니다. traceId=4a12088d2bda44fe96f5897595faa7b1
+1820: 2026-10-14T09:37:04.427 ERROR [http-nio-8080-exec-2] [traceId=4a12088d2bda44fe96f5897595faa7b1] c.g.g.g.common.RequestLoggingFilter - HTTP request failed. method=POST, path=/api/internal/v1/recipients/{recipientUserId}/profile, status=500, durationMs=91
+
+## BE — 예외 사슬(Caused by)과 BE 코드 프레임(com.gift)
+org.springframework.dao.CannotAcquireLockException: could not execute statement [Deadlock found when trying to get lock; try restarting transaction] [insert into recipient_recommended_products (created_at,product_id,rank_order,recipient_id,source_version,updated_at) values (?,?,?,?,?,?)]; SQL [insert into recipient_recommended_products (created_at,product_id,rank_order,recipient_id,source_version,updated_at) values (?,?,?,?,?,?)]
+	at com.gift.gift.domain.recommendation.profiling.service.ProfileCallbackService.saveCallback(ProfileCallbackService.java:85)
+	at com.gift.gift.domain.recommendation.profiling.service.ProfileCallbackService$$SpringCGLIB$$0.saveCallback(<generated>)
+	at com.gift.gift.domain.recommendation.profiling.controller.InternalRecipientProfileController.saveProfile(InternalRecipientProfileController.java:36)
+	at com.gift.gift.global.security.ServiceTokenAuthenticationFilter.doFilterInternal(ServiceTokenAuthenticationFilter.java:67)
+	at com.gift.gift.global.common.RequestLoggingFilter.doFilterInternal(RequestLoggingFilter.java:36)
+Caused by: org.hibernate.exception.LockAcquisitionException: could not execute statement [Deadlock found when trying to get lock; try restarting transaction] [insert into recipient_recommended_products (created_at,product_id,rank_order,recipient_id,source_version,updated_at) values (?,?,?,?,?,?)]
+Caused by: com.mysql.cj.jdbc.exceptions.MySQLTransactionRollbackException: Deadlock found when trying to get lock; try restarting transaction
+
+## BE — 교착 직전 SQL 출력 40줄(be.log 1130~1178줄, show-sql 은 스레드 표시가 없어 여러 요청이 섞여 있음)
+Hibernate: 
+    select
+        rp1_0.id,
+        rp1_0.recipient_id,
+        rp1_0.analyzed_source_version,
+        rp1_0.created_at,
+        rp1_0.dispatch_claim_last_changed_at,
+        rp1_0.dispatch_claim_token,
+        rp1_0.dispatch_claimed_at,
+        rp1_0.last_changed_at,
+        rp1_0.pending_since,
+        rp1_0.profile_status,
+        rp1_0.retry_count,
+        rp1_0.source_version,
+        rp1_0.updated_at,
+        rp1_0.window_started_at 
+    from
+        recipient_profiles rp1_0 
+    where
+        rp1_0.id=? 
+    for
+        updateof rp1_0
+Hibernate: 
+    update
+        recipient_profiles 
+    set
+        analyzed_source_version=?,
+        dispatch_claim_last_changed_at=?,
+        dispatch_claim_token=?,
+        dispatch_claimed_at=?,
+        last_changed_at=?,
+        pending_since=?,
+        profile_status=?,
+        retry_count=?,
+        source_version=?,
+        updated_at=?,
+        window_started_at=? 
+    where
+        id=?
+2026-10-14T09:37:04.401 WARN  [http-nio-8080-exec-2] [traceId=4a12088d2bda44fe96f5897595faa7b1] org.hibernate.orm.jdbc.error - HHH000247: ErrorCode: 1213, SQLState: 40001
+2026-10-14T09:37:04.401 WARN  [http-nio-8080-exec-2] [traceId=4a12088d2bda44fe96f5897595faa7b1] org.hibernate.orm.jdbc.error - Deadlock found when trying to get lock; try restarting transaction
+Hibernate: 
+    insert 
+    into
+        recipient_recommended_products
+        (created_at, product_id, rank_order, recipient_id, source_version, updated_at) 
+    values
+        (?, ?, ?, ?, ?, ?)
+
+## AI — 두 수신자의 7.6 · 7.7 로그
+2026-10-14 09:37:04,282 INFO profiling.intake: 7.6 접수 recipient=9707001 source_version=1 disliked=1 reviews=0 pref=False
+2026-10-14 09:37:04,287 INFO profiling.intake: 7.6 중복 판정 recipient=9707001 source_version=1 → analyze (첫 접수)
+2026-10-14 09:37:04,305 INFO profiling.pipeline: profile recipient=9707001 source_version=1 → RESULT_READY pool=30/30 disliked=1 scores=0 tags=0 tagger=skip catalog_version=44375124-6bc2-4739-aa79-a30b8aa6373b rule=v2-d:exclude-search+cap10+dedupe
+2026-10-14 09:37:04,309 INFO profiling.intake: 7.6 접수 recipient=9707002 source_version=1 disliked=1 reviews=0 pref=False
+2026-10-14 09:37:04,318 INFO profiling.intake: 7.6 중복 판정 recipient=9707002 source_version=1 → analyze (첫 접수)
+2026-10-14 09:37:04,331 INFO profiling.pipeline: profile recipient=9707002 source_version=1 → RESULT_READY pool=30/30 disliked=1 scores=0 tags=0 tagger=skip catalog_version=44375124-6bc2-4739-aa79-a30b8aa6373b rule=v2-d:exclude-search+cap10+dedupe
+2026-10-14 09:37:04,429 WARNING profiling.backend: 7.7 콜백 recipient=9707002 source_version=1 → 500 CALLBACK_UNREACHABLE code=INTERNAL_SERVER_ERROR (재시도 대상) (0.10s)
+2026-10-14 09:37:04,429 INFO profiling.intake: 7.7 콜백 결과 recipient=9707002 source_version=1 시도 1/3 → RESULT_READY (CALLBACK_UNREACHABLE: 500 INTERNAL_SERVER_ERROR)
+2026-10-14 09:37:04,429 WARNING profiling.intake: 7.7 미전달 recipient=9707002 source_version=1 — 0.5초 뒤 다시 보낸다 (2/3)
+2026-10-14 09:37:04,439 INFO profiling.backend: 7.7 콜백 recipient=9707001 source_version=1 → 200 DELIVERED ids=30 (0.13s)
+2026-10-14 09:37:04,439 INFO profiling.intake: 7.7 콜백 결과 recipient=9707001 source_version=1 시도 1/3 → DELIVERED
+2026-10-14 09:37:04,953 INFO profiling.backend: 7.7 콜백 recipient=9707002 source_version=1 → 200 DELIVERED ids=30 (0.02s)
+2026-10-14 09:37:04,953 INFO profiling.intake: 7.7 콜백 결과 recipient=9707002 source_version=1 시도 2/3 → DELIVERED

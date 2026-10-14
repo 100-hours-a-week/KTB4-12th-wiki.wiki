@@ -1,0 +1,52 @@
+*************************** 1. row ***************************
+       Table: recipient_recommended_products
+Create Table: CREATE TABLE `recipient_recommended_products` (
+  `id` bigint NOT NULL AUTO_INCREMENT,
+  `recipient_id` bigint NOT NULL,
+  `product_id` bigint NOT NULL,
+  `rank_order` tinyint unsigned NOT NULL,
+  `source_version` bigint NOT NULL,
+  `created_at` datetime(6) NOT NULL,
+  `updated_at` datetime(6) NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_rec_products_recipient_version_product` (`recipient_id`,`source_version`,`product_id`),
+  UNIQUE KEY `uk_rec_products_recipient_version_rank` (`recipient_id`,`source_version`,`rank_order`),
+  KEY `idx_rec_products_product` (`product_id`),
+  CONSTRAINT `fk_rec_products_product` FOREIGN KEY (`product_id`) REFERENCES `products` (`id`),
+  CONSTRAINT `fk_rec_products_recipient` FOREIGN KEY (`recipient_id`) REFERENCES `recipient_profiles` (`recipient_id`),
+  CONSTRAINT `chk_rec_products_rank_order` CHECK ((`rank_order` between 1 and 30)),
+  CONSTRAINT `chk_rec_products_source_version` CHECK ((`source_version` >= 0))
+) ENGINE=InnoDB AUTO_INCREMENT=691 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+*************************** 1. row ***************************
+       Table: recipient_profiles
+Create Table: CREATE TABLE `recipient_profiles` (
+  `id` bigint NOT NULL AUTO_INCREMENT,
+  `recipient_id` bigint NOT NULL,
+  `profile_status` varchar(20) NOT NULL DEFAULT 'NONE',
+  `source_version` bigint NOT NULL DEFAULT '0',
+  `analyzed_source_version` bigint NOT NULL DEFAULT '0',
+  `last_changed_at` datetime(6) DEFAULT NULL,
+  `window_started_at` datetime(6) DEFAULT NULL,
+  `pending_since` datetime(6) DEFAULT NULL,
+  `retry_count` tinyint unsigned NOT NULL DEFAULT '0',
+  `created_at` datetime(6) NOT NULL,
+  `updated_at` datetime(6) NOT NULL,
+  `dispatch_claim_token` varchar(36) DEFAULT NULL,
+  `dispatch_claimed_at` datetime(6) DEFAULT NULL,
+  `dispatch_claim_last_changed_at` datetime(6) DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_recipient_profiles_recipient` (`recipient_id`),
+  KEY `idx_recipient_profiles_last_changed` (`profile_status`,`last_changed_at`,`id`),
+  KEY `idx_recipient_profiles_window_started` (`profile_status`,`window_started_at`,`id`),
+  KEY `idx_recipient_profiles_pending_timeout` (`profile_status`,`pending_since`,`id`),
+  CONSTRAINT `fk_recipient_profiles_recipient` FOREIGN KEY (`recipient_id`) REFERENCES `users` (`id`),
+  CONSTRAINT `chk_recipient_profiles_analyzed_version` CHECK ((`analyzed_source_version` >= 0)),
+  CONSTRAINT `chk_recipient_profiles_dispatch_claim` CHECK ((((`dispatch_claim_token` is null) and (`dispatch_claimed_at` is null) and (`dispatch_claim_last_changed_at` is null)) or ((`dispatch_claim_token` is not null) and (`dispatch_claimed_at` is not null)))),
+  CONSTRAINT `chk_recipient_profiles_retry_count` CHECK ((`retry_count` between 0 and 2)),
+  CONSTRAINT `chk_recipient_profiles_source_version` CHECK ((`source_version` >= 0)),
+  CONSTRAINT `chk_recipient_profiles_status` CHECK ((`profile_status` in (_utf8mb4'NONE',_utf8mb4'PENDING',_utf8mb4'COMPLETED',_utf8mb4'FAILED'))),
+  CONSTRAINT `chk_recipient_profiles_version_order` CHECK ((`analyzed_source_version` <= `source_version`))
+) ENGINE=InnoDB AUTO_INCREMENT=415 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+TABLE_ROWS
+1
+30
