@@ -95,6 +95,7 @@ MVP의 비선호 카테고리 우선순위 정렬(PB4)은 Backend에서 처리�
 <br />
 
 ## 조사
+> - [Decision 모델과 GPU 비교](Decision-모델과-GPU-비교) — 공개 모델·Jev, A100 40GB·L40S
 > - [[선호도 정보]]
 > - [[논문 분석]]
 <br />

@@ -1,0 +1,190 @@
+{
+  "as_of": "2026-10-22",
+  "retrieved_at_utc": "2026-10-22T06:08:12.570055+00:00",
+  "jev_generated_utc": "2026-10-22T05:40:06Z",
+  "jev_edition": "Decision Index 0.4.1",
+  "sources": {
+    "jev_scores": "https://multimodalart-jev-decision-index.static.hf.space/data/v03.json",
+    "jev_notes": "https://multimodalart-jev-decision-index.static.hf.space/data/index.json",
+    "artificial_analysis": "https://artificialanalysis.ai/evaluations/artificial-analysis-decision-index"
+  },
+  "models": [
+    {
+      "key": "elephant",
+      "label": "Elephant-1",
+      "size": "9B",
+      "repo": "baselabs/elephant-1",
+      "license": "mit",
+      "revision": "c54a55c2d362a7e30ff30814d28e39054e954d58",
+      "public": true,
+      "parameters": 9409813744,
+      "jev_full": 60.26,
+      "jev_public": 72.24,
+      "jev_evaluated_revision": "14537f08b0374edf9867ed0a4d2bd8df59e0400c",
+      "jev_notes": [
+        "New in the 2026-10-18 PR batch (PR #243).",
+        "Submitted public 0.3 run adopted (kit rescore 72.24, equal to the claim). Private tests run by the lab on one RTX PRO 6000 with the author's serving; decision agreement with the submitted rows 99.84% on 819 rows (bar 98.5%).",
+        "Weights are public on the Hugging Face Hub under a proprietary license.",
+        "Training includes train splits of Decision Index benchmarks (author-declared).",
+        "One private new-domain test is not counted for this model: our checks found signs its training data overlapped it. Its new-domain score uses the remaining tests, put on the same scale with the same stock models."
+      ],
+      "aa_index": 64.69,
+      "aa_p50_ms": 165
+    },
+    {
+      "key": "pplx",
+      "label": "Decider v1.2",
+      "size": "27B",
+      "repo": "perplexity-ai/pplx-decider-v1.2",
+      "license": "apache-2.0",
+      "revision": "cce0f3f80033e9d89d80831d5281fd72124aacce",
+      "public": true,
+      "parameters": 26085330160,
+      "jev_full": 67.98,
+      "jev_public": 67.74,
+      "jev_evaluated_revision": null,
+      "jev_notes": [
+        "Submitted directly as a results dataset (perplexity-ai/decision-index-results), no PR.",
+        "Replaces the earlier board entry pplx-decider-v1.1-27b (newer version of the same model).",
+        "Submitted public 0.3 run adopted (kit rescore 67.74, equal to the claim). Private tests run by the lab on one RTX PRO 6000 with the author's serving; decision agreement with the submitted rows 99.79% on 827 rows (bar 98.5%).",
+        "One question per request, the submitter's chosen mode.",
+        "Training includes official training splits of several Decision Index benchmarks, decontaminated against the test sets; the checkpoint is a weight average of several runs chosen partly on Decision Index (author-declared)."
+      ],
+      "aa_index": 56.17,
+      "aa_p50_ms": 206
+    },
+    {
+      "key": "d3",
+      "label": "vLLM-SR d3",
+      "size": "27B",
+      "repo": "vllm-sr/d3",
+      "license": "apache-2.0",
+      "revision": "cf15549a78fc52598ddd1951f321c58372bbd64f",
+      "public": true,
+      "parameters": 26085330160,
+      "jev_full": 67.15,
+      "jev_public": 65.45,
+      "jev_evaluated_revision": null,
+      "jev_notes": [
+        "New in the 2026-10-10 PR batch (PR #128).",
+        "Replaces the earlier board entry vllm-sr-d3 (newer version of the same model).",
+        "Submitted public 0.3 run adopted (kit rescore 65.45, equal to the claim). Private tests run by the lab on one RTX PRO 6000 with the author's serving; decision agreement with the submitted rows 99.74% on 827 rows (bar 98.5%).",
+        "Training method and data undisclosed (author asserts no index items).",
+        "Tag v3.1.0; submitted on AMD MI325X/ROCm with the author's ROCm fast path, the card ran the plain CUDA path."
+      ],
+      "aa_index": null,
+      "aa_p50_ms": null
+    },
+    {
+      "key": "mammoth",
+      "label": "Mammoth-1",
+      "size": "27B",
+      "repo": "baselabs/mammoth-1",
+      "license": "mit",
+      "revision": "03007ab3c4481bf01c71ef63adbbbc4b2093d71a",
+      "public": true,
+      "parameters": 27356728560,
+      "jev_full": 68.44,
+      "jev_public": 75.34,
+      "jev_evaluated_revision": "9d1962f193e48a68cf0f3598dc7fb4462fd23ad9",
+      "jev_notes": [
+        "New in the 2026-10-18 PR batch (PR #244); updated to revision 9d1962f in PR #260.",
+        "Public 0.3 run from PR #260 adopted (kit rescore 75.34, equal to the claim). Private tests run by the lab on one RTX PRO 6000 with the author's serving at revision 8f9f8619, whose weights are identical to 9d1962f; decision agreement with the submitted rows 99.85% on 831 rows (bar 98.5%).",
+        "Weights are public on the Hugging Face Hub under a proprietary license.",
+        "Training data not disclosed.",
+        "One private new-domain test is not counted for this model: our checks found signs its training data overlapped it. Its new-domain score uses the remaining tests, put on the same scale with the same stock models."
+      ],
+      "aa_index": null,
+      "aa_p50_ms": null
+    },
+    {
+      "key": "flash",
+      "label": "Decider Flash v1.2",
+      "size": "4B",
+      "repo": "perplexity-ai/pplx-decider-flash-v1.2",
+      "license": "apache-2.0",
+      "revision": "9ff7cf9838e59df461c276b7699d56b244d2af58",
+      "public": true,
+      "parameters": 4539265536,
+      "jev_full": 54.29,
+      "jev_public": 60.06,
+      "jev_evaluated_revision": null,
+      "jev_notes": [
+        "Submitted directly as a results dataset (perplexity-ai/decision-index-results), no PR.",
+        "Submitted public 0.3 run adopted (kit rescore 60.06, equal to the claim). Private tests run by the lab on one RTX PRO 6000 with the author's serving; decision agreement with the submitted rows 99.58% on 827 rows (bar 98.5%).",
+        "Distilled from the Perplexity Decider v1.2 27B models; the checkpoint is a weight average of several runs (author-declared).",
+        "One question per request, the submitter's chosen mode."
+      ],
+      "aa_index": 50.15,
+      "aa_p50_ms": 110
+    },
+    {
+      "key": "jev",
+      "label": "Jev 1.14",
+      "size": null,
+      "repo": null,
+      "license": null,
+      "revision": null,
+      "public": false,
+      "parameters": null,
+      "jev_full": 60.24,
+      "jev_public": 60.7,
+      "jev_evaluated_revision": null,
+      "jev_notes": [],
+      "aa_index": 57.07,
+      "aa_p50_ms": 78
+    },
+    {
+      "key": "d1",
+      "label": "d1-ultra",
+      "size": null,
+      "repo": null,
+      "license": null,
+      "revision": null,
+      "public": false,
+      "parameters": null,
+      "jev_full": null,
+      "jev_public": null,
+      "jev_evaluated_revision": null,
+      "jev_notes": [],
+      "aa_index": 65.25,
+      "aa_p50_ms": 93
+    }
+  ],
+  "hardware": {
+    "source_l40s": "https://www.nvidia.com/en-us/data-center/l40s/",
+    "source_a100": "https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/a100/pdf/nvidia-a100-datasheet-us-nvidia-1758950-r4-web.pdf",
+    "l40s": {
+      "architecture": "Ada Lovelace",
+      "memory_gb": 48,
+      "memory_type": "GDDR6 ECC",
+      "bandwidth_gb_s": 864,
+      "fp32_tflops": 91.6,
+      "tf32_dense_tflops": 183,
+      "fp16_bf16_sparse_tflops": 733,
+      "fp8_dense_tflops": 733,
+      "power_w": 350,
+      "nvlink": false,
+      "mig": false
+    },
+    "a100_40gb": {
+      "architecture": "Ampere",
+      "memory_gb": 40,
+      "memory_type": "HBM2",
+      "bandwidth_gb_s": 1555,
+      "fp32_tflops": 19.5,
+      "tf32_dense_tflops": 156,
+      "fp16_bf16_sparse_tflops": 624,
+      "fp8_dense_tflops": null,
+      "power_pcie_w": 250,
+      "power_sxm_w": 400,
+      "nvlink_gb_s_bidirectional": 600,
+      "mig_instances": 7
+    }
+  },
+  "limits": [
+    "No local model or GPU benchmark was run for this page.",
+    "Jev and Artificial Analysis scores are separate indexes.",
+    "License fields are the current official Hugging Face model metadata, not leaderboard notes."
+  ]
+}
