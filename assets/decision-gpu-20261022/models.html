@@ -7,8 +7,7 @@ body{font-family:"Apple SD Gothic Neo","Noto Sans KR",Arial,sans-serif;-webkit-f
 h1,h2,p{margin:0}h1{font-size:38px;font-weight:750;letter-spacing:-1.15px;line-height:1.2}
 .subtitle{font-size:23px;line-height:1.45;color:#5e6873;margin-top:10px}
 .header{padding-bottom:27px;border-bottom:2px solid #18212b}
-.foot{font-size:20px;line-height:1.55;color:#5e6873;border-top:1px solid #d9dee3;padding-top:17px;margin-top:24px}
-.foot p+p{margin-top:3px}.num{font-variant-numeric:tabular-nums}
+.num{font-variant-numeric:tabular-nums}
 
 .headings,.model-row{display:grid;grid-template-columns:322px minmax(0,1fr) minmax(0,1fr);gap:26px;align-items:center}
 .headings{padding:22px 0 19px;color:#3f4a54}.headings h2{font-size:23px;line-height:1.25;letter-spacing:-.4px}
@@ -23,8 +22,6 @@ h1,h2,p{margin:0}h1{font-size:38px;font-weight:750;letter-spacing:-1.15px;line-h
 .track:after{content:"";position:absolute;left:50%;top:-5px;bottom:-5px;width:1px;background:#d3d9e0}
 .fill{background:#355ca8;height:13px;position:relative;z-index:1}
 .api .fill{background:#6b7785}.api .model-label h2{color:#3f4a54}.missing{font-size:27px;color:#89929b;text-align:right}
-.legend{font-size:19px;display:flex;gap:26px;align-items:center;margin-top:15px;color:#5e6873}
-.legend span{display:flex;align-items:center;gap:9px}.swatch{width:20px;height:8px;background:#355ca8;display:inline-block}.swatch.api{background:#6b7785}
 </style></head>
 <body><!-- Reader: AI team. Question: which decision models merit a comparison? Scope: current Jev 0.4.1 and AA scores. Thesis: performance depends on evaluation and model scale. Position: same models share a row; indexes are separate columns. Blue: public weights; gray: hosted APIs. No connecting lines. Two paired score columns were chosen over a single rank or a mixed scatterplot. -->
 <main class="figure" aria-labelledby="title"><header class="header"><h1 id="title">주요 Decision 모델</h1>
@@ -34,19 +31,16 @@ h1,h2,p{margin:0}h1{font-size:38px;font-weight:750;letter-spacing:-1.15px;line-h
  <div><h2>Artificial Analysis</h2><p>Decision Index · 높을수록 좋음</p><div class="scale"><span>0</span><span>50</span><span>100</span></div></div></div>
 <section class="model-row  ">
       <div class="model-label"><h2>Elephant-1</h2><p>9B · MIT</p></div>
-      <div class="score"><div class="track"><div class="fill" style="width:60.26%"></div></div><strong class="num">60.26</strong></div><div class="score"><div class="track"><div class="fill" style="width:64.69%"></div></div><strong class="num">64.69</strong></div></section><section class="model-row  ">
+      <div class="score"><div class="track"><div class="fill" style="width:60.26%"></div></div><strong class="num" data-single-line>60.26</strong></div><div class="score"><div class="track"><div class="fill" style="width:64.69%"></div></div><strong class="num" data-single-line>64.69</strong></div></section><section class="model-row  ">
       <div class="model-label"><h2>Decider v1.2</h2><p>27B · Apache-2.0</p></div>
-      <div class="score"><div class="track"><div class="fill" style="width:67.98%"></div></div><strong class="num">67.98</strong></div><div class="score"><div class="track"><div class="fill" style="width:56.17%"></div></div><strong class="num">56.17</strong></div></section><section class="model-row  ">
+      <div class="score"><div class="track"><div class="fill" style="width:67.98%"></div></div><strong class="num" data-single-line>67.98</strong></div><div class="score"><div class="track"><div class="fill" style="width:56.17%"></div></div><strong class="num" data-single-line>56.17</strong></div></section><section class="model-row  ">
       <div class="model-label"><h2>vLLM-SR d3</h2><p>27B · Apache-2.0</p></div>
-      <div class="score"><div class="track"><div class="fill" style="width:67.15%"></div></div><strong class="num">67.15</strong></div><div class="missing" aria-label="해당 독립 평가 결과 미확인">—</div></section><section class="model-row  ">
+      <div class="score"><div class="track"><div class="fill" style="width:67.15%"></div></div><strong class="num" data-single-line>67.15</strong></div><div class="missing">미확인</div></section><section class="model-row  ">
       <div class="model-label"><h2>Mammoth-1</h2><p>27B · MIT</p></div>
-      <div class="score"><div class="track"><div class="fill" style="width:68.44%"></div></div><strong class="num">68.44</strong></div><div class="missing" aria-label="해당 독립 평가 결과 미확인">—</div></section><section class="model-row  ">
+      <div class="score"><div class="track"><div class="fill" style="width:68.44%"></div></div><strong class="num" data-single-line>68.44</strong></div><div class="missing">미확인</div></section><section class="model-row  ">
       <div class="model-label"><h2>Decider Flash v1.2</h2><p>4B · Apache-2.0</p></div>
-      <div class="score"><div class="track"><div class="fill" style="width:54.29%"></div></div><strong class="num">54.29</strong></div><div class="score"><div class="track"><div class="fill" style="width:50.15%"></div></div><strong class="num">50.15</strong></div></section><section class="model-row api api-first">
+      <div class="score"><div class="track"><div class="fill" style="width:54.29%"></div></div><strong class="num" data-single-line>54.29</strong></div><div class="score"><div class="track"><div class="fill" style="width:50.15%"></div></div><strong class="num" data-single-line>50.15</strong></div></section><section class="model-row api api-first">
       <div class="model-label"><h2>Jev 1.14</h2><p>상용 API · 크기 비공개</p></div>
-      <div class="score"><div class="track"><div class="fill" style="width:60.24%"></div></div><strong class="num">60.24</strong></div><div class="score"><div class="track"><div class="fill" style="width:57.07%"></div></div><strong class="num">57.07</strong></div></section><section class="model-row api ">
+      <div class="score"><div class="track"><div class="fill" style="width:60.24%"></div></div><strong class="num" data-single-line>60.24</strong></div><div class="score"><div class="track"><div class="fill" style="width:57.07%"></div></div><strong class="num" data-single-line>57.07</strong></div></section><section class="model-row api ">
       <div class="model-label"><h2>d1-ultra</h2><p>상용 API · 크기 비공개</p></div>
-      <div class="missing" aria-label="해당 독립 평가 결과 미확인">—</div><div class="score"><div class="track"><div class="fill" style="width:65.25%"></div></div><strong class="num">65.25</strong></div></section>
-<footer class="foot"><p>2026.10.22 확인 · — 해당 평가 결과 미확인</p>
-<p>두 지수는 문항과 가중치가 다르며, 점수를 합산하거나 평균 내지 않는다.</p>
-<div class="legend"><span><i class="swatch"></i>공개 가중치</span><span><i class="swatch api"></i>상용 API</span></div></footer></main></body></html>
+      <div class="missing">미확인</div><div class="score"><div class="track"><div class="fill" style="width:65.25%"></div></div><strong class="num" data-single-line>65.25</strong></div></section></main></body></html>

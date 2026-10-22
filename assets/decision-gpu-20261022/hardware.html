@@ -7,8 +7,7 @@ body{font-family:"Apple SD Gothic Neo","Noto Sans KR",Arial,sans-serif;-webkit-f
 h1,h2,p{margin:0}h1{font-size:38px;font-weight:750;letter-spacing:-1.15px;line-height:1.2}
 .subtitle{font-size:23px;line-height:1.45;color:#5e6873;margin-top:10px}
 .header{padding-bottom:27px;border-bottom:2px solid #18212b}
-.foot{font-size:20px;line-height:1.55;color:#5e6873;border-top:1px solid #d9dee3;padding-top:17px;margin-top:24px}
-.foot p+p{margin-top:3px}.num{font-variant-numeric:tabular-nums}
+.num{font-variant-numeric:tabular-nums}
 
 .gpu-head,.spec,.metric{display:grid;grid-template-columns:230px minmax(0,1fr) minmax(0,1fr);gap:30px;align-items:center}
 .gpu-head{padding:24px 0 20px}.gpu-head h2{font-size:32px;letter-spacing:-.65px}.gpu-head p{font-size:22px;color:#65717c;margin-top:5px}
@@ -16,24 +15,22 @@ h1,h2,p{margin:0}h1{font-size:38px;font-weight:750;letter-spacing:-1.15px;line-h
 .big{font-size:43px;font-weight:750;line-height:1.1;letter-spacing:-1px}.big small{font-size:24px;font-weight:500;margin-left:5px;letter-spacing:0}
 .bar-track{height:10px;background:#edf0f3;margin-top:14px}.bar{height:10px;background:#74506c}.bar.teal{background:#3e6870}
 .spec{font-size:24px;padding:13px 0;border-top:1px solid #e4e8ec;min-height:57px}.spec .label{font-size:22px;color:#5e6873}.spec .label small{font-size:18px;display:inline;margin-left:6px}
-.spec strong{font-weight:650;font-size:26px}.power strong{font-size:24px}.note{font-size:20px;color:#65717c;margin-top:18px;line-height:1.55}
+.spec strong{font-weight:650;font-size:26px}.price .big{font-size:48px}.price{padding:25px 0}.num{white-space:nowrap}
 </style></head>
-<body><!-- Reader: AI team choosing an inference GPU. Question: what is different between L40S and A100 40GB? Scope: NVIDIA official specifications, A100 40GB only. Thesis: L40S has more capacity, A100 more bandwidth and NVLink. Position: same metric shares a row; bars have per-row common scales. Plum: L40S; teal: A100, repeated in explicit headers. Ruled matrix with two proportional exhibits was chosen over a radar chart of incompatible units. -->
+<body><!-- Reader: small AI team renting one GPU on Modal. Question: which GPU should we try first? Scope: standard Modal GPU Task rates and NVIDIA official specifications for A100 40GB and L40S. Thesis: L40S costs less and has more capacity with FP8 support; A100 has more bandwidth. Position: same metric shares a row; bars have per-row common scales. Plum: L40S; teal: A100, repeated in explicit headers. Ruled matrix with a prominent hourly price row and two proportional exhibits. -->
 <main class="figure" aria-labelledby="title"><header class="header"><h1 id="title">L40S · A100 40GB</h1>
-<p class="subtitle">메모리 용량은 L40S, 대역폭은 A100이 크다</p></header>
-<div class="gpu-head"><div></div><div><h2 class="l40">L40S</h2><p>Ada Lovelace</p></div><div><h2 class="a100">A100 40GB</h2><p>Ampere · PCIe / SXM4</p></div></div>
+<p class="subtitle">Modal에서 한 장 빌릴 때 · USD · 2026.10.22</p></header>
+<div class="gpu-head"><div></div><div><h2 class="l40">L40S</h2><p>Ada Lovelace</p></div><div><h2 class="a100">A100 40GB</h2><p>Ampere</p></div></div>
+<section class="metric price"><div class="label">Modal GPU 요금<small>시간당 환산</small></div>
+ <div><p class="big l40 num" data-single-line>$1.95<small>/ 시간</small></p></div>
+ <div><p class="big a100 num" data-single-line>$2.10<small>/ 시간</small></p></div></section>
 <section class="metric"><div class="label">GPU 메모리<small>L40S가 20% 더 큼</small></div>
- <div><p class="big l40 num">48<small>GB · GDDR6 ECC</small></p><div class="bar-track"><div class="bar" style="width:100%"></div></div></div>
- <div><p class="big a100 num">40<small>GB · HBM2</small></p><div class="bar-track"><div class="bar teal" style="width:83.3333%"></div></div></div></section>
+ <div><p class="big l40 num" data-single-line>48<small>GB · GDDR6 ECC</small></p><div class="bar-track"><div class="bar" style="width:100%"></div></div></div>
+ <div><p class="big a100 num" data-single-line>40<small>GB · HBM2</small></p><div class="bar-track"><div class="bar teal" style="width:83.3333%"></div></div></div></section>
 <section class="metric"><div class="label">메모리 대역폭<small>A100이 약 1.8배</small></div>
- <div><p class="big l40 num">864<small>GB/s</small></p><div class="bar-track"><div class="bar" style="width:55.5627%"></div></div></div>
- <div><p class="big a100 num">1,555<small>GB/s</small></p><div class="bar-track"><div class="bar teal" style="width:100%"></div></div></div></section>
-<div class="spec"><div class="label">FP32<small>TFLOPS</small></div><strong class="num">91.6</strong><strong class="num">19.5</strong></div>
-<div class="spec"><div class="label">TF32 Tensor<small>Dense</small></div><strong class="num">183 TFLOPS</strong><strong class="num">156 TFLOPS</strong></div>
-<div class="spec"><div class="label">FP16 / BF16 Tensor<small>Sparse¹</small></div><strong class="num">733 TFLOPS</strong><strong class="num">624 TFLOPS</strong></div>
-<div class="spec"><div class="label">FP8 Tensor<small>Dense</small></div><strong class="num">733 TFLOPS</strong><strong>미지원</strong></div>
-<div class="spec"><div class="label">NVLink²</div><strong>미지원</strong><strong class="num">600 GB/s</strong></div>
-<div class="spec"><div class="label">MIG 분할</div><strong>미지원</strong><strong>최대 7개</strong></div>
-<div class="spec power"><div class="label">최대 전력</div><strong class="num">350 W</strong><strong class="num">PCIe 250 W · SXM4 400 W</strong></div>
-<footer class="foot"><p>제조사 이론 최대값 · ¹ 구조적 희소성 조건에서의 수치</p>
-<p>² 양방향 합계. A100 PCIe는 2장 브리지, SXM4는 HGX 보드 연결.</p></footer></main></body></html>
+ <div><p class="big l40 num" data-single-line>864<small>GB/s</small></p><div class="bar-track"><div class="bar" style="width:55.5627%"></div></div></div>
+ <div><p class="big a100 num" data-single-line>1,555<small>GB/s</small></p><div class="bar-track"><div class="bar teal" style="width:100%"></div></div></div></section>
+<div class="spec"><div class="label">FP32<small>TFLOPS</small></div><strong class="num" data-single-line>91.6</strong><strong class="num" data-single-line>19.5</strong></div>
+<div class="spec"><div class="label">TF32 Tensor<small>Dense</small></div><strong class="num" data-single-line>183 TFLOPS</strong><strong class="num" data-single-line>156 TFLOPS</strong></div>
+<div class="spec"><div class="label">FP16 / BF16 Tensor<small>Sparse</small></div><strong class="num" data-single-line>733 TFLOPS</strong><strong class="num" data-single-line>624 TFLOPS</strong></div>
+<div class="spec"><div class="label">FP8 Tensor<small>Dense</small></div><strong class="num" data-single-line>733 TFLOPS</strong><strong>미지원</strong></div></main></body></html>

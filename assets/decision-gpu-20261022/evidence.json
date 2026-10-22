@@ -186,5 +186,27 @@
     "No local model or GPU benchmark was run for this page.",
     "Jev and Artificial Analysis scores are separate indexes.",
     "License fields are the current official Hugging Face model metadata, not leaderboard notes."
-  ]
+  ],
+  "modal": {
+    "source": "https://modal.com/pricing",
+    "verified_at_utc": "2026-10-22T06:35:21.126901+00:00",
+    "service": "Standard GPU Tasks",
+    "currency": "USD",
+    "l40s": {
+      "usd_per_second": 0.000542,
+      "usd_per_hour": 1.9512
+    },
+    "a100_40gb": {
+      "usd_per_second": 0.000583,
+      "usd_per_hour": 2.0988
+    },
+    "scope": "One GPU only; CPU and host memory are billed separately."
+  },
+  "startup_planning": {
+    "model_size": "27B",
+    "first_start_seconds_approx": 480,
+    "with_snapshot_seconds_approx": 60,
+    "source": "Team-provided operational planning estimates, not measurements from this research.",
+    "snapshot_reference": "https://modal.com/docs/guide/memory-snapshots"
+  }
 }
