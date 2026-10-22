@@ -6,7 +6,8 @@
   "sources": {
     "jev_scores": "https://multimodalart-jev-decision-index.static.hf.space/data/v03.json",
     "jev_notes": "https://multimodalart-jev-decision-index.static.hf.space/data/index.json",
-    "artificial_analysis": "https://artificialanalysis.ai/evaluations/artificial-analysis-decision-index"
+    "artificial_analysis": "https://artificialanalysis.ai/evaluations/artificial-analysis-decision-index",
+    "vllm_quantization": "https://docs.vllm.ai/en/latest/features/quantization/"
   },
   "models": [
     {
@@ -180,16 +181,28 @@
       "power_sxm_w": 400,
       "nvlink_gb_s_bidirectional": 600,
       "mig_instances": 7
+    },
+    "source_a10": "https://www.nvidia.com/en-us/data-center/products/a10-gpu/",
+    "a10": {
+      "architecture": "Ampere",
+      "memory_gb": 24,
+      "memory_type": "GDDR6",
+      "bandwidth_gb_s": 600,
+      "fp32_tflops": 31.2,
+      "tf32_dense_tflops": 62.5,
+      "fp16_bf16_sparse_tflops": 250,
+      "fp8_dense_tflops": null
     }
   },
   "limits": [
     "No local model or GPU benchmark was run for this page.",
     "Jev and Artificial Analysis scores are separate indexes.",
-    "License fields are the current official Hugging Face model metadata, not leaderboard notes."
+    "License fields are the current official Hugging Face model metadata, not leaderboard notes.",
+    "A10 execution candidates are based on reported model memory and Ampere AWQ support; no A10 model execution was run for this page."
   ],
   "modal": {
     "source": "https://modal.com/pricing",
-    "verified_at_utc": "2026-10-22T06:35:21.126901+00:00",
+    "verified_at_utc": "2026-10-22T06:41:06.371937+00:00",
     "service": "Standard GPU Tasks",
     "currency": "USD",
     "l40s": {
@@ -200,7 +213,11 @@
       "usd_per_second": 0.000583,
       "usd_per_hour": 2.0988
     },
-    "scope": "One GPU only; CPU and host memory are billed separately."
+    "scope": "One GPU only; CPU and host memory are billed separately.",
+    "a10": {
+      "usd_per_second": 0.000306,
+      "usd_per_hour": 1.1016
+    }
   },
   "startup_planning": {
     "model_size": "27B",

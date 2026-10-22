@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>L40S와 A100 40GB 비교</title><style>
+<title>A10, L40S, A100 40GB 비교</title><style>
 *{box-sizing:border-box}html,body{margin:0;background:#fff;color:#18212b}
 body{font-family:"Apple SD Gothic Neo","Noto Sans KR",Arial,sans-serif;-webkit-font-smoothing:antialiased}
 .figure{width:1120px;padding:44px;background:#fff;word-break:keep-all;overflow-wrap:break-word}
@@ -9,28 +9,31 @@ h1,h2,p{margin:0}h1{font-size:38px;font-weight:750;letter-spacing:-1.15px;line-h
 .header{padding-bottom:27px;border-bottom:2px solid #18212b}
 .num{font-variant-numeric:tabular-nums}
 
-.gpu-head,.spec,.metric{display:grid;grid-template-columns:230px minmax(0,1fr) minmax(0,1fr);gap:30px;align-items:center}
-.gpu-head{padding:24px 0 20px}.gpu-head h2{font-size:32px;letter-spacing:-.65px}.gpu-head p{font-size:22px;color:#65717c;margin-top:5px}
-.l40{color:#74506c}.a100{color:#3e6870}.metric{padding:20px 0;border-top:1px solid #d9dee3}.metric .label{font-size:24px;font-weight:700}.label small{display:block;font-size:20px;font-weight:400;color:#65717c;margin-top:6px}
-.big{font-size:43px;font-weight:750;line-height:1.1;letter-spacing:-1px}.big small{font-size:24px;font-weight:500;margin-left:5px;letter-spacing:0}
-.bar-track{height:10px;background:#edf0f3;margin-top:14px}.bar{height:10px;background:#74506c}.bar.teal{background:#3e6870}
-.spec{font-size:24px;padding:13px 0;border-top:1px solid #e4e8ec;min-height:57px}.spec .label{font-size:22px;color:#5e6873}.spec .label small{font-size:18px;display:inline;margin-left:6px}
-.spec strong{font-weight:650;font-size:26px}.price .big{font-size:48px}.price{padding:25px 0}.num{white-space:nowrap}
+.gpu-head,.spec,.metric{display:grid;grid-template-columns:205px repeat(3,minmax(0,1fr));gap:18px;align-items:center}
+.gpu-head{padding:24px 0 20px}.gpu-head h2{font-size:30px;letter-spacing:-.65px;white-space:nowrap}.gpu-head p{font-size:21px;color:#65717c;margin-top:5px}
+.a10{color:#806024}.l40{color:#74506c}.a100{color:#3e6870}.metric{padding:20px 0;border-top:1px solid #d9dee3}.metric .label{font-size:23px;font-weight:700}.label small{display:block;font-size:19px;font-weight:400;color:#65717c;margin-top:6px}
+.big{font-size:42px;font-weight:750;line-height:1.1;letter-spacing:-1px}.big small{font-size:23px;font-weight:500;margin-left:5px;letter-spacing:0}.memory-type{font-size:21px;color:#65717c;margin-top:8px}
+.bar-track{height:10px;background:#edf0f3;margin-top:14px}.bar{height:10px;background:#74506c}.bar.ochre{background:#806024}.bar.teal{background:#3e6870}
+.spec{font-size:24px;padding:13px 0;border-top:1px solid #e4e8ec;min-height:57px}.spec .label{font-size:22px;color:#5e6873}.spec .label small{font-size:18px;display:block;margin-top:3px}
+.spec strong{font-weight:650;font-size:25px}.price .big{font-size:43px}.price{padding:25px 0}.num{white-space:nowrap}
 </style></head>
-<body><!-- Reader: small AI team renting one GPU on Modal. Question: which GPU should we try first? Scope: standard Modal GPU Task rates and NVIDIA official specifications for A100 40GB and L40S. Thesis: L40S costs less and has more capacity with FP8 support; A100 has more bandwidth. Position: same metric shares a row; bars have per-row common scales. Plum: L40S; teal: A100, repeated in explicit headers. Ruled matrix with a prominent hourly price row and two proportional exhibits. -->
-<main class="figure" aria-labelledby="title"><header class="header"><h1 id="title">L40S · A100 40GB</h1>
+<body><!-- Reader: small AI team renting one GPU on Modal. Question: which GPU should we try first? Scope: standard Modal GPU Task rates and NVIDIA official specifications for A10, L40S and A100 40GB. Thesis: A10 is the lower-cost small-model candidate, L40S has more memory and FP8, and A100 has more bandwidth. Position: columns run from lower to higher rental price; each row compares the same metric. Bars share a scale within each row. Ochre: A10; plum: L40S; teal: A100, repeated in explicit headers. Three-column matrix chosen over separate cards so exact values remain aligned at article width. -->
+<main class="figure" aria-labelledby="title"><header class="header"><h1 id="title">A10 · L40S · A100 40GB</h1>
 <p class="subtitle">Modal에서 한 장 빌릴 때 · USD · 2026.10.22</p></header>
-<div class="gpu-head"><div></div><div><h2 class="l40">L40S</h2><p>Ada Lovelace</p></div><div><h2 class="a100">A100 40GB</h2><p>Ampere</p></div></div>
+<div class="gpu-head"><div></div><div><h2 class="a10">A10</h2><p>Ampere</p></div><div><h2 class="l40">L40S</h2><p>Ada Lovelace</p></div><div><h2 class="a100">A100 40GB</h2><p>Ampere</p></div></div>
 <section class="metric price"><div class="label">Modal GPU 요금<small>시간당 환산</small></div>
+ <div><p class="big a10 num" data-single-line>$1.10<small>/ 시간</small></p></div>
  <div><p class="big l40 num" data-single-line>$1.95<small>/ 시간</small></p></div>
  <div><p class="big a100 num" data-single-line>$2.10<small>/ 시간</small></p></div></section>
-<section class="metric"><div class="label">GPU 메모리<small>L40S가 20% 더 큼</small></div>
- <div><p class="big l40 num" data-single-line>48<small>GB · GDDR6 ECC</small></p><div class="bar-track"><div class="bar" style="width:100%"></div></div></div>
- <div><p class="big a100 num" data-single-line>40<small>GB · HBM2</small></p><div class="bar-track"><div class="bar teal" style="width:83.3333%"></div></div></div></section>
-<section class="metric"><div class="label">메모리 대역폭<small>A100이 약 1.8배</small></div>
+<section class="metric"><div class="label">GPU 메모리</div>
+ <div><p class="big a10 num" data-single-line>24<small>GB</small></p><p class="memory-type">GDDR6</p><div class="bar-track"><div class="bar ochre" style="width:50%"></div></div></div>
+ <div><p class="big l40 num" data-single-line>48<small>GB</small></p><p class="memory-type">GDDR6 ECC</p><div class="bar-track"><div class="bar" style="width:100%"></div></div></div>
+ <div><p class="big a100 num" data-single-line>40<small>GB</small></p><p class="memory-type">HBM2</p><div class="bar-track"><div class="bar teal" style="width:83.3333%"></div></div></div></section>
+<section class="metric"><div class="label">메모리 대역폭</div>
+ <div><p class="big a10 num" data-single-line>600<small>GB/s</small></p><div class="bar-track"><div class="bar ochre" style="width:38.5852%"></div></div></div>
  <div><p class="big l40 num" data-single-line>864<small>GB/s</small></p><div class="bar-track"><div class="bar" style="width:55.5627%"></div></div></div>
  <div><p class="big a100 num" data-single-line>1,555<small>GB/s</small></p><div class="bar-track"><div class="bar teal" style="width:100%"></div></div></div></section>
-<div class="spec"><div class="label">FP32<small>TFLOPS</small></div><strong class="num" data-single-line>91.6</strong><strong class="num" data-single-line>19.5</strong></div>
-<div class="spec"><div class="label">TF32 Tensor<small>Dense</small></div><strong class="num" data-single-line>183 TFLOPS</strong><strong class="num" data-single-line>156 TFLOPS</strong></div>
-<div class="spec"><div class="label">FP16 / BF16 Tensor<small>Sparse</small></div><strong class="num" data-single-line>733 TFLOPS</strong><strong class="num" data-single-line>624 TFLOPS</strong></div>
-<div class="spec"><div class="label">FP8 Tensor<small>Dense</small></div><strong class="num" data-single-line>733 TFLOPS</strong><strong>미지원</strong></div></main></body></html>
+<div class="spec"><div class="label">FP32<small>TFLOPS</small></div><strong class="num" data-single-line>31.2</strong><strong class="num" data-single-line>91.6</strong><strong class="num" data-single-line>19.5</strong></div>
+<div class="spec"><div class="label">TF32 Tensor<small>Dense</small></div><strong class="num" data-single-line>62.5 TFLOPS</strong><strong class="num" data-single-line>183 TFLOPS</strong><strong class="num" data-single-line>156 TFLOPS</strong></div>
+<div class="spec"><div class="label">FP16 / BF16 Tensor<small>Sparse</small></div><strong class="num" data-single-line>250 TFLOPS</strong><strong class="num" data-single-line>733 TFLOPS</strong><strong class="num" data-single-line>624 TFLOPS</strong></div>
+<div class="spec"><div class="label">FP8 Tensor<small>Dense</small></div><strong>미지원</strong><strong class="num" data-single-line>733 TFLOPS</strong><strong>미지원</strong></div></main></body></html>
