@@ -26,6 +26,7 @@
   - [설계 2단계: CI(지속적 통합) 파이프라인 설계](https://github.com/100-hours-a-week/KTB4-12th-wiki/wiki/%EC%84%A4%EA%B3%84-2%EB%8B%A8%EA%B3%84:-CI(%EC%A7%80%EC%86%8D%EC%A0%81-%ED%86%B5%ED%95%A9)-%ED%8C%8C%EC%9D%B4%ED%94%84%EB%9D%BC%EC%9D%B8-%EC%84%A4%EA%B3%84)
   - [설계 3단계: CD(지속적 배포) 파이프라인 설계](https://github.com/100-hours-a-week/KTB4-12th-wiki/wiki/%EC%84%A4%EA%B3%84-3%EB%8B%A8%EA%B3%84:-CD(%EC%A7%80%EC%86%8D%EC%A0%81-%EB%B0%B0%ED%8F%AC)-%ED%8C%8C%EC%9D%B4%ED%94%84%EB%9D%BC%EC%9D%B8-%EC%84%A4%EA%B3%84)
   - [설계 4단계: 컨테이너 기반 서비스 확장 및 운영 자동화 설계](https://github.com/100-hours-a-week/KTB4-12th-wiki/wiki/%EC%84%A4%EA%B3%84-4%EB%8B%A8%EA%B3%84:-%EC%BB%A8%ED%85%8C%EC%9D%B4%EB%84%88-%EA%B8%B0%EB%B0%98-%EC%84%9C%EB%B9%84%EC%8A%A4-%ED%99%95%EC%9E%A5-%EB%B0%8F-%EC%9A%B4%EC%98%81-%EC%9E%90%EB%8F%99%ED%99%94-%EC%84%A4%EA%B3%84)
+  - [설계 5단계: Kubernetes 기반 운영 플랫폼 설계](https://github.com/100-hours-a-week/KTB4-12th-wiki/wiki/%EC%84%A4%EA%B3%84-5%EB%8B%A8%EA%B3%84:-Kubernetes-%EA%B8%B0%EB%B0%98-%EC%9A%B4%EC%98%81-%ED%94%8C%EB%9E%AB%ED%8F%BC-%EC%84%A4%EA%B3%84)
 
 
 <details>
