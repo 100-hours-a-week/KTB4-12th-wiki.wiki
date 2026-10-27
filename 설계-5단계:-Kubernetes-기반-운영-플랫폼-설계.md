@@ -1,4 +1,7 @@
+# 선잘알 V3 Kubernetes 기반 MSA 설계
+
 > 이 문서는 선잘알이 성장하여 MSA로 운영해야 하는 상황을 가정하고, 서비스의 배포·확장·복구를 Kubernetes에서 어떻게 관리할지 설명한다.  
+> 현재까지 논의한 구조와 선택 이유를 먼저 정리하고, 노드 수와 Pod 자원량 등 아직 정하지 않은 값은 다음 의사결정으로 남긴다.
 
 ## 목차
 
@@ -33,7 +36,7 @@
 | Pod 네트워크 | Amazon VPC CNI | Pod에 VPC 사설 IP를 할당하고 네트워크를 연결한다. |
 | Node·Pod 수 | 다음 단계에서 산정 | 부하·자원량·장애 시 필요한 여유를 기준으로 정한다. |
 
-Kubernetes 사용과 MSA 운영은 이번 설계의 전제다. EKS·Managed Node Group·VPC CNI는 지금까지 비교한 내용을 반영한 **잠정 선택**이며, 구현이나 성능 검증이 완료되었다는 의미는 아니다.
+Kubernetes 사용과 MSA 운영은 이번 설계의 전제다. EKS·Managed Node Group·VPC CNI는 현재 선택안이다.
 
 ### 이번 문서에서 구분하는 것
 
@@ -58,8 +61,6 @@ V3에서는 상품 조회, 선물 거래, AI 추천이 성장하면서 서로 �
 | 일부 기능이 지연되거나 실패한다. | 영향이 거래 등 핵심 기능으로 전파되지 않도록 해야 한다. |
 | 실행 서비스가 늘어난다. | 배포·복제본·네트워크·복구 방식을 일관되게 관리해야 한다. |
 
-위 상황은 설계 가정이다. 현재 발생한 장애나 측정된 병목으로 표현하지 않는다.
-
 ### 2.2 기존 구조에서 달라져야 하는 부분
 
 V2 문서는 ECS on EC2로 Task 복제·배포·확장을 관리한다. 다만 Main Backend 안의 기능은 같은 애플리케이션으로 실행된다.
@@ -81,7 +82,7 @@ ECS도 MSA의 독립 배포와 확장을 지원한다. V3는 ECS가 이를 할 �
 4. 네트워크·권한·Secret의 접근 범위를 제한한다.
 5. 필요한 보호 수준과 비용을 함께 비교한다.
 
-V2의 30·300·600 RPS는 기존 시험 입력으로 참고한다. V3의 서비스별 부하·동시 SSE 연결·예산은 별도로 정하며, V2의 월 30만 원을 자동으로 승계하지 않는다.
+V2의 30·300·600 RPS는 기존 시험 입력으로 참고한다. V3의 서비스별 부하·동시 SSE 연결·예산은 별도로 정한다.
 
 ---
 
@@ -104,7 +105,7 @@ Kubernetes / EKS [현재 선택안]
 Pod 네트워크: Amazon VPC CNI
 ```
 
-각 서비스의 복제본은 Worker Node에 나누어 배치한다. 그림은 논리 구조이며 Node·Pod 개수나 실제 서버 배치를 나타내지 않는다.
+각 서비스의 복제본은 Worker Node에 나누어 배치한다.
 
 ### 아직 정하지 않은 구조
 
@@ -210,7 +211,7 @@ Node Group 생성만으로 부하 기반 자동 확장이 완성되지는 않는
 | Worker 사양·개수 | 전체 Pod 자원량·시스템 Pod·배포 여유·장애 시 잔여 용량 |
 | AZ 배치 | 허용할 장애 범위와 비용 |
 
-예를 들어 애플리케이션 6개를 각 2개 복제본으로 실행하면 App Pod는 12개다. 여기에 CNI·DNS·Controller·관측 Pod가 추가된다. **이는 계산 예시이며, 현재 복제본 결정은 아니다.**
+예를 들어 애플리케이션 6개를 각 2개 복제본으로 실행하면 App Pod는 12개다. 여기에 CNI·DNS·Controller·관측 Pod가 추가된다.
 
 Node 수는 아래 순서로 산정한다.
 
@@ -283,7 +284,7 @@ Prefix Delegation과 IP 사전 확보량은 Node 사양·최대 Pod 수·Subnet 
 | Routing | API별 도착 서비스와 공개 범위 |
 | Payment·AI Callback | 내부 접근·서비스 인증·허용 대상 |
 
-ALB와 AWS Load Balancer Controller는 검토 후보이며 아직 확정하지 않는다.
+외부 진입 구성의 검토 후보는 ALB와 AWS Load Balancer Controller다.
 
 ### 8.2 통신이 연결되는 것과 안전한 것은 다르다
 
@@ -384,7 +385,7 @@ PDB가 갑작스러운 Node·AZ 장애를 막아 주지는 않는다. 장애 후
 | Worker 생성·교체를 일관되게 관리한다. | Managed Node Group | 용량·AMI 적용·업데이트 계획은 팀 책임이다. |
 | AWS 지원 범위에서 Pod를 연결한다. | VPC CNI | Subnet IP와 Node별 Pod 한도를 관리해야 한다. |
 
-Node·AZ·Replica·DB 보호 수준·자동 확장 상한은 아직 정하지 않았다. 따라서 현재 초안만으로 처리량·비용·장애 복구시간을 보장하지 않는다.
+Node·AZ·Replica·DB 보호 수준·자동 확장 상한은 다음 단계에서 정한다.
 
 ---
 
@@ -426,7 +427,7 @@ Node·AZ·Replica·DB 보호 수준·자동 확장 상한은 아직 정하지 �
 ### 설계 근거
 
 - 문서 형식: [선잘알 V1 초기 배포 설계](https://github.com/100-hours-a-week/KTB4-12th-wiki/wiki/설계-1단계:-EC2-Docker-Compose-기반-초기-배포-설계)
-- 기존 구조: 사용자 첨부 V2 설계 문서와 앞선 Backend 코드 조사. 현재 AWS 배포 상태를 재조사한 문서는 아니다.
+- 기존 구조: 사용자 첨부 V2 설계 문서와 앞선 Backend 코드 조사.
 - [EKS Managed Node Group](https://docs.aws.amazon.com/eks/latest/userguide/managed-node-groups.html): Node 관리와 AMI 책임.
 - [Amazon VPC CNI](https://docs.aws.amazon.com/en_us/eks/latest/userguide/managing-vpc-cni.html), [대체 CNI 지원 범위](https://docs.aws.amazon.com/eks/latest/userguide/alternate-cni-plugins.html): Pod 네트워크와 EKS 지원.
 - [EKS 네트워크 보안](https://docs.aws.amazon.com/eks/latest/best-practices/network-security.html), [IP 용량 설계](https://docs.aws.amazon.com/eks/latest/best-practices/ip-opt.html): NetworkPolicy와 IP 제약.
