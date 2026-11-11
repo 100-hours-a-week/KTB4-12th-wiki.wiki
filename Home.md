@@ -81,7 +81,7 @@
 <br>
 
 ## 아키텍처 구조
-> 미정 (이미지 혹은 도식 첨부)
+<img width="auto" height="auto" alt="seonjalal-v2-production-architecture-az-placement-2026-10-22" src="https://github.com/user-attachments/assets/c7c6ac19-b21e-47f2-939f-1147dfea6d5b" />
 
 <br>
 
