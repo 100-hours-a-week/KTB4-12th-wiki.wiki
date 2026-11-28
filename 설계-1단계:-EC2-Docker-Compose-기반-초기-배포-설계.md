@@ -99,15 +99,15 @@ flowchart LR
 
 - 용도: "서버가 여러 대 필요한가" 판단에만 사용
 - 한계: 피크 시간대 미반영 평균값 → 서버 사양 · 최대 처리량의 근거로는 미사용
-- 실제 한계: V1 부하테스트으로 확인 → [11장](#11-v1의-한계)
+- 실제 한계: V1 부하테스트로 확인 → [11장](#11-v1의-한계)
 
 ---
 
 ## 3. 아키텍처
 
-### 3.1 전체 구조
+<img width="100%" alt="v1-architecture" src="https://github.com/user-attachments/assets/3db7db5a-aed3-41f8-8151-9e49bd87af8e" />
 
-![V1 실제 구조](images/v1-architecture.png)
+### 3.1 전체 구조
 
 왼쪽 사용자에서 시작해 번호 순서대로 따라가는 구조.
 
@@ -361,7 +361,7 @@ volumes:
 
 ## 7. 사용자 데이터 보존과 복구
 
-![장애 상황별로 데이터를 살리는 수단](images/v1-data-protection.png)
+<img width="100%" alt="v1-data-protection" src="https://github.com/user-attachments/assets/380330ea-f598-4ee3-affd-382ea43d5bc3" />
 
 그림의 요점: Volume · EBS는 "지금의 데이터"를 계속 이어 쓰게 해 주는 수단이고, 과거 시점으로 되돌리는 수단이 아님. 디스크 자체를 잃거나(③) 사람이 데이터를 잘못 지우면(④) Volume · EBS에도 그 결과가 그대로 남음. 이 두 경우를 살릴 수 있는 것은 다른 장소에 둔 dump 백업뿐.
 
@@ -516,7 +516,7 @@ flowchart LR
 | 출시 일정 우선 | ALB · RDS · CloudFront · Auto Scaling 제외 | 고가용성 · 자동 확장 부재 |
 | 빠른 복귀 | 버전 태그 기반 수동 롤백 | 장애 감지 · 복구 비자동 |
 
-### 11.2 부하테스트으로 확인한 실제 한계
+### 11.2 부하테스트로 확인한 실제 한계
 
 | 시험 | 결과 |
 |---|---|
@@ -526,7 +526,7 @@ flowchart LR
 | 단계적 증가(Stress) | **약 189 RPS부터 실패**, 약 204 RPS에서 안전 중단 |
 | 첫 병목 | backend · MySQL의 **같은 EC2 CPU 공유** |
 
-설계에서 수용한 "서버 1대 = 자원 공유"가 실제 첫 병목으로 확인. 상세: [V1 부하 테스트(Cloud 위키)](https://github.com/100-hours-a-week/KTB4-12th-Cloud/wiki/V1-Load-Test)
+설계에서 수용한 "서버 1대 = 자원 공유"가 실제 첫 병목으로 확인. 상세: [V1 부하테스트(Cloud 위키)](https://github.com/100-hours-a-week/KTB4-12th-Cloud/wiki/V1-Load-Test)
 
 ### 11.3 V2에서 해결할 과제
 
@@ -544,7 +544,7 @@ flowchart LR
 
 ## 부록. 처음 설계 대비 변경 사항
 
-![설계 대비 달라진 점](images/v1-design-vs-actual.png)
+<img width="100%" alt="v1-design-vs-actual" src="https://github.com/user-attachments/assets/dc7fd396-ad67-4d01-a751-a4f5a59d753a" />
 
 | 항목 | 처음 설계 | 실제 (2026-09-23) | 변경 이유 |
 |---|---|---|---|
